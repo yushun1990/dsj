@@ -1,4 +1,5 @@
 import type { ComponentDefinition } from '../../component-system/definition'
+import type { ContractKeyRename } from './component-property-references'
 import {
   ContractRowTable,
   createContractRowEntry,
@@ -7,7 +8,7 @@ import {
 type ComponentAttributeContractEditorProps = {
   definition: ComponentDefinition
   readOnly: boolean
-  onChange: (definition: ComponentDefinition) => void
+  onChange: (definition: ComponentDefinition, rename?: ContractKeyRename) => void
 }
 
 export function ComponentAttributeContractEditor({
@@ -24,7 +25,12 @@ export function ComponentAttributeContractEditor({
       addLabel="+ 添加配置"
       emptyLabel="尚未添加静态配置"
       createEntry={createContractRowEntry}
-      onEntriesChange={(attributes) => onChange({ ...definition, attributes })}
+      onEntriesChange={(attributes, rename) =>
+        onChange(
+          { ...definition, attributes },
+          rename ? { ...rename, namespace: 'attribute' } : undefined,
+        )
+      }
     />
   )
 }

@@ -67,6 +67,8 @@ import {
 import { COMPONENT_SNAP_GRID_SIZE } from './component-canvas-snap'
 import { HttpRemoteComponentRepository } from './remote-component-repository'
 import { ComponentVisualCanvas } from './ComponentVisualCanvas'
+import { ComponentVisualAnimationEditor } from './ComponentVisualAnimationEditor'
+import { ComponentVisualRuleEditor } from './ComponentVisualRuleEditor'
 import { ComponentVisualStyleInspector } from './ComponentVisualStyleInspector'
 import { ComponentLayerMethodInspector } from './ComponentLayerMethodInspector'
 import {
@@ -89,11 +91,13 @@ import {
 import './component-editor.css'
 
 type InspectorTab = 'properties' | 'anchors' | 'actions' | 'events'
-type LayerInspectorTab = 'properties' | 'behaviors'
+type LayerInspectorTab = 'properties' | 'rules' | 'animations' | 'behaviors'
 type ComponentWorkPage = 'canvas' | 'definition'
 
 const LAYER_INSPECTOR_TABS: Array<StudioTabItem<LayerInspectorTab>> = [
   { value: 'properties', label: '属性' },
+  { value: 'rules', label: '规则' },
+  { value: 'animations', label: '动画' },
   { value: 'behaviors', label: '图层操作' },
 ]
 
@@ -796,6 +800,38 @@ export function ComponentEditorPage({
                     readOnly={editingDisabled}
                     selectedLayerId={singleSelectedLayerId}
                     onChange={(visual) => updatePackage('visual', visual)}
+                  />
+                </div>
+              )}
+
+              {layerInspectorTab === 'rules' && (
+                <div className="component-layer-inspector-body">
+                  <ComponentVisualRuleEditor
+                    definition={definition}
+                    visual={component.visual}
+                    layerId={singleSelectedLayerId}
+                    readOnly={editingDisabled}
+                    onChange={(visual) => updatePackage('visual', visual)}
+                    onNavigateToProperties={() => {
+                      setWorkPage('definition')
+                      setInspectorTab('properties')
+                    }}
+                  />
+                </div>
+              )}
+
+              {layerInspectorTab === 'animations' && (
+                <div className="component-layer-inspector-body">
+                  <ComponentVisualAnimationEditor
+                    definition={definition}
+                    visual={component.visual}
+                    layerId={singleSelectedLayerId}
+                    readOnly={editingDisabled}
+                    onChange={(visual) => updatePackage('visual', visual)}
+                    onNavigateToProperties={() => {
+                      setWorkPage('definition')
+                      setInspectorTab('properties')
+                    }}
                   />
                 </div>
               )}
