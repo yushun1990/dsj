@@ -8,8 +8,9 @@ import {
   SnapIcon,
 } from '../../components/toolbar-icons'
 import {
+  createDefaultAttributeValuesFromDefinition,
   createDefaultPropsFromDefinition,
-  isComponentPropertyValue,
+  type ComponentAttributeValues,
   type ComponentDefinition,
   type ComponentProps,
 } from '../../component-system/definition'
@@ -26,12 +27,22 @@ import {
   Input,
   NumberInput,
   SegmentedControl,
+  Select,
   Tabs,
   Textarea,
   ToolbarButton,
   type SegmentedControlItem,
   type StudioTabItem,
 } from '../../ui'
+import {
+  COMPONENT_STATUS_OPTIONS,
+  hasComponentPreviewOverrides,
+  normalizeComponentPreviewAttributes,
+  normalizeComponentPreviewProperties,
+  planComponentStatusTransition,
+  validateComponentCategoryEdit,
+  validateComponentTypeEdit,
+} from './component-authoring-lifecycle'
 import { ComponentAttributeContractEditor } from './ComponentAttributeContractEditor'
 import { ComponentContractEditor } from './ComponentContractEditor'
 import { ComponentGroupCommand } from './ComponentLayerCommands'
@@ -73,6 +84,7 @@ import {
   getComponentDefinition,
   saveComponentDefinitionAsync,
   type ComponentLibraryEntry,
+  type ComponentStatus,
 } from './storage'
 import './component-editor.css'
 
@@ -106,22 +118,6 @@ const WORK_PAGE_ITEMS: Array<SegmentedControlItem<ComponentWorkPage>> = [
   { value: 'canvas', label: '图形化设计', icon: <DesignNibIcon /> },
   { value: 'definition', label: 'Coding 开发', icon: <SettingsHorizontalIcon /> },
 ]
-
-function normalizePreviewProps(
-  definition: ComponentDefinition,
-  current: ComponentProps,
-): ComponentProps {
-  const next: ComponentProps = {}
-
-  for (const [key, property] of Object.entries(definition.properties)) {
-    const currentValue = current[key]
-    next[key] = isComponentPropertyValue(property, currentValue)
-      ? currentValue
-      : property.defaultValue
-  }
-
-  return next
-}
 
 function reconcileVisualLayerReferences(
   previousVisual: ComponentVisualDefinition,
@@ -238,6 +234,9 @@ export function ComponentEditorPage({
   const [primaryLayerId, setPrimaryLayerId] = useState<string | null>(null)
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('properties')
   const [layerInspectorTab, setLayerInspectorTab] = useState<LayerInspectorTab>('properties')
+  const [previewAttributes, setPreviewAttributes] = useState<ComponentAttributeValues>(() =>
+    createDefaultAttributeValuesFromDefinition(initial.definition),
+  )
   const [previewProps, setPreviewProps] = useState<ComponentProps>(() =>
     createDefaultPropsFromDefinition(initial.definition),
   )
@@ -268,8 +267,27 @@ export function ComponentEditorPage({
   const [titleDraft, setTitleDraft] = useState(definition.title)
   const [isEditingDesc, setIsEditingDesc] = useState(false)
   const [descDraft, setDescDraft] = useState(definition.description ?? '')
+  const [categoryDraft, setCategoryDraft] = useState(definition.category)
+  const [typeDraft, setTypeDraft] = useState(definition.type)
+  const [metaError, setMetaError] = useState('')
+  const metaCancelRef = useRef<'category' | 'type' | null>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
   const descInputRef = useRef<HTMLTextAreaElement>(null)
+  const statusOptions = useMemo(
+    () =>
+      COMPONENT_STATUS_OPTIONS.map((option) => ({
+        ...option,
+        disabled:
+          option.value === 'ready' &&
+          !builtInReadOnly &&
+          !portableCapability.activatable,
+      })),
+    [builtInReadOnly, portableCapability.activatable],
+  )
+  const previewHasOverrides = useMemo(
+    () => hasComponentPreviewOverrides(definition, previewAttributes, previewProps),
+    [definition, previewAttributes, previewProps],
+  )
 
   useEffect(() => {
     setTitleDraft(definition.title)
@@ -278,6 +296,16 @@ export function ComponentEditorPage({
   useEffect(() => {
     setDescDraft(definition.description ?? '')
   }, [definition.description])
+
+  useEffect(() => {
+    setCategoryDraft(definition.category)
+    setMetaError('')
+  }, [definition.category])
+
+  useEffect(() => {
+    setTypeDraft(definition.type)
+    setMetaError('')
+  }, [definition.type])
 
   useEffect(() => {
     if (isEditingTitle && titleInputRef.current) {
@@ -314,7 +342,12 @@ export function ComponentEditorPage({
   }, [singleSelectedLayerId])
 
   useEffect(() => {
-    setPreviewProps((current) => normalizePreviewProps(definition, current))
+    setPreviewAttributes((current) =>
+      normalizeComponentPreviewAttributes(definition, current),
+    )
+    setPreviewProps((current) =>
+      normalizeComponentPreviewProperties(definition, current),
+    )
   }, [definition])
 
   useEffect(() => {
@@ -430,6 +463,69 @@ export function ComponentEditorPage({
       return { ...current, [key]: value }
     })
     setMessage('')
+  }
+
+  function updateStatus(nextStatus: ComponentStatus) {
+    const plan = planComponentStatusTransition(component, nextStatus)
+    if (!plan.ok) {
+      if (plan.focusTab) {
+        setWorkPage('definition')
+        setInspectorTab(plan.focusTab)
+      }
+      setMessage(plan.reason)
+      return
+    }
+
+    if (!plan.changed) return
+
+    updatePackage('status', plan.status)
+    setMetaError('')
+    setMessage(
+      plan.status === 'ready'
+        ? '已设为“可用”状态，保存后将激活到 SCADA 组件面板并支持导出'
+        : '已退回“草稿”状态，保存后将从 SCADA 组件面板隐藏',
+    )
+  }
+
+  function commitCategory() {
+    if (metaCancelRef.current === 'category') {
+      metaCancelRef.current = null
+      return
+    }
+    const validation = validateComponentCategoryEdit(component, categoryDraft)
+    if (!validation.ok) {
+      setCategoryDraft(definition.category)
+      setMetaError(validation.reason)
+      return
+    }
+    setMetaError('')
+    setCategoryDraft(validation.category)
+    if (validation.changed) {
+      updateDefinitionField('category', validation.category)
+    }
+  }
+
+  function commitType() {
+    if (metaCancelRef.current === 'type') {
+      metaCancelRef.current = null
+      return
+    }
+    const validation = validateComponentTypeEdit(component, typeDraft)
+    if (!validation.ok) {
+      setTypeDraft(definition.type)
+      setMetaError(validation.reason)
+      return
+    }
+    setMetaError('')
+    setTypeDraft(validation.type)
+    if (validation.changed) {
+      updateDefinitionField('type', validation.type)
+    }
+  }
+
+  function resetPreviewValues() {
+    setPreviewAttributes(createDefaultAttributeValuesFromDefinition(definition))
+    setPreviewProps(createDefaultPropsFromDefinition(definition))
   }
 
   function updateDefinition(nextDefinition: ComponentDefinition, rename?: ContractKeyRename) {
@@ -648,6 +744,22 @@ export function ComponentEditorPage({
             )}
           </header>
 
+          {mode === 'preview' && workPage === 'canvas' && component.visual.mode === 'composite' && (
+            <div className="component-canvas-preview-panel" aria-label="画布预览调试">
+              <CollapsibleInspectorGroup title="预览数据" defaultOpen>
+                <ComponentPreviewValues
+                  definition={definition}
+                  values={previewProps}
+                  onChange={setPreviewProps}
+                  attributeValues={previewAttributes}
+                  onAttributeChange={setPreviewAttributes}
+                  hasOverrides={previewHasOverrides}
+                  onReset={resetPreviewValues}
+                />
+              </CollapsibleInspectorGroup>
+            </div>
+          )}
+
           {selectedLayerIds.length === 0 && (
             <div className="component-layer-selection-empty">
               <strong>选择一个图层</strong>
@@ -755,12 +867,23 @@ export function ComponentEditorPage({
               )}
 
               <div className="component-definition-status-wrapper">
-                <span
-                  className={`component-status-badge status-${component.status}`}
-                  title={`组件状态：${component.status === 'ready' ? '已发布' : '草稿'}`}
-                >
-                  {component.status === 'ready' ? '已发布' : '草稿'}
-                </span>
+                {builtInReadOnly ? (
+                  <span
+                    className="component-status-badge status-ready"
+                    title="内置只读组件"
+                  >
+                    内置
+                  </span>
+                ) : (
+                  <Select
+                    value={component.status}
+                    disabled={editingDisabled}
+                    ariaLabel="组件状态"
+                    className={`component-status-select status-${component.status}`}
+                    options={statusOptions}
+                    onValueChange={(nextValue) => updateStatus(nextValue as ComponentStatus)}
+                  />
+                )}
               </div>
             </div>
 
@@ -810,6 +933,93 @@ export function ComponentEditorPage({
               )}
             </div>
 
+            <div className="component-definition-meta-row" aria-label="组件标识与分类">
+              <label className="component-definition-meta-field">
+                <span>分类</span>
+                {builtInReadOnly ? (
+                  <span className="component-definition-meta-readonly">{definition.category}</span>
+                ) : (
+                  <Input
+                    value={categoryDraft}
+                    disabled={editingDisabled}
+                    aria-label="组件分类"
+                    placeholder="例如：阀门 / 泵 / 自定义"
+                    className="component-definition-meta-input"
+                    onChange={(event) => {
+                      setCategoryDraft(event.target.value)
+                      if (metaError) setMetaError('')
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        commitCategory()
+                        event.currentTarget.blur()
+                      } else if (event.key === 'Escape') {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        metaCancelRef.current = 'category'
+                        setCategoryDraft(definition.category)
+                        setMetaError('')
+                        cancelTransaction()
+                        event.currentTarget.blur()
+                      }
+                    }}
+                    onBlur={commitCategory}
+                  />
+                )}
+              </label>
+
+              <label className="component-definition-meta-field component-definition-meta-field-type">
+                <span>类型</span>
+                {!editingDisabled && component.status === 'draft' ? (
+                  <Input
+                    value={typeDraft}
+                    aria-label="组件类型"
+                    placeholder="custom.my-component"
+                    className="component-definition-meta-input component-definition-meta-type-input"
+                    onChange={(event) => {
+                      setTypeDraft(event.target.value)
+                      if (metaError) setMetaError('')
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        commitType()
+                        event.currentTarget.blur()
+                      } else if (event.key === 'Escape') {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        metaCancelRef.current = 'type'
+                        setTypeDraft(definition.type)
+                        setMetaError('')
+                        cancelTransaction()
+                        event.currentTarget.blur()
+                      }
+                    }}
+                    onBlur={commitType}
+                  />
+                ) : (
+                  <code
+                    className="component-definition-meta-code"
+                    title={
+                      builtInReadOnly
+                        ? '内置组件类型标识为只读'
+                        : component.status === 'ready'
+                          ? '组件处于可用状态时锁定类型标识；如需修改请先退回草稿'
+                          : definition.type
+                    }
+                  >
+                    {definition.type}
+                  </code>
+                )}
+              </label>
+            </div>
+            {metaError && (
+              <p className="component-definition-meta-error" role="alert">
+                {metaError}
+              </p>
+            )}
+
             {builtInReadOnly && (
               <div className="component-readonly-note">
                 内置组件可查看配置与预览，不能在这里修改内部图形。
@@ -835,12 +1045,16 @@ export function ComponentEditorPage({
 
           {inspectorTab === 'properties' && (
             <div className="property-section-list component-root-inspector-body">
-              {mode === 'preview' && component.visual.mode === 'composite' && (
+              {mode === 'preview' && workPage === 'definition' && component.visual.mode === 'composite' && (
                 <CollapsibleInspectorGroup title="预览数据">
                   <ComponentPreviewValues
                     definition={definition}
                     values={previewProps}
                     onChange={setPreviewProps}
+                    attributeValues={previewAttributes}
+                    onAttributeChange={setPreviewAttributes}
+                    hasOverrides={previewHasOverrides}
+                    onReset={resetPreviewValues}
                   />
                 </CollapsibleInspectorGroup>
               )}
@@ -1056,6 +1270,7 @@ export function ComponentEditorPage({
 
               <ComponentVisualCanvas
                 visual={component.visual}
+                attributeValues={previewAttributes}
                 propertyValues={previewProps}
                 componentTitle={definition.title}
                 designWidth={definition.size.defaultWidth}

@@ -697,8 +697,8 @@ M10A evidence and remaining decisions:
 - Schema/projection drafts: PR #226 merged at `main@9b483b5962c1ca6fcdabda3628b96eee7cfd7aa0`; [implementation evidence](docs/progress/m10a-scene3d-contract-drafts.md). This merge does not close M10A.
 - `M10A-RESOURCE`: [GLB/resource profile proposal](docs/architecture/adr-m10a-glb-resource-profile.md) and [corpus contract](docs/acceptance/m10a-glb-resource-corpus.md), merged in PR #227 and still `active` for decision review. Candidate limits await accepted measurements; production admission and the executable negative corpus are not implemented by these documents.
 - `M10A-RENDER-SPIKE`: isolated rendering/capability harness `implemented`, merged in PR #228 at `main@77b588a715082d5e5ad3b175897dca36b224f118`; [handoff and retained measurements](docs/progress/m10a-rendering-spike.md). This does not accept M10A.
-- `M10A-BOUNDARY-MEASURE`: fixed node/image scale matrix and repeatable development-machine observations `implemented`; [handoff and summary evidence](docs/progress/m10a-boundary-measurements.md). Covers selected node and single-image ceilings only. Target-device qualification, remaining limits and quantitative budgets remain incomplete.
-- The accepted M10A closeout must resolve the resource profile, container, decoder versions and quantitative budgets before M10B may begin.
+- `M10A-BOUNDARY-MEASURE`: fixed node/image scale matrix and repeatable development-machine observations `implemented`, merged in PR #229 at `main@e4d692cd14f2520f1b1e855c723f5affef4df79c`; [handoff and summary evidence](docs/progress/m10a-boundary-measurements.md). Covers selected node and single-image ceilings only. Target-device qualification, remaining limits and quantitative budgets remain incomplete.
+- The accepted M10A closeout must resolve the resource profile, container, decoder versions and quantitative budgets before M10B may begin. Further 3D closeout work is intentionally paused while the 2D Component Authoring and Scene Editing stabilization sequence (§11.5) completes.
 
 Each later gate becomes active only through an accepted closeout of its prerequisites. A branch, mock, spike, dependency installation or local build does not advance the gate.
 
@@ -721,7 +721,7 @@ M10-R0 readiness remediation                                   accepted · 2026-
 M10A architecture contract + measured spike                    active
 ```
 
-**Current execution gate: M10A architecture contract + measured spike plus already-authorized product-polish and governance tranches. M10B and all later 3D gates remain `not-started` until M10A is accepted.**
+**Current execution gate: stabilize 2D Component Creation and Scene Editing (§11.5) under accepted M6–M9 / M6.3P1 / M10-R0 boundaries before resuming `M10A` closeout. `M10A` remains `active` (paused after PR #229); `M10B` and all later 3D gates remain `not-started` until `M10A` is accepted.**
 
 Post-PR #221–#224 governance reconciliation and exact-main evidence are recorded in
 [`docs/progress/component-input-output-t1-closeout.md`](docs/progress/component-input-output-t1-closeout.md).
@@ -774,7 +774,20 @@ The 2026-09-10 UI review delivers a [source audit](docs/design/ui-audit-2026-09-
   - [Attribute / Property contract compact row editing](docs/progress/product-polish-contract-compact-rows.md)
 - `D2`/`D3` and `E`/`F` remain outstanding.
 
-The current product phase is hands-on use and polishing of the editor, components and interactions alongside `M10A`. Preserve accepted M6–M9, M6.3P1, and M10-R0 ([closeout record](docs/progress/m10-r0-closeout.md)) boundaries: do not reopen flattened `props`, Attribute binding, hidden package installation, standalone authoring state, a second renderer/runtime authority, or M10B+ contracts through incidental polish work.
+The current product phase prioritizes stabilizing 2D Component Creation and Scene Editing before resuming `M10A` closeout. Preserve accepted M6–M9, M6.3P1, and M10-R0 ([closeout record](docs/progress/m10-r0-closeout.md)) boundaries: do not reopen flattened `props`, Attribute binding, hidden package installation, standalone authoring state, a second renderer/runtime authority, or M10B+ contracts through incidental polish work.
+
+### 11.5 2D Component Authoring and Scene Editing stabilization sequence
+
+Delivery batches under existing accepted 2D/component authorities (not a new numbered architecture milestone), ordered to close real end-to-end usability gaps before resuming 3D work:
+
+| Stage | Batch | Status | Scope and acceptance boundary |
+| --- | --- | --- | --- |
+| Stage 1 | `2D-1A/1B` Component local lifecycle & canvas preview | `implemented` | Capability-gated local `draft ↔ ready` switch, `category` and draft-only `type` metadata editing, passing preview `attributeValues` into `ComponentVisualCanvas`, and exposing live Preview Attributes/Properties debugging alongside the canvas without persisting preview values or duplicating DOM controls ([handoff](docs/progress/product-polish-component-2d-authoring-loop.md)). |
+| Stage 1 | `2D-1C` Component Anchors authoring | `not-started` | Expose the existing `ComponentContractEditor` Anchors tab in Component Workbench and add canvas anchor visualization/positioning. |
+| Stage 1 | `2D-1D` Declarative Visual Rules & Animations UI | `not-started` | Component Workbench authoring UI for M9 Attribute/Property-aware `visual.rules` (including managed SVG tag targets) and `visual.animations` using existing reference reconciliation and single-command history. |
+| Stage 2 | `CIO-T2` + Component multi-select & canvas polish | `not-started` | Layer Operation owner/scope validation, transient test preview overlay, stale-run cancellation fence, one-command explicit apply ([ADR §7](docs/architecture/adr-component-input-output-composition.md#7-migration-order-and-acceptance-boundary)), plus Component multi-layer batch properties and high-frequency canvas editing polish. |
+| Stage 3 | Scene editing (`D2/D3`), Workspace (`E`), Preview simulation & `DSL-AUTH` §3 step 1 | `not-started` | Editable Scene name/background, `PropertyRow` + Inspector search + multi-select mixed-value (`D2/D3`), Workspace work/component CRUD/search/diagnostics cleanup (`E`), live Scene Preview telemetry controls, and wiring existing DSL v1 (`$self`/`$device`) → `scadaSemantics` + `CIO-T3` single-route alignment. |
+| Stage 4 | 2D end-to-end acceptance (`F`) → resume `M10A` closeout | `not-started` | Full local-first Chromium/Firefox proof (`new component → visual/SVG/rules/animations/anchors → canvas preview → mark ready → new SCADA work → place/connect/bind/preview/save/export → fresh standalone`) before resuming `M10A` container ADR, target-device benchmarks, and `M10B+`. |
 
 ---
 
