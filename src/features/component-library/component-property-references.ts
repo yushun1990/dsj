@@ -1,4 +1,5 @@
 import {
+  isComponentAttributeValue,
   isComponentPropertyValue,
   type ComponentDefinition,
 } from '../../component-system/definition'
@@ -9,7 +10,11 @@ import {
 } from '../../component-system/visualRules'
 
 /** Explicit editor intent; never persisted into the public contract or package. */
-export type ContractKeyRename = Readonly<{ previousKey: string; nextKey: string }>
+export type ContractKeyRename = Readonly<{
+  previousKey: string
+  nextKey: string
+  namespace?: 'property' | 'attribute'
+}>
 
 const NUMERIC_RULE_OPERATORS = new Set<VisualRuleOperator>([
   'greaterThan',
@@ -24,7 +29,9 @@ export function reconcileVisualPropertyReferences(
   visual: ComponentVisualDefinition,
   rename?: ContractKeyRename,
 ): ComponentVisualDefinition {
-  if (rename && (
+  const renameNamespace = rename?.namespace ?? 'property'
+
+  if (rename && renameNamespace === 'property' && (
     !Object.hasOwn(previousDefinition.properties, rename.previousKey) ||
     Object.hasOwn(nextDefinition.properties, rename.previousKey) ||
     Object.hasOwn(previousDefinition.properties, rename.nextKey) ||
@@ -33,11 +40,34 @@ export function reconcileVisualPropertyReferences(
     throw new Error('Invalid Component Property rename')
   }
 
+  if (rename && renameNamespace === 'attribute' && (
+    !Object.hasOwn(previousDefinition.attributes, rename.previousKey) ||
+    Object.hasOwn(nextDefinition.attributes, rename.previousKey) ||
+    Object.hasOwn(previousDefinition.attributes, rename.nextKey) ||
+    !Object.hasOwn(nextDefinition.attributes, rename.nextKey)
+  )) {
+    throw new Error('Invalid Component Attribute rename')
+  }
+
   function resolveProperty(propertyKey: string) {
-    const nextKey = rename?.previousKey === propertyKey ? rename.nextKey : propertyKey
+    const nextKey =
+      rename && renameNamespace === 'property' && rename.previousKey === propertyKey
+        ? rename.nextKey
+        : propertyKey
     const property = nextDefinition.properties[nextKey]
     return Object.hasOwn(nextDefinition.properties, nextKey)
       ? { propertyKey: nextKey, property }
+      : null
+  }
+
+  function resolveAttribute(attributeKey: string) {
+    const nextKey =
+      rename && renameNamespace === 'attribute' && rename.previousKey === attributeKey
+        ? rename.nextKey
+        : attributeKey
+    const attribute = nextDefinition.attributes[nextKey]
+    return Object.hasOwn(nextDefinition.attributes, nextKey)
+      ? { attributeKey: nextKey, attribute }
       : null
   }
 
@@ -60,6 +90,16 @@ export function reconcileVisualPropertyReferences(
         !visualRuleTargetAcceptsValue(layer, rule.target, source.property.defaultValue, rule.svgTagId)
       ) return []
       valueSource = { ...valueSource, key: source.propertyKey }
+    } else if (valueSource?.namespace === 'attribute') {
+      const source = resolveAttribute(valueSource.key)
+      if (!source) return []
+      const layer = layersById.get(rule.layerId)
+      if (
+        !layer ||
+        !isComponentAttributeValue(source.attribute, source.attribute.defaultValue) ||
+        !visualRuleTargetAcceptsValue(layer, rule.target, source.attribute.defaultValue, rule.svgTagId)
+      ) return []
+      valueSource = { ...valueSource, key: source.attributeKey }
     }
 
     const compareValueValid = isComponentPropertyValue(resolved.property, rule.compareValue)

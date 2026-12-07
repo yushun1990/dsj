@@ -73,6 +73,7 @@ jobs:
             node scripts/pages-component-capability-consistency-smoke.mjs
             node scripts/pages-component-local-lifecycle-smoke.mjs
             node scripts/pages-component-anchors-smoke.mjs
+            node scripts/pages-component-rules-animations-smoke.mjs
             node scripts/pages-component-primitives-smoke.mjs
             node scripts/pages-component-geometry-smoke.mjs
             node scripts/pages-component-palette-drop-smoke.mjs

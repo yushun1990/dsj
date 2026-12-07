@@ -2495,6 +2495,115 @@
   flex-shrink: 0;
 }
 
+.component-layer-inspector-body .component-rule-inspector,
+.component-layer-inspector-body .component-animation-inspector {
+  gap: 10px;
+  padding: 10px 12px 14px;
+}
+
+.component-declarative-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.component-declarative-section-head > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.component-declarative-section-head strong {
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-tool);
+  font-weight: 600;
+}
+
+.component-declarative-section-head span {
+  color: var(--ui-color-text-subtle);
+  font-size: var(--ui-font-size-status);
+}
+
+.component-declarative-empty {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 12px;
+  border: 1px dashed var(--ui-color-border);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface-subtle);
+}
+
+.component-declarative-empty strong {
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-tool);
+}
+
+.component-declarative-empty span {
+  color: var(--ui-color-text-subtle);
+  font-size: var(--ui-font-size-status);
+  line-height: 1.45;
+}
+
+.component-declarative-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface);
+}
+
+.component-declarative-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.component-declarative-card-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.component-declarative-card-title strong {
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-tool);
+  font-family: var(--ui-font-mono);
+}
+
+.component-declarative-card-title span {
+  color: var(--ui-color-text-subtle);
+  font-size: var(--ui-font-size-status);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.component-declarative-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.component-declarative-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.component-declarative-full-row {
+  grid-column: 1 / -1;
+}
+
+.component-animation-add-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /* Source, typed SVG and style sections share the inspector scroll container.
    None may collapse to zero height when the following sections grow. */
 .component-layer-inspector-body .component-layer-style-inspector {
