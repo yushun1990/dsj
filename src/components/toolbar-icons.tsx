@@ -62,6 +62,15 @@ export function VectorIcon(props: SVGProps<SVGSVGElement>) {
   return <svg {...base(props)}><path d="M5 17C5 6 19 18 19 7M5 17l7-13 7 3-7 13Z" /><circle cx="5" cy="17" r="2" fill="var(--ui-color-panel)" /><circle cx="19" cy="7" r="2" fill="var(--ui-color-panel)" /></svg>
 }
 
+export function AnchorPortIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 3v5.8M12 15.2V21M3 12h5.8M15.2 12H21" />
+    </svg>
+  )
+}
+
 export function EyeIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base(props)}>

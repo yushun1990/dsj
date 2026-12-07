@@ -88,7 +88,7 @@ import {
 } from './storage'
 import './component-editor.css'
 
-type InspectorTab = 'properties' | 'actions' | 'events'
+type InspectorTab = 'properties' | 'anchors' | 'actions' | 'events'
 type LayerInspectorTab = 'properties' | 'behaviors'
 type ComponentWorkPage = 'canvas' | 'definition'
 
@@ -99,12 +99,14 @@ const LAYER_INSPECTOR_TABS: Array<StudioTabItem<LayerInspectorTab>> = [
 
 const TRUSTED_INSPECTOR_TABS: Array<StudioTabItem<InspectorTab>> = [
   { value: 'properties', label: '属性' },
+  { value: 'anchors', label: '连接点' },
   { value: 'actions', label: '操作' },
   { value: 'events', label: '事件' },
 ]
 
 const PORTABLE_INSPECTOR_TABS: Array<StudioTabItem<InspectorTab>> = [
   { value: 'properties', label: '属性' },
+  { value: 'anchors', label: '连接点' },
   { value: 'actions', label: '操作（未开放）' },
   { value: 'events', label: '事件（未开放）' },
 ]
@@ -1108,6 +1110,16 @@ export function ComponentEditorPage({
             </div>
           )}
 
+          {inspectorTab === 'anchors' && (
+            <ComponentContractEditor
+              definition={definition}
+              readOnly={editingDisabled}
+              portableUser={!builtInReadOnly}
+              tab="anchors"
+              onChange={updateDefinition}
+            />
+          )}
+
           {inspectorTab === 'actions' && (
             <ComponentContractEditor
               definition={definition}
@@ -1274,6 +1286,7 @@ export function ComponentEditorPage({
 
               <ComponentVisualCanvas
                 visual={component.visual}
+                anchors={definition.anchors}
                 attributeValues={previewAttributes}
                 propertyValues={previewProps}
                 componentTitle={definition.title}
@@ -1294,6 +1307,7 @@ export function ComponentEditorPage({
                 onSelectionChange={selectLayer}
                 onSelectionReplace={replaceLayerSelection}
                 onChange={(visual) => updatePackage('visual', visual)}
+                onAnchorsChange={(anchors) => updateDefinitionField('anchors', anchors)}
               />
             </div>
             {workPage !== 'canvas' && (

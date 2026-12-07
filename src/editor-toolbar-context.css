@@ -56,7 +56,7 @@
 
 .component-studio-shell .component-canvas-commands {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(238px, 1.8fr) minmax(112px, 1fr);
+  grid-template-columns: minmax(150px, 1fr) minmax(238px, 1.8fr) minmax(128px, 1fr);
   gap: 8px;
   width: 100%;
   min-width: 0;
@@ -174,7 +174,8 @@
 .component-studio-shell .studio-main-toolbar .component-view-command-host,
 .component-studio-shell .studio-main-toolbar .component-view-command-host .grid-control,
 .component-studio-shell .studio-main-toolbar .component-view-command-host .component-snap-toggle,
-.component-studio-shell .studio-main-toolbar .component-view-command-host .component-grid-toggle {
+.component-studio-shell .studio-main-toolbar .component-view-command-host .component-grid-toggle,
+.component-studio-shell .studio-main-toolbar .component-view-command-host .component-anchors-toggle {
   min-height: var(--ui-control-height-small);
   height: var(--ui-control-height-small);
 }
@@ -233,7 +234,7 @@
     padding-inline: var(--component-toolbar-padding-inline);
   }
   .component-studio-shell .component-canvas-commands {
-    grid-template-columns: minmax(150px, 1fr) minmax(73px, 1fr) minmax(96px, 1fr);
+    grid-template-columns: minmax(150px, 1fr) minmax(73px, 1fr) minmax(128px, 1fr);
     gap: 2px;
   }
   .component-studio-shell .component-geometry-buttons { display: none; }

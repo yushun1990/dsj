@@ -24,6 +24,7 @@ import {
 import type {
   ComponentAttributeValues,
   ComponentPropertyFallbackValues,
+  VisualAnchorDefinition,
 } from '../../component-system/definition'
 import {
   resolveVisualVectorStyle,
@@ -33,12 +34,14 @@ import {
 import { calculateOriginOffset } from '../../component-system/visual-primitives'
 import { resolveComponentVisualRules } from '../../component-system/visualRules'
 import {
+  AnchorPortIcon,
   CopyIcon,
   GridIcon,
   RedoIcon,
   TrashIcon,
   UndoIcon,
 } from '../../components/toolbar-icons'
+import { ComponentAnchorOverlay } from './ComponentAnchorOverlay'
 import { shouldIgnoreEditorShortcut } from '../../editor/keyboard'
 import { NumberInput, ToolbarButton } from '../../ui'
 import {
@@ -80,6 +83,7 @@ import './component-create-mode.css'
 
 type ComponentVisualCanvasProps = {
   visual: ComponentVisualDefinition
+  anchors?: readonly VisualAnchorDefinition[]
   attributeValues?: ComponentAttributeValues
   propertyValues: ComponentPropertyFallbackValues
   componentTitle: string
@@ -100,6 +104,7 @@ type ComponentVisualCanvasProps = {
   onSelectionChange: ComponentLayerSelectionChange
   onSelectionReplace: (layerIds: readonly string[]) => void
   onChange: (visual: ComponentVisualDefinition) => void
+  onAnchorsChange?: (anchors: VisualAnchorDefinition[]) => void
 }
 
 type CanvasViewport = {
@@ -988,6 +993,7 @@ function LineInteractionOverlay({
 
 export function ComponentVisualCanvas({
   visual,
+  anchors = [],
   attributeValues = {},
   propertyValues,
   componentTitle,
@@ -1008,6 +1014,7 @@ export function ComponentVisualCanvas({
   onSelectionChange,
   onSelectionReplace,
   onChange,
+  onAnchorsChange,
 }: ComponentVisualCanvasProps) {
   const createTool = useComponentCreateTool()
   const managedSvgSelection = useComponentManagedSvgSelection()
@@ -1019,6 +1026,7 @@ export function ComponentVisualCanvas({
   const horizontalGuideRef = useRef<Konva.Line>(null)
   const [canvasViewport, setCanvasViewport] = useState<CanvasViewport | null>(null)
   const [gridVisible, setGridVisible] = useState(true)
+  const [anchorsVisible, setAnchorsVisible] = useState(true)
   const [selectionColor, setSelectionColor] = useState('transparent')
   const [gridSize, setGridSize] = useState(COMPONENT_SNAP_GRID_SIZE)
   const [animationTimeMs, setAnimationTimeMs] = useState(0)
@@ -2072,37 +2080,50 @@ export function ComponentVisualCanvas({
       )}
 
       {viewToolbarHost && createPortal(
-        <div className="grid-control" title="网格显示与间距">
+        <>
+          <div className="grid-control" title="网格显示与间距">
+            <ToolbarButton
+              iconOnly
+              className={`icon-button toggle-button component-grid-toggle${gridVisible ? ' active' : ''}`}
+              title={gridVisible ? '隐藏格线' : '显示格线'}
+              aria-label="显示格线"
+              aria-pressed={gridVisible}
+              disabled={!isComposite || mode !== 'editor'}
+              onClick={() => setGridVisible((current) => !current)}
+            >
+              <GridIcon />
+            </ToolbarButton>
+            {gridVisible && (
+              <NumberInput
+                className="grid-size-input"
+                min="4"
+                max="128"
+                title="网格间距"
+                aria-label="网格间距"
+                value={gridSize}
+                disabled={!isComposite || mode !== 'editor'}
+                onChange={(event) => {
+                  const nextGridSize = Number(event.target.value)
+
+                  if (Number.isFinite(nextGridSize) && nextGridSize >= 4 && nextGridSize <= 128) {
+                    setGridSize(nextGridSize)
+                  }
+                }}
+              />
+            )}
+          </div>
           <ToolbarButton
             iconOnly
-            className={`icon-button toggle-button component-grid-toggle${gridVisible ? ' active' : ''}`}
-            title={gridVisible ? '隐藏格线' : '显示格线'}
-            aria-label="显示格线"
-            aria-pressed={gridVisible}
-            disabled={!isComposite || mode !== 'editor'}
-            onClick={() => setGridVisible((current) => !current)}
+            className={`icon-button toggle-button component-anchors-toggle${anchorsVisible ? ' active' : ''}`}
+            title={anchorsVisible ? '隐藏连接点' : '显示连接点'}
+            aria-label="显示连接点"
+            aria-pressed={anchorsVisible}
+            disabled={!isComposite}
+            onClick={() => setAnchorsVisible((current) => !current)}
           >
-            <GridIcon />
+            <AnchorPortIcon />
           </ToolbarButton>
-          {gridVisible && (
-            <NumberInput
-              className="grid-size-input"
-              min="4"
-              max="128"
-              title="网格间距"
-              aria-label="网格间距"
-              value={gridSize}
-              disabled={!isComposite || mode !== 'editor'}
-              onChange={(event) => {
-                const nextGridSize = Number(event.target.value)
-
-                if (Number.isFinite(nextGridSize) && nextGridSize >= 4 && nextGridSize <= 128) {
-                  setGridSize(nextGridSize)
-                }
-              }}
-            />
-          )}
-        </div>,
+        </>,
         viewToolbarHost,
       )}
 
@@ -2309,6 +2330,16 @@ export function ComponentVisualCanvas({
                   )}
                 </Layer>
               </Stage>
+              {anchorsVisible && anchors.length > 0 && (
+                <ComponentAnchorOverlay
+                  anchors={anchors}
+                  artboardWidth={artboardWidth}
+                  artboardHeight={artboardHeight}
+                  snapEnabled={snapEnabled}
+                  readOnly={!isEditable || Boolean(activeCreateTool)}
+                  onAnchorsChange={onAnchorsChange}
+                />
+              )}
             </>
           ) : (
             <div className="component-artboard-placeholder">
@@ -2372,6 +2403,7 @@ export function ComponentVisualCanvas({
           <span>设计空间 {visualDesignWidth} × {visualDesignHeight}</span>
           <span>实例默认 {designWidth} × {designHeight}</span>
           <span>{visual.layers.length} 个图层</span>
+          {anchors.length > 0 && <span>{anchors.length} 个连接点</span>}
           {(visual.rules?.length ?? 0) > 0 && <span>{visual.rules?.length} 条规则</span>}
           {visual.animations.length > 0 && <span>{visual.animations.length} 个动画</span>}
         </span>

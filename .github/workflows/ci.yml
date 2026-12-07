@@ -54,6 +54,7 @@ jobs:
           npx --yes tsx scripts/check-layer-methods.ts
           npx --yes tsx scripts/check-component-capability-consistency.ts
           npx --yes tsx scripts/check-component-authoring-lifecycle.ts
+          npx --yes tsx scripts/check-component-anchors.ts
           npx --yes tsx scripts/check-scada-behavior-contract.ts
           npx --yes tsx scripts/check-component-authority-migration.ts
           npx --yes tsx scripts/check-built-in-authority-migration.ts
@@ -98,6 +99,7 @@ jobs:
           node --check scripts/pages-component-interaction-contract-smoke.mjs
           node --check scripts/pages-component-capability-consistency-smoke.mjs
           node --check scripts/pages-component-local-lifecycle-smoke.mjs
+          node --check scripts/pages-component-anchors-smoke.mjs
           node --check scripts/pages-scada-work-package-transfer-smoke.mjs
           node --check scripts/pages-standalone-runtime-smoke.mjs
           node --check server/src/publication-auth.js

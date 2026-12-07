@@ -1740,6 +1740,132 @@
   color: var(--ui-color-text-secondary);
 }
 
+.contract-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.contract-anchor-error {
+  padding: 6px 10px;
+  border-radius: var(--ui-radius-control);
+  background: color-mix(in srgb, var(--ui-color-danger) 10%, var(--ui-color-surface));
+  border: 1px solid color-mix(in srgb, var(--ui-color-danger) 35%, var(--ui-color-border));
+  color: var(--ui-color-danger);
+  font-size: var(--ui-font-size-status);
+}
+
+.component-anchor-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.component-anchor-pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.component-anchor-outward {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: var(--ui-color-accent);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.component-anchor-outward::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid var(--ui-color-accent);
+}
+
+.component-anchor-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.component-anchor-handle:focus-visible {
+  outline: none;
+}
+
+.component-anchor-handle:focus-visible .component-anchor-dot {
+  box-shadow: var(--ui-focus-ring);
+}
+
+.component-anchor-pin.is-dragging .component-anchor-handle {
+  cursor: grabbing;
+}
+
+.component-anchor-pin.is-readonly .component-anchor-handle {
+  cursor: default;
+}
+
+.component-anchor-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-color-accent);
+  background: var(--ui-color-surface);
+  box-shadow: 0 1px 3px rgb(32 36 40 / 24%);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.component-anchor-pin.role-source .component-anchor-dot {
+  border-color: var(--ui-color-success);
+}
+
+.component-anchor-pin.role-target .component-anchor-dot {
+  border-color: var(--ui-color-warning);
+}
+
+.component-anchor-handle:hover:not(:disabled) .component-anchor-dot,
+.component-anchor-pin.is-dragging .component-anchor-dot {
+  transform: scale(1.22);
+  background: var(--ui-color-accent-soft);
+}
+
+.component-anchor-drag-badge {
+  position: absolute;
+  left: 12px;
+  top: -24px;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-text);
+  color: var(--ui-color-surface);
+  font-size: var(--ui-font-size-status);
+  font-family: var(--ui-font-mono);
+  pointer-events: none;
+}
+
 /* Description Row in document flow */
 .component-definition-desc-row {
   display: flex;
