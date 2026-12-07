@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ComponentInteractionSchema } from '../../components/ComponentInteractionSchema'
 import type {
   ComponentDefinition,
@@ -16,6 +17,11 @@ import {
   Textarea,
 } from '../../ui'
 import { ColorPickerInput } from './ColorPickerInput'
+import {
+  addFourSideAnchors,
+  createDefaultVisualAnchor,
+  updateAnchorAtIndex,
+} from './component-anchors'
 import type { ContractKeyRename } from './component-property-references'
 
 export type ComponentContractTab = 'properties' | 'actions' | 'events' | 'anchors'
@@ -161,18 +167,25 @@ function replaceRecordKey<T>(
 function ContractKeyInput({
   value,
   disabled,
+  ariaLabel,
   onCommit,
 }: {
   value: string
   disabled: boolean
-  onCommit: (value: string) => void
+  ariaLabel?: string
+  onCommit: (value: string) => boolean | void
 }) {
   return (
     <Input
       key={value}
       defaultValue={value}
       disabled={disabled}
-      onBlur={(event) => onCommit(event.target.value)}
+      aria-label={ariaLabel}
+      onBlur={(event) => {
+        if (onCommit(event.target.value) === false) {
+          event.currentTarget.value = value
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
       }}
@@ -319,6 +332,7 @@ export function ComponentContractEditor({
   onChange,
 }: ComponentContractEditorProps) {
   const meta = TAB_META[tab]
+  const [anchorError, setAnchorError] = useState('')
 
   function updateProperty(key: string, property: ComponentPropertyDefinition) {
     onChange({
@@ -363,16 +377,24 @@ export function ComponentContractEditor({
     onChange({ ...definition, events: next })
   }
 
-  function updateAnchor(index: number, anchor: VisualAnchorDefinition) {
-    onChange({
-      ...definition,
-      anchors: definition.anchors.map((candidate, candidateIndex) =>
-        candidateIndex === index ? anchor : candidate,
-      ),
-    })
+  function updateAnchor(index: number, patch: Partial<VisualAnchorDefinition>): boolean {
+    const result = updateAnchorAtIndex(definition.anchors, index, patch)
+    if (!result.ok) {
+      setAnchorError(result.reason)
+      return false
+    }
+    setAnchorError('')
+    if (result.changed) {
+      onChange({
+        ...definition,
+        anchors: result.anchors,
+      })
+    }
+    return true
   }
 
   function removeAnchor(index: number) {
+    setAnchorError('')
     onChange({
       ...definition,
       anchors: definition.anchors.filter((_, candidateIndex) => candidateIndex !== index),
@@ -380,20 +402,23 @@ export function ComponentContractEditor({
   }
 
   function addAnchor() {
-    const id = nextUniqueKey('anchor', definition.anchors.map((anchor) => anchor.id))
+    setAnchorError('')
     onChange({
       ...definition,
       anchors: [
         ...definition.anchors,
-        {
-          id,
-          title: '新锚点',
-          position: { x: 1, y: 0.5 },
-          outward: { x: 1, y: 0 },
-          snapRadius: 24,
-          role: 'neutral',
-        },
+        createDefaultVisualAnchor(definition.anchors),
       ],
+    })
+  }
+
+  function addStandardFourAnchors() {
+    setAnchorError('')
+    const nextAnchors = addFourSideAnchors(definition.anchors)
+    if (nextAnchors.length === definition.anchors.length) return
+    onChange({
+      ...definition,
+      anchors: nextAnchors,
     })
   }
 
@@ -543,6 +568,11 @@ export function ComponentContractEditor({
 
       {tab === 'anchors' && (
         <div className="contract-list">
+          {anchorError && (
+            <div className="contract-anchor-error" role="alert">
+              {anchorError}
+            </div>
+          )}
           {definition.anchors.map((anchor, index) => (
             <article className="contract-item" key={`${anchor.id}:${index}`}>
               <div className="contract-item-head">
@@ -556,10 +586,11 @@ export function ComponentContractEditor({
               <div className="contract-grid contract-grid-three">
                 <label>
                   <span>ID</span>
-                  <Input
+                  <ContractKeyInput
                     value={anchor.id}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, { ...anchor, id: event.target.value })}
+                    ariaLabel={`${anchor.id} 锚点 ID`}
+                    onCommit={(nextId) => updateAnchor(index, { id: nextId })}
                   />
                 </label>
                 <label>
@@ -567,7 +598,8 @@ export function ComponentContractEditor({
                   <Input
                     value={anchor.title}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, { ...anchor, title: event.target.value })}
+                    aria-label={`${anchor.id} 锚点标题`}
+                    onChange={(event) => updateAnchor(index, { title: event.target.value })}
                   />
                 </label>
                 <label>
@@ -578,7 +610,6 @@ export function ComponentContractEditor({
                     ariaLabel={`${anchor.title || anchor.id} 锚点角色`}
                     options={ANCHOR_ROLE_OPTIONS}
                     onValueChange={(value) => updateAnchor(index, {
-                      ...anchor,
                       role: value as VisualAnchorRole,
                     })}
                   />
@@ -589,12 +620,17 @@ export function ComponentContractEditor({
                     min="0"
                     max="1"
                     step="0.05"
+                    aria-label={`${anchor.id} 位置 X`}
                     value={anchor.position.x}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, {
-                      ...anchor,
-                      position: { ...anchor.position, x: Number(event.target.value) },
-                    })}
+                    onChange={(event) => {
+                      const nextX = Number(event.target.value)
+                      if (event.target.value !== '' && Number.isFinite(nextX)) {
+                        updateAnchor(index, {
+                          position: { ...anchor.position, x: nextX },
+                        })
+                      }
+                    }}
                   />
                 </label>
                 <label>
@@ -603,57 +639,75 @@ export function ComponentContractEditor({
                     min="0"
                     max="1"
                     step="0.05"
+                    aria-label={`${anchor.id} 位置 Y`}
                     value={anchor.position.y}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, {
-                      ...anchor,
-                      position: { ...anchor.position, y: Number(event.target.value) },
-                    })}
+                    onChange={(event) => {
+                      const nextY = Number(event.target.value)
+                      if (event.target.value !== '' && Number.isFinite(nextY)) {
+                        updateAnchor(index, {
+                          position: { ...anchor.position, y: nextY },
+                        })
+                      }
+                    }}
                   />
                 </label>
                 <label>
                   <span>吸附半径</span>
                   <NumberInput
                     min="1"
+                    aria-label={`${anchor.id} 吸附半径`}
                     value={anchor.snapRadius ?? 24}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, {
-                      ...anchor,
-                      snapRadius: Number(event.target.value),
-                    })}
+                    onChange={(event) => {
+                      const nextRadius = Number(event.target.value)
+                      if (Number.isFinite(nextRadius) && nextRadius > 0) {
+                        updateAnchor(index, { snapRadius: nextRadius })
+                      }
+                    }}
                   />
                 </label>
                 <label>
                   <span>方向 X</span>
                   <NumberInput
                     step="0.1"
+                    aria-label={`${anchor.id} 方向 X`}
                     value={anchor.outward.x}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, {
-                      ...anchor,
-                      outward: { ...anchor.outward, x: Number(event.target.value) },
-                    })}
+                    onChange={(event) => {
+                      const nextX = Number(event.target.value)
+                      if (event.target.value !== '' && Number.isFinite(nextX)) {
+                        updateAnchor(index, {
+                          outward: { ...anchor.outward, x: nextX },
+                        })
+                      }
+                    }}
                   />
                 </label>
                 <label>
                   <span>方向 Y</span>
                   <NumberInput
                     step="0.1"
+                    aria-label={`${anchor.id} 方向 Y`}
                     value={anchor.outward.y}
                     disabled={readOnly}
-                    onChange={(event) => updateAnchor(index, {
-                      ...anchor,
-                      outward: { ...anchor.outward, y: Number(event.target.value) },
-                    })}
+                    onChange={(event) => {
+                      const nextY = Number(event.target.value)
+                      if (event.target.value !== '' && Number.isFinite(nextY)) {
+                        updateAnchor(index, {
+                          outward: { ...anchor.outward, y: nextY },
+                        })
+                      }
+                    }}
                   />
                 </label>
                 <label>
                   <span>连接类别（逗号分隔）</span>
                   <Input
+                    aria-label={`${anchor.id} 连接类别`}
                     value={(anchor.kinds ?? []).join(', ')}
                     disabled={readOnly}
                     onChange={(event) => updateAnchor(index, {
-                      ...anchor,
                       kinds: event.target.value
                         .split(',')
                         .map((kind) => kind.trim())
@@ -665,12 +719,17 @@ export function ComponentContractEditor({
             </article>
           ))}
           {definition.anchors.length === 0 && (
-            <div className="contract-empty">尚未定义 Visual Anchor。</div>
+            <div className="contract-empty">尚未定义连接点（Visual Anchor）。添加后可在“图形化设计”画布上直接拖拽定位，并在 SCADA 场景中进行连线。</div>
           )}
           {!readOnly && (
-            <Button variant="soft" size="small" className="contract-add-button" onClick={addAnchor}>
-              + 添加锚点
-            </Button>
+            <div className="contract-action-bar">
+              <Button variant="soft" size="small" className="contract-add-button" onClick={addAnchor}>
+                + 添加连接点
+              </Button>
+              <Button variant="secondary" size="small" className="contract-add-button" onClick={addStandardFourAnchors}>
+                + 添加四向连接点
+              </Button>
+            </div>
           )}
         </div>
       )}
