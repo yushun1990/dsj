@@ -61,10 +61,7 @@
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  transition:
-    grid-template-columns var(--component-workspace-motion),
-    gap var(--component-workspace-motion),
-    opacity var(--component-workspace-motion);
+  transition: opacity var(--component-workspace-motion);
 }
 
 .component-studio-shell .component-canvas-commands[data-active='false'] {
