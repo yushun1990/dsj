@@ -1,0 +1,50 @@
+{
+  "testedImplementationHead": "f2ad3374ada769c24d93f7c81118a93496f89102",
+  "scope": "Retained compact reports, explicitly derived summary, and visual spot-check screenshots; bulky raw JSON logs and repeated/duplicate PNGs are omitted from git to avoid repository bloat, with their verified digests recorded below. No gate acceptance.",
+  "files": {
+    "fixtures.json": {
+      "bytes": 5148,
+      "sha256": "7ea06affc554118aa62e11d92e1983ee1b698d3fc40f0e6f5f6f600440bd2530"
+    },
+    "matrix/chromium-nodes-4096-1.png": {
+      "bytes": 123392,
+      "sha256": "043d134f651bb9273460b734656ca09e66e6e1fc454004711aee2b4ef3472fd6"
+    },
+    "matrix/firefox-texture-4096-1.png": {
+      "bytes": 314134,
+      "sha256": "4a38b6690579a59701364722eba05be7c1316b4cdae34e645883afd8ee259ff6"
+    },
+    "original-fixtures.json": {
+      "bytes": 2197,
+      "sha256": "034ae3594840ac962278eeadc54ef4e0a8ba0387a16784059996fb1f782196b9"
+    },
+    "root-after.json": {
+      "bytes": 4166,
+      "sha256": "06ff48877708bf7d3d6faafe94086fd852c7be8204e41838ecdeefc6bf5d064a"
+    },
+    "root-before.json": {
+      "bytes": 4815,
+      "sha256": "675ab05cfc20d5d78a6c84f1beadcf1496f6a857f455e27746f21e01a7261589"
+    },
+    "spike-bundle.json": {
+      "bytes": 4398,
+      "sha256": "9b341f976d8fe587e0ca653943b49d57d8bc74627f8a98ec23820c02a1df22a7"
+    },
+    "summary.json": {
+      "bytes": 7730,
+      "sha256": "97ee1ad8ec6dd8036b59350bcecf782f5c4ca37617191e435f7bbf8a836fb609"
+    }
+  },
+  "omittedRawArtifacts": {
+    "reason": "Omitted from git before PR #229 merge to avoid ~8.5 MB of raw JSON logs and byte-duplicated/repeated screenshots in repository history; reproducible via `npm --prefix spikes/m10a-rendering run measure:boundaries` and `check:browser`, and remote CI run 39817955210 retained browser regression and smoke artifacts.",
+    "matrix/report.json": {
+      "bytes": 558366,
+      "sha256": "8855919f45c471f31b5f6aeef2b47dbe4d14290ecb31a64ceb1c57b05b8ced21"
+    },
+    "regression/report.json": {
+      "bytes": 1350303,
+      "sha256": "f9f21c543cddcd809fe797410de2e0848d5ee97f636760e12780a0d3c6e95c52"
+    },
+    "omittedScreenshotCount": 46
+  }
+}
