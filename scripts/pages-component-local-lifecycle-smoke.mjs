@@ -6,7 +6,7 @@ import {
   saveAndWait,
   writePersistedComponent,
 } from './pages-component-fixture-storage.mjs'
-import { saveSceneAndWait } from './pages-scene-fixture-storage.mjs'
+import { readPersistedScene, saveSceneAndWait } from './pages-scene-fixture-storage.mjs'
 
 const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://127.0.0.1:4173/').replace(/\/?$/, '/')
 const browserName = process.env.SCADA_BROWSER ?? 'chromium'
@@ -179,7 +179,8 @@ try {
   assert.equal(await paletteItem.count(), 1, 'locally marked-ready component activates into SCADA Scene Palette')
   await paletteItem.click()
   await page.locator('.property-panel code', { hasText: 'custom.local-lifecycle-valve' }).waitFor()
-  const savedScene = await saveSceneAndWait(page)
+  await saveSceneAndWait(page)
+  const savedScene = await readPersistedScene(page)
   assert.ok(
     savedScene.document.nodes.some((node) => node.type === 'custom.local-lifecycle-valve'),
     'locally activated component persists cleanly inside a Scene v8 work',
