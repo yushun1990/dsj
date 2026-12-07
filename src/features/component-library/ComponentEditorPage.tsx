@@ -556,8 +556,9 @@ export function ComponentEditorPage({
     } else {
       setTitleDraft(definition.title)
     }
+    commitTransaction()
     setIsEditingTitle(false)
-  }, [definition.title, titleDraft])
+  }, [commitTransaction, definition.title, titleDraft])
 
   const commitDesc = useCallback(() => {
     const trimmed = descDraft.trim()
@@ -566,8 +567,9 @@ export function ComponentEditorPage({
     } else {
       setDescDraft(definition.description ?? '')
     }
+    commitTransaction()
     setIsEditingDesc(false)
-  }, [definition.description, descDraft])
+  }, [commitTransaction, definition.description, descDraft])
 
   function updateSize(
     key: keyof ComponentDefinition['size'],
@@ -844,6 +846,7 @@ export function ComponentEditorPage({
                       } else if (event.key === 'Escape') {
                         event.preventDefault()
                         setTitleDraft(definition.title)
+                        cancelTransaction()
                         setIsEditingTitle(false)
                       }
                     }}
@@ -907,6 +910,7 @@ export function ComponentEditorPage({
                       } else if (event.key === 'Escape') {
                         event.preventDefault()
                         setDescDraft(definition.description ?? '')
+                        cancelTransaction()
                         setIsEditingDesc(false)
                       }
                     }}
