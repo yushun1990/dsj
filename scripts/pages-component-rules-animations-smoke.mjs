@@ -63,6 +63,7 @@ try {
   await page.getByRole('region', { name: '组件创作素材' }).getByRole('button', { name: '矩形', exact: true }).dblclick()
   await page.locator('.component-layer-row').first().waitFor()
   await saveAndWait(page)
+  await page.locator('.component-layer-row').first().click()
 
   // 2. Open the dedicated 规则 tab while 0 properties exist -> click CTA to jump to Coding 开发.
   await layerTab('规则').click()
