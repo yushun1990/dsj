@@ -1,4 +1,4 @@
-import { ComponentInteractionSchema } from '../../components/ComponentInteractionSchema'
+import { ComponentInteractionSchema } from '../../editor/ComponentInteractionSchema'
 import { builtInComponentRegistry } from '../../component-system/builtins'
 import type { ComponentDefinition } from '../../component-system/definition'
 import {

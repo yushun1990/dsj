@@ -24,7 +24,7 @@ import { parseSceneDocumentWithRegistry } from '../../scene/validation-core'
 import {
   parseScadaWorkPackage,
   type ScadaWorkPackage,
-} from '../scada-works/scada-work-package'
+} from '../../packages/scada-work-package'
 
 export type StandaloneRuntimePrimaryDeviceResolver = (
   node: ComponentSceneNode,

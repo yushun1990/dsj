@@ -3,7 +3,7 @@ import type { ComponentVisualLayer } from '../src/component-system/visual'
 import {
   componentLayerAncestorIds,
   componentNavigatorRows,
-} from '../src/features/component-library/component-layer-navigation'
+} from '../src/features/component-library/layers/component-layer-navigation'
 
 function layer(id: string, parentId: string | null, kind: 'group' | 'text', name = id): ComponentVisualLayer {
   const base = {

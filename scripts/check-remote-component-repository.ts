@@ -4,7 +4,7 @@ import {
   HttpRemoteComponentRepository,
   RemoteComponentRepositoryError,
   createRemoteComponentInstallCandidate,
-} from '../src/features/component-library/remote-component-repository'
+} from '../src/packages/remote-component-repository'
 
 const componentType = 'custom.remote/fixture'
 const encodedType = encodeURIComponent(componentType)

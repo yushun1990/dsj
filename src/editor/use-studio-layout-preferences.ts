@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   browserPersistence,
   ensureBrowserPersistenceReady,
-} from '../storage/browser-persistence'
+} from '../persistence/browser-persistence'
 
 const STUDIO_LAYOUT_META_KEY = 'studio-layout-v3'
 

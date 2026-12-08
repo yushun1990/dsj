@@ -11,18 +11,18 @@ import {
   getBrowserStorageDiagnostics,
   importBrowserDebugSnapshot,
   resetBrowserPersistence,
-} from '../../storage/browser-persistence'
+} from '../../persistence/browser-persistence'
 import {
   createDistributableComponentPackage,
   parseDistributableComponentPackageDocumentWithDiagnostics,
   serializeDistributableComponentPackage,
-} from '../component-library/distributable-component-package'
+} from '../../packages/distributable-component-package'
 import {
   importDistributableComponentPackage,
   inspectDistributableComponentImport,
   listComponentDefinitions,
   type ComponentLibraryEntry,
-} from '../component-library/storage'
+} from '../../persistence/component-library-storage'
 import {
   createScadaWork,
   exportScadaWorkPackageDocument,
@@ -30,7 +30,7 @@ import {
   inspectScadaWorkPackageImportDocument,
   listScadaWorks,
   type ScadaWorkSummary,
-} from '../scada-works/storage'
+} from '../../persistence/scada-works-storage'
 import './workspace.css'
 
 type WorkspaceModule = 'works' | 'components'

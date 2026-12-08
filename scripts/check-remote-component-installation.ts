@@ -6,8 +6,8 @@ import { createEmptyCompositeVisual } from '../src/component-system/visual'
 import {
   COMPONENT_PACKAGE_VERSION,
   cloneComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
-import type { PublishedComponentRevision } from '../src/features/component-library/publication-contract'
+} from '../src/packages/component-document'
+import type { PublishedComponentRevision } from '../src/packages/publication-contract'
 import {
   createInstalledRemoteComponent,
   loadInstalledRemoteComponents,
@@ -16,11 +16,11 @@ import {
   removeRemoteComponentInstallation,
   selectInstalledRemoteActivationEntries,
   serializeInstalledRemoteComponent,
-} from '../src/features/component-library/remote-component-installation'
+} from '../src/packages/remote-component-installation'
 import {
   createRemoteComponentInstallCandidate,
-} from '../src/features/component-library/remote-component-repository'
-import { createUserComponentActivationController } from '../src/features/component-library/runtime-activation-core'
+} from '../src/packages/remote-component-repository'
+import { createUserComponentActivationController } from '../src/packages/runtime-activation-core'
 import { upgradeLocalDatabaseSchema } from '../src/storage/indexeddb-repositories'
 import { MemoryInstalledRemoteComponentRepository } from '../src/storage/memory-repositories'
 

@@ -1,4 +1,4 @@
-import { CollapsibleInspectorGroup } from '../../components/CollapsibleInspectorGroup'
+import { CollapsibleInspectorGroup } from '../../editor/CollapsibleInspectorGroup'
 import {
   isComponentPropertyValue,
   type ComponentAttributeDefinition,
@@ -9,7 +9,7 @@ import {
 import type { PreviewRuntimeValueSourceDefinition } from '../../runtime'
 import type { DataBinding } from '../../scene/model'
 import { Checkbox, Input, NumberInput, Select } from '../../ui'
-import { ColorPickerInput } from '../component-library/ColorPickerInput'
+import { ColorPickerInput } from '../../editor/ColorPickerInput'
 
 type ComponentPropertiesInspectorProps = {
   definition: ComponentDefinition

@@ -1,4 +1,4 @@
-import { normalizeVisualConnectionEndpoints } from '../components/anchors'
+import { normalizeVisualConnectionEndpoints } from './anchors'
 import type {
   ConnectionEndpoint,
   SceneConnection,

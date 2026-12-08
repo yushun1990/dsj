@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createEmptyCompositeVisual } from '../src/component-system/visual'
-import type { ComponentLibraryEntry } from '../src/features/component-library/component-document'
+import type { ComponentLibraryEntry } from '../src/packages/component-document'
 import {
   COMPONENT_PUBLICATION_SCHEMA_VERSION,
   createComponentPublicationRequest,
@@ -9,7 +9,7 @@ import {
   parseComponentPublicationRequest,
   parsePublishedComponentRevision,
   publishedRevisionToLibraryEntry,
-} from '../src/features/component-library/publication-contract'
+} from '../src/packages/publication-contract'
 
 function readyEntry(): ComponentLibraryEntry {
   return {

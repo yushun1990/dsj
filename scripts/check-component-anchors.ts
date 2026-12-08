@@ -23,20 +23,20 @@ import {
   nudgeAnchorById,
   pixelToNormalizedAnchorPosition,
   updateAnchorAtIndex,
-} from '../src/features/component-library/component-anchors'
+} from '../src/features/component-library/canvas/component-anchors'
 import {
   COMPONENT_PACKAGE_VERSION,
   parseComponentLibraryDocument,
   serializeComponentLibraryDocument,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   createDistributableComponentPackage,
   parseDistributableComponentPackageDocument,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
-import { inspectPortableUserComponentCapability } from '../src/features/component-library/portable-user-component-capability'
-import { createUserComponentActivationController } from '../src/features/component-library/runtime-activation-core'
+} from '../src/packages/distributable-component-package'
+import { inspectPortableUserComponentCapability } from '../src/packages/portable-user-component-capability'
+import { createUserComponentActivationController } from '../src/packages/runtime-activation-core'
 import { parseSceneDocumentWithRegistry } from '../src/scene/validation-core'
 
 const dummyRenderer = (() => null) as unknown as ComponentRenderer

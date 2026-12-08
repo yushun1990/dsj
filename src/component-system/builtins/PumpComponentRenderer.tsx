@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 import type Konva from 'konva'
-import { PumpNode } from '../../components/PumpNode'
+import { PumpNode } from './PumpNode'
 import type { ComponentRendererProps } from '../renderer'
 import { resolvePumpPresentationColor } from './pump-contract'
 

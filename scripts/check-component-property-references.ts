@@ -6,8 +6,8 @@ import {
   COMPONENT_PACKAGE_VERSION,
   parseComponentLibraryDocument,
   serializeComponentLibraryDocument,
-} from '../src/features/component-library/component-document'
-import { reconcileVisualPropertyReferences } from '../src/features/component-library/component-property-references'
+} from '../src/packages/component-document'
+import { reconcileVisualPropertyReferences } from '../src/features/component-library/inspector/component-property-references'
 
 const definition: ComponentDefinition = {
   type: 'test.property-references', title: 'Property references', category: 'test', description: '',

@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "test": "node scripts/run-model-checks.mjs",
-    "lint": "oxlint . && node scripts/check-ui-primitives.mjs && node scripts/check-ui-token-authority.mjs && node scripts/check-studio-shell-authority.mjs",
+    "lint": "oxlint . && node scripts/check-ui-primitives.mjs && node scripts/check-ui-token-authority.mjs && node scripts/check-studio-shell-authority.mjs && node scripts/check-module-boundaries.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

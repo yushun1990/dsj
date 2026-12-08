@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs'
 import type { ComponentRegistration } from '../src/component-system/registration'
 import { ComponentRegistry } from '../src/component-system/registry'
 import { createEmptyCompositeVisual } from '../src/component-system/visual'
-import type { DistributableComponentPackage } from '../src/features/component-library/distributable-component-package'
+import type { DistributableComponentPackage } from '../src/packages/distributable-component-package'
 import { createStandaloneWorkRuntimeWithHost } from '../src/features/runtime/standalone-work-runtime-core'
 import {
   createScadaWorkPackage,
   parseScadaWorkPackageDocument,
   serializeScadaWorkPackage,
-} from '../src/features/scada-works/scada-work-package'
+} from '../src/packages/scada-work-package'
 import type { ScadaDeviceActionInvocation } from '../src/runtime/device-action-dispatcher'
 import { isGroupNode, type SceneDocument } from '../src/scene/schema'
 import type { PersistedScadaSemantics } from '../src/scene/scada-semantics-persistence'

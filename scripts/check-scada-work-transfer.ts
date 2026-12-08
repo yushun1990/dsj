@@ -8,19 +8,19 @@ import { createEmptyCompositeVisual, createNativeVisual } from '../src/component
 import {
   COMPONENT_PACKAGE_VERSION,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   createDistributableComponentPackage,
   type DistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
-import type { InstalledRemoteComponent } from '../src/features/component-library/remote-component-installation'
+} from '../src/packages/distributable-component-package'
+import type { InstalledRemoteComponent } from '../src/packages/remote-component-installation'
 import {
   createScadaWorkPackage,
-} from '../src/features/scada-works/scada-work-package'
+} from '../src/packages/scada-work-package'
 import {
   planScadaWorkPackageImport,
   resolveScadaWorkDependencies,
-} from '../src/features/scada-works/scada-work-transfer'
+} from '../src/packages/scada-work-transfer'
 import type { SceneDocument } from '../src/scene/schema'
 
 const dummyRenderer = (() => null) as unknown as ComponentRenderer
@@ -140,7 +140,7 @@ function scene(): SceneDocument {
 }
 
 const transferSource = readFileSync(
-  'src/features/scada-works/scada-work-transfer.ts',
+  'src/packages/scada-work-transfer.ts',
   'utf8',
 )
 assert.doesNotMatch(transferSource, /browserPersistence/)

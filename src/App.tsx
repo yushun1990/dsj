@@ -7,8 +7,8 @@ import {
   normalizeStudioHash,
   requestStudioNavigation,
 } from './editor/editor-navigation'
-import './inspector-compact.css'
-import './editor-toolbar-context.css'
+import './styles/inspector-compact.css'
+import './styles/editor-toolbar-context.css'
 
 const WorkspacePage = lazy(() =>
   import('./features/workspace/WorkspacePage').then((module) => ({

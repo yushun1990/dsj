@@ -22,8 +22,8 @@ import {
   parseComponentLibraryDocument,
   serializeComponentLibraryDocument,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
-import { reconcileVisualPropertyReferences } from '../src/features/component-library/component-property-references'
+} from '../src/packages/component-document'
+import { reconcileVisualPropertyReferences } from '../src/features/component-library/inspector/component-property-references'
 import {
   appendVisualAnimation,
   appendVisualRule,
@@ -37,13 +37,13 @@ import {
   updateVisualAnimationParamsInVisual,
   updateVisualAnimationTimingInVisual,
   updateVisualRuleInVisual,
-} from '../src/features/component-library/component-visual-rules-authoring'
+} from '../src/features/component-library/inspector/component-visual-rules-authoring'
 import {
   createDistributableComponentPackage,
   parseDistributableComponentPackageDocument,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
-import { inspectPortableUserComponentCapability } from '../src/features/component-library/portable-user-component-capability'
+} from '../src/packages/distributable-component-package'
+import { inspectPortableUserComponentCapability } from '../src/packages/portable-user-component-capability'
 
 const svgDocument: ManagedSvgDocument = {
   version: 1,

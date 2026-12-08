@@ -12,7 +12,7 @@ import {
   LEGACY_COMPONENT_PACKAGE_VERSION,
   parseComponentLibraryDocument,
   serializeComponentLibraryDocument,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 
 const legacyDefinition: LegacyComponentDefinition = {
   type: 'test.authority-split',

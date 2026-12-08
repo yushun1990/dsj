@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import type { ComponentActionDefinition, ComponentEventDefinition } from '../src/component-system/definition'
-import { describeActionParameters, describeEventPayload } from '../src/components/component-interaction-schema'
+import { describeActionParameters, describeEventPayload } from '../src/editor/component-interaction-schema'
 
 const action: ComponentActionDefinition = {
   title: '请求调整',

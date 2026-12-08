@@ -15,7 +15,7 @@ import {
   updateManagedSvgElementPresentation,
 } from '../src/component-system/managedSvgAuthoring'
 import type { SvgVisualLayer } from '../src/component-system/visual'
-import { mapManagedSvgViewportBoundsToLayer } from '../src/features/component-library/component-managed-svg-selection'
+import { mapManagedSvgViewportBoundsToLayer } from '../src/features/component-library/svg-editor/component-managed-svg-selection'
 
 function attributes(values: Record<string, string>): ManagedSvgAttribute[] {
   return Object.entries(values)

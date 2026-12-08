@@ -7,7 +7,7 @@ import {
 import {
   canReorderComponentLayers,
   reorderComponentLayers,
-} from '../src/features/component-library/component-layer-order'
+} from '../src/features/component-library/layers/component-layer-order'
 
 function group(id: string, parentId: string | null = null): GroupVisualLayer {
   return {

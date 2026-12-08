@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ComponentEditorPage } from '../component-library/ComponentEditorPage'
-import { prepareComponentDefinition } from '../component-library/storage'
+import { prepareComponentDefinition } from '../../persistence/component-library-storage'
 import { ScadaEditorPage } from '../scada-editor/ScadaEditorPage'
-import { prepareScadaScene } from '../scada-works/storage'
+import { prepareScadaScene } from '../../persistence/scada-works-storage'
 
 type LoadState =
   | { status: 'loading' }

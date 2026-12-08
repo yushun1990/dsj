@@ -6,7 +6,7 @@ import {
   normalizePolylineLayer,
   convertTwoVerticesToLineLayer,
   snapAngleToCardinal,
-} from '../src/features/component-library/component-line-geometry'
+} from '../src/features/component-library/canvas/component-line-geometry'
 import assert from 'node:assert/strict'
 import {
   COMPONENT_VISUAL_VERSION,
@@ -18,7 +18,7 @@ import {
   appendCreatedVectorLayer,
   resolveComponentCreateGeometry,
   type ComponentCreateTool,
-} from '../src/features/component-library/component-create-mode'
+} from '../src/features/component-library/canvas/component-create-mode'
 
 console.log('--- Checking Line Layer Interaction & Geometry Math ---')
 

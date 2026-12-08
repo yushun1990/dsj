@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { pumpComponentDefinition } from '../src/component-system/builtins/pump-contract'
 
 const attributeEditor = readFileSync(
-  'src/features/component-library/ComponentAttributeContractEditor.tsx',
+  'src/features/component-library/contract/ComponentAttributeContractEditor.tsx',
   'utf8',
 )
 const componentEditor = readFileSync(

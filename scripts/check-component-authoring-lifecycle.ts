@@ -21,13 +21,13 @@ import {
   planComponentStatusTransition,
   validateComponentCategoryEdit,
   validateComponentTypeEdit,
-} from '../src/features/component-library/component-authoring-lifecycle'
+} from '../src/features/component-library/contract/component-authoring-lifecycle'
 import {
   COMPONENT_PACKAGE_VERSION,
   serializeComponentLibraryDocument,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
-import { createUserComponentActivationController } from '../src/features/component-library/runtime-activation-core'
+} from '../src/packages/component-document'
+import { createUserComponentActivationController } from '../src/packages/runtime-activation-core'
 
 const dummyRenderer = (() => null) as unknown as ComponentRenderer
 

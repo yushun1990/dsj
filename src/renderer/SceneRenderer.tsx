@@ -17,7 +17,7 @@ import {
   getAnchorWorldPosition,
   isNodeEffectivelyVisible,
   normalizeVisualConnectionEndpoints,
-} from '../components/anchors'
+} from '../scene/anchors'
 import {
   hasDuplicateConnection,
   resolveReconnectedEndpoints,

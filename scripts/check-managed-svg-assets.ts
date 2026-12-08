@@ -16,16 +16,16 @@ import { normalizeStoredComponentVisual } from '../src/component-system/visualMi
 import {
   applyImportedVisualAsset,
   type ImportedVisualAsset,
-} from '../src/features/component-library/visual-asset-import'
+} from '../src/features/component-library/layers/visual-asset-import'
 import {
   createDistributableComponentPackage,
   parseDistributableComponentPackage,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
+} from '../src/packages/distributable-component-package'
 import {
   COMPONENT_PACKAGE_VERSION,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 
 function attributes(values: Record<string, string>): ManagedSvgAttribute[] {
   return Object.entries(values)

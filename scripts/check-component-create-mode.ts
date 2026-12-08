@@ -3,7 +3,7 @@ import {
   appendCreatedVectorLayer,
   resolveComponentCreateGeometry,
   type ComponentCreateTool,
-} from '../src/features/component-library/component-create-mode'
+} from '../src/features/component-library/canvas/component-create-mode'
 import {
   COMPONENT_VISUAL_VERSION,
   type ComponentVisualDefinition,

@@ -19,7 +19,7 @@ import {
   StatusBar,
   Toolbar,
 } from '../ui'
-import { ChevronLeftIcon, ChevronRightIcon } from '../components/toolbar-icons'
+import { ChevronLeftIcon, ChevronRightIcon } from './toolbar-icons'
 import { useStudioLayoutPreferences } from './use-studio-layout-preferences'
 import './studio-shell.css'
 

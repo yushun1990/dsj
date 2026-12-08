@@ -8,14 +8,14 @@ import { createEmptyCompositeVisual } from '../src/component-system/visual'
 import {
   DISTRIBUTABLE_COMPONENT_PACKAGE_VERSION,
   type DistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
+} from '../src/packages/distributable-component-package'
 import {
   SCADA_WORK_PACKAGE_VERSION,
   createScadaWorkPackage,
   parseScadaWorkPackage,
   parseScadaWorkPackageDocument,
   serializeScadaWorkPackage,
-} from '../src/features/scada-works/scada-work-package'
+} from '../src/packages/scada-work-package'
 import type { SceneDocument } from '../src/scene/schema'
 
 const dummyRenderer = (() => null) as unknown as ComponentRenderer
@@ -138,7 +138,7 @@ function scene(version: 6 | 7 = 7): SceneDocument {
 // The runnable-work codec is a pure artifact boundary. It must not gain a
 // convenience dependency on the mutable Studio registry or browser storage.
 const codecSource = readFileSync(
-  'src/features/scada-works/scada-work-package.ts',
+  'src/packages/scada-work-package.ts',
   'utf8',
 )
 assert.doesNotMatch(codecSource, /component-system\/builtins/)

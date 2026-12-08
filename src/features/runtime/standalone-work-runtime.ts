@@ -1,6 +1,6 @@
 import { builtInComponentRegistrations } from '../../component-system/builtins'
 import { ComponentRegistry } from '../../component-system/registry'
-import { parseScadaWorkPackageDocument } from '../scada-works/scada-work-package'
+import { parseScadaWorkPackageDocument } from '../../packages/scada-work-package'
 import {
   createStandaloneWorkRuntimeWithHost,
   type StandaloneRuntimeHostOptions,

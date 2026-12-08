@@ -3,10 +3,10 @@ import { createEmptyCompositeVisual } from '../src/component-system/visual'
 import {
   COMPONENT_PACKAGE_VERSION,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
-import { planComponentPackageImport } from '../src/features/component-library/component-package-transfer'
-import { createDistributableComponentPackage } from '../src/features/component-library/distributable-component-package'
-import type { InstalledRemoteComponent } from '../src/features/component-library/remote-component-installation'
+} from '../src/packages/component-document'
+import { planComponentPackageImport } from '../src/packages/component-package-transfer'
+import { createDistributableComponentPackage } from '../src/packages/distributable-component-package'
+import type { InstalledRemoteComponent } from '../src/packages/remote-component-installation'
 
 function readyEntry(
   id: string,

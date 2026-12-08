@@ -1,5 +1,5 @@
-import '../../m2.css'
-import '../../workbench.css'
+import '../../styles/editor-legacy.css'
+import '../../styles/workbench.css'
 import {
   useCallback,
   useEffect,
@@ -7,7 +7,7 @@ import {
   useState,
   type ChangeEvent,
 } from 'react'
-import { loadScadaScene, saveScadaSceneAsync } from '../scada-works/storage'
+import { loadScadaScene, saveScadaSceneAsync } from '../../persistence/scada-works-storage'
 import { builtInComponentRegistry } from '../../component-system/builtins'
 import {
   DEFAULT_PREVIEW_RUNTIME_VALUE_SOURCES,
@@ -72,7 +72,7 @@ import {
   SceneRenderer,
   type RendererMode,
 } from '../../renderer/SceneRenderer'
-import { CollapsibleInspectorGroup } from '../../components/CollapsibleInspectorGroup'
+import { CollapsibleInspectorGroup } from '../../editor/CollapsibleInspectorGroup'
 import {
   AlignBottomIcon,
   AlignCenterXIcon,
@@ -90,7 +90,7 @@ import {
   TrashIcon,
   UndoIcon,
   UngroupIcon,
-} from '../../components/toolbar-icons'
+} from '../../editor/toolbar-icons'
 import {
   Button,
   Checkbox,
@@ -104,7 +104,7 @@ import {
   type SegmentedControlItem,
   type StudioTabItem,
 } from '../../ui'
-import { ColorPickerInput } from '../component-library/ColorPickerInput'
+import { ColorPickerInput } from '../../editor/ColorPickerInput'
 
 type InspectorTab = 'properties' | 'actions' | 'events'
 type LeftDockTab = 'components' | 'layers'

@@ -3,7 +3,7 @@ import { createEmptyCompositeVisual } from '../src/component-system/visual'
 import {
   COMPONENT_PACKAGE_VERSION,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   ComponentPublicationClientError,
   HttpComponentPublicationClient,
@@ -11,11 +11,11 @@ import {
   publishComponentExplicitly,
   type ComponentPublicationObservation,
   type ComponentPublicationObservationStore,
-} from '../src/features/component-library/component-publication-client'
+} from '../src/persistence/component-publication-client'
 import type {
   PublishedComponentRevision,
-} from '../src/features/component-library/publication-contract'
-import type { RemoteComponentRepository } from '../src/features/component-library/remote-component-repository'
+} from '../src/packages/publication-contract'
+import type { RemoteComponentRepository } from '../src/packages/remote-component-repository'
 
 const COMPONENT_TYPE = 'custom.browser-publish-fixture'
 

@@ -1,12 +1,12 @@
-import '../../m2.css'
-import '../../workbench.css'
+import '../../styles/editor-legacy.css'
+import '../../styles/workbench.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CollapsibleInspectorGroup } from '../../components/CollapsibleInspectorGroup'
+import { CollapsibleInspectorGroup } from '../../editor/CollapsibleInspectorGroup'
 import {
   DesignNibIcon,
   SettingsHorizontalIcon,
   SnapIcon,
-} from '../../components/toolbar-icons'
+} from '../../editor/toolbar-icons'
 import {
   createDefaultAttributeValuesFromDefinition,
   createDefaultPropsFromDefinition,
@@ -42,20 +42,20 @@ import {
   planComponentStatusTransition,
   validateComponentCategoryEdit,
   validateComponentTypeEdit,
-} from './component-authoring-lifecycle'
-import { ComponentAttributeContractEditor } from './ComponentAttributeContractEditor'
-import { ComponentContractEditor } from './ComponentContractEditor'
-import { ComponentGroupCommand } from './ComponentLayerCommands'
-import { ComponentGeometryToolbarGroup } from './ComponentGeometryToolbarGroup'
-import { ComponentPreviewValues } from './ComponentPreviewValues'
-import { ComponentPropertyContractEditor } from './ComponentPropertyContractEditor'
+} from './contract/component-authoring-lifecycle'
+import { ComponentAttributeContractEditor } from './contract/ComponentAttributeContractEditor'
+import { ComponentContractEditor } from './contract/ComponentContractEditor'
+import { ComponentGroupCommand } from './layers/ComponentLayerCommands'
+import { ComponentGeometryToolbarGroup } from './canvas/ComponentGeometryToolbarGroup'
+import { ComponentPreviewValues } from './contract/ComponentPreviewValues'
+import { ComponentPropertyContractEditor } from './contract/ComponentPropertyContractEditor'
 import {
   reconcileVisualPropertyReferences,
   type ContractKeyRename,
-} from './component-property-references'
+} from './inspector/component-property-references'
 import {
   inspectPortableUserComponentCapability,
-} from './portable-user-component-capability'
+} from '../../packages/portable-user-component-capability'
 import {
   ComponentPublicationClientError,
   HttpComponentPublicationClient,
@@ -63,14 +63,14 @@ import {
   publishComponentExplicitly,
   type ComponentPublicationObservation,
   type ComponentPublicationSession,
-} from './component-publication-client'
-import { COMPONENT_SNAP_GRID_SIZE } from './component-canvas-snap'
-import { HttpRemoteComponentRepository } from './remote-component-repository'
-import { ComponentVisualCanvas } from './ComponentVisualCanvas'
-import { ComponentVisualAnimationEditor } from './ComponentVisualAnimationEditor'
-import { ComponentVisualRuleEditor } from './ComponentVisualRuleEditor'
-import { ComponentVisualStyleInspector } from './ComponentVisualStyleInspector'
-import { ComponentLayerMethodInspector } from './ComponentLayerMethodInspector'
+} from '../../persistence/component-publication-client'
+import { COMPONENT_SNAP_GRID_SIZE } from './canvas/component-canvas-snap'
+import { HttpRemoteComponentRepository } from '../../packages/remote-component-repository'
+import { ComponentVisualCanvas } from './canvas/ComponentVisualCanvas'
+import { ComponentVisualAnimationEditor } from './inspector/ComponentVisualAnimationEditor'
+import { ComponentVisualRuleEditor } from './inspector/ComponentVisualRuleEditor'
+import { ComponentVisualStyleInspector } from './inspector/ComponentVisualStyleInspector'
+import { ComponentLayerMethodInspector } from './methods/ComponentLayerMethodInspector'
 import {
   ComponentVisualLayerInspector,
   ComponentVisualTreeEditor,
@@ -78,16 +78,16 @@ import {
   layerKindBadgeText,
   layerKindLabel,
   type ComponentWorkbenchMode,
-} from './ComponentVisualTreeEditor'
-import { LayerNameInput } from './LayerNameInput'
-import { renameComponentVisualLayer } from './component-layer-hierarchy'
+} from './layers/ComponentVisualTreeEditor'
+import { LayerNameInput } from './layers/LayerNameInput'
+import { renameComponentVisualLayer } from './layers/component-layer-hierarchy'
 import {
   createComponentDraft,
   getComponentDefinition,
   saveComponentDefinitionAsync,
   type ComponentLibraryEntry,
   type ComponentStatus,
-} from './storage'
+} from '../../persistence/component-library-storage'
 import './component-editor.css'
 
 type InspectorTab = 'properties' | 'anchors' | 'actions' | 'events'

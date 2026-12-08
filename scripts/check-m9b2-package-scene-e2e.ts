@@ -5,13 +5,13 @@ import { ComponentRegistry } from '../src/component-system/registry'
 import {
   parseDistributableComponentPackageDocument,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
+} from '../src/packages/distributable-component-package'
 import { createStandaloneWorkRuntimeWithHost } from '../src/features/runtime/standalone-work-runtime-core'
 import {
   createScadaWorkPackage,
   parseScadaWorkPackageDocument,
   serializeScadaWorkPackage,
-} from '../src/features/scada-works/scada-work-package'
+} from '../src/packages/scada-work-package'
 import { isGroupNode, type SceneDocument } from '../src/scene/schema'
 
 const packageDocument = readFileSync(

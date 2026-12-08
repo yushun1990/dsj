@@ -24,23 +24,23 @@ import {
   COMPONENT_PACKAGE_VERSION,
   serializeComponentLibraryDocument,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   createDistributableComponentPackage,
   distributableComponentPackageToLibraryEntry,
   parseDistributableComponentPackageDocument,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
+} from '../src/packages/distributable-component-package'
 import {
   inspectPortableUserComponentCapability,
-} from '../src/features/component-library/portable-user-component-capability'
-import { createUserComponentActivationController } from '../src/features/component-library/runtime-activation-core'
+} from '../src/packages/portable-user-component-capability'
+import { createUserComponentActivationController } from '../src/packages/runtime-activation-core'
 import { createStandaloneWorkRuntimeWithHost } from '../src/features/runtime/standalone-work-runtime-core'
 import {
   createScadaWorkPackage,
   parseScadaWorkPackageDocument,
   serializeScadaWorkPackage,
-} from '../src/features/scada-works/scada-work-package'
+} from '../src/packages/scada-work-package'
 import type { SceneDocument } from '../src/scene/schema'
 
 const componentType = 'custom.r0.capability-consistency'

@@ -9,14 +9,14 @@ import {
   parseComponentLibraryDocument,
   serializeComponentLibraryDocument,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   distributableComponentPackageToLibraryEntry,
   parseDistributableComponentPackageDocument,
   serializeDistributableComponentPackage,
   type DistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
-import { createUserComponentActivationController } from '../src/features/component-library/runtime-activation-core'
+} from '../src/packages/distributable-component-package'
+import { createUserComponentActivationController } from '../src/packages/runtime-activation-core'
 import { MemoryComponentRepository } from '../src/storage/memory-repositories'
 
 const packageFixtures = [

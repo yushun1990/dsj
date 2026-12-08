@@ -29,11 +29,11 @@ forbid('App must not revive StudioWorkspaceExit', app, /StudioWorkspaceExit/)
 forbid('App must not query editor header DOM', app, /querySelector[\s\S]{0,120}editor-header/)
 
 const sharedCss = [
-  ['src/styles.css', await read('src/styles.css')],
+  ['src/styles/base.css', await read('src/styles/base.css')],
   ['src/styles/ui-foundation.css', await read('src/styles/ui-foundation.css')],
-  ['src/workbench.css', await read('src/workbench.css')],
-  ['src/editor-chrome.css', await read('src/editor-chrome.css')],
-  ['src/editor-toolbar-context.css', await read('src/editor-toolbar-context.css')],
+  ['src/styles/workbench.css', await read('src/styles/workbench.css')],
+  ['src/styles/editor-chrome.css', await read('src/styles/editor-chrome.css')],
+  ['src/styles/editor-toolbar-context.css', await read('src/styles/editor-toolbar-context.css')],
   ['src/ui/ui-primitives.css', await read('src/ui/ui-primitives.css')],
 ]
 for (const [path, css] of sharedCss) {
@@ -60,7 +60,7 @@ requirePattern(
   /\.component-layer-dock\s*\{[\s\S]*?grid-template-rows:\s*auto\s+minmax\(0,\s*1fr\)/,
 )
 
-const componentCanvas = await read('src/features/component-library/ComponentVisualCanvas.tsx')
+const componentCanvas = await read('src/features/component-library/canvas/ComponentVisualCanvas.tsx')
 forbid('ComponentVisualCanvas must not query a toolbar from canvas DOM', componentCanvas, /querySelector[\s\S]{0,120}component-canvas-toolbar/)
 forbid('ComponentVisualCanvas must not derive toolbar authority with closest()', componentCanvas, /closest\(["'][^"']*(?:toolbar|canvas-area)/)
 requirePattern('ComponentVisualCanvas must receive explicit edit toolbar host', componentCanvas, /editToolbarHost:\s*HTMLElement \| null/)

@@ -3,7 +3,7 @@ import { createEmptyCompositeVisual } from '../src/component-system/visual'
 import {
   COMPONENT_PACKAGE_VERSION,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   DISTRIBUTABLE_COMPONENT_PACKAGE_VERSION,
   LEGACY_DISTRIBUTABLE_COMPONENT_PACKAGE_VERSION,
@@ -12,11 +12,11 @@ import {
   parseDistributableComponentPackage,
   parseDistributableComponentPackageDocument,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
+} from '../src/packages/distributable-component-package'
 import {
   createComponentPublishedPackage,
   parseComponentPublishedPackage,
-} from '../src/features/component-library/publication-contract'
+} from '../src/packages/publication-contract'
 
 const SELF_CONTAINED_SVG_DATA_URL =
   'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2300ff00%22%2F%3E%3C%2Fsvg%3E'

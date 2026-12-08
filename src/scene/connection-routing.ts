@@ -1,7 +1,7 @@
 import {
   getAnchorWorldDirection,
   getAnchorWorldPosition,
-} from '../components/anchors'
+} from './anchors'
 import type {
   ConnectionEndpoint,
   SceneConnection,

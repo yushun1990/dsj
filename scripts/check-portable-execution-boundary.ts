@@ -11,14 +11,14 @@ import {
   parseComponentLibraryDocumentWithDiagnostics,
   serializeComponentLibraryDocument,
   type ComponentLibraryEntry,
-} from '../src/features/component-library/component-document'
+} from '../src/packages/component-document'
 import {
   DISTRIBUTABLE_COMPONENT_PACKAGE_VERSION,
   createDistributableComponentPackage,
   parseDistributableComponentPackageDocumentWithDiagnostics,
   parseDistributableComponentPackageWithDiagnostics,
   serializeDistributableComponentPackage,
-} from '../src/features/component-library/distributable-component-package'
+} from '../src/packages/distributable-component-package'
 
 const definition: ComponentDefinition = {
   type: 'custom.portable-execution-boundary',
@@ -199,19 +199,24 @@ function sourceFiles(root: string): string[] {
   })
 }
 
-const componentAuthoringRoot = join(process.cwd(), 'src/features/component-library')
-for (const file of sourceFiles(componentAuthoringRoot)) {
-  const source = readFileSync(file, 'utf8')
-  assert.doesNotMatch(
-    source,
-    /\bnew\s+Function\s*\(/,
-    `${relative(process.cwd(), file)} must not construct authored JavaScript`,
-  )
-  assert.doesNotMatch(
-    source,
-    /\beval\s*\(/,
-    `${relative(process.cwd(), file)} must not evaluate authored JavaScript`,
-  )
+const guardedRoots = [
+  join(process.cwd(), 'src/features/component-library'),
+  join(process.cwd(), 'src/packages'),
+]
+for (const root of guardedRoots) {
+  for (const file of sourceFiles(root)) {
+    const source = readFileSync(file, 'utf8')
+    assert.doesNotMatch(
+      source,
+      /\bnew\s+Function\s*\(/,
+      `${relative(process.cwd(), file)} must not construct authored JavaScript`,
+    )
+    assert.doesNotMatch(
+      source,
+      /\beval\s*\(/,
+      `${relative(process.cwd(), file)} must not evaluate authored JavaScript`,
+    )
+  }
 }
 
 const publicDefinitionSource = readFileSync(
