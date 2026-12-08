@@ -846,7 +846,7 @@ export function ScadaEditorPage({
         documentType="组态"
         dirty={saveState.dirty}
         documentCommands={documentCommands}
-        workspaceNavigationLabel="返回 SCADA 作品工作台"
+        workspaceNavigationLabel="返回 组态作品工作台"
         onNavigateWorkspace={onNavigateWorkspace}
         documentActions={(
           <>
@@ -942,7 +942,7 @@ export function ScadaEditorPage({
         </aside>
         )}
         center={(
-        <section className="canvas-area" aria-label="SCADA 编辑画布">
+        <section className="canvas-area" aria-label="组态编辑画布">
           {message && (
             <div className="canvas-toast" role="status" aria-live="polite">
               {message}

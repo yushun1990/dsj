@@ -32,6 +32,7 @@
 }
 
 .standalone-runtime-mark {
+  overflow: hidden;
   display: grid;
   width: 34px;
   height: 34px;

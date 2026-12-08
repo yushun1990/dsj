@@ -386,8 +386,8 @@ export function ComponentEditorPage({
     updatePackage('status', plan.status)
     setMessage(
       plan.status === 'ready'
-        ? '已设为“可用”状态，保存后将激活到 SCADA 组件面板并支持导出'
-        : '已退回“草稿”状态，保存后将从 SCADA 组件面板隐藏',
+        ? '已设为“可用”状态，保存后将激活到 组态组件面板并支持导出'
+        : '已退回“草稿”状态，保存后将从 组态组件面板隐藏',
     )
   }
 
