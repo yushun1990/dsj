@@ -117,8 +117,8 @@
 
 .component-layer-name {
   overflow: hidden;
-  font-size: var(--ui-font-size-compact);
-  font-weight: 600;
+  font-size: var(--ui-font-size-status);
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -288,9 +288,9 @@
   height: var(--ui-inspector-group-height);
   padding: 0 6px;
   color: var(--ui-color-text);
-  font-size: var(--ui-font-size-compact);
-  font-weight: 650;
-  letter-spacing: 0.02em;
+  font-size: var(--ui-font-size-tool);
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .component-semantic-inspector .inspector-group-content {
@@ -307,7 +307,7 @@
   min-height: 27px;
   margin: 0;
   gap: 4px 8px;
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
   color: var(--ui-color-text-secondary);
 }
 
@@ -324,7 +324,7 @@
   border-radius: var(--ui-radius-control);
   color: var(--ui-color-text);
   background: var(--ui-color-surface);
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
 }
 
 .component-semantic-inspector .property-field .ui-textarea {
@@ -532,7 +532,7 @@
 }
 
 .component-layer-style-inspector .property-field.compact > span {
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
   color: var(--ui-color-text-secondary);
   font-weight: 500;
   user-select: none;
@@ -622,7 +622,7 @@
 }
 
 .component-layer-inspector-body .property-field-checkbox-row .ui-checkbox-field {
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
   color: var(--ui-color-text);
   cursor: pointer;
   user-select: none;
@@ -632,8 +632,8 @@
 .component-semantic-inspector .property-field > small,
 .component-semantic-inspector .component-inspector-help {
   color: var(--ui-color-text-subtle);
-  font-size: var(--ui-font-size-caption);
-  line-height: 1.4;
+  font-size: var(--ui-font-size-status);
+  line-height: var(--ui-line-height-status);
 }
 
 .component-semantic-inspector .ui-tabs-list.component-inspector-tabs {
@@ -672,8 +672,8 @@
   border-radius: 6px;
   color: var(--ui-color-text-secondary);
   background: var(--ui-color-surface-subtle);
-  font-size: var(--ui-font-size-caption);
-  line-height: 1.4;
+  font-size: var(--ui-font-size-status);
+  line-height: var(--ui-line-height-status);
 }
 
 .component-layer-geometry {
@@ -696,9 +696,9 @@
 
 .component-layer-geometry-grid .property-field.compact > span {
   min-width: 16px;
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
   color: var(--ui-color-text-secondary);
-  font-weight: 600;
+  font-weight: 500;
   user-select: none;
 }
 

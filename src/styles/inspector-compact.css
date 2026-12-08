@@ -55,7 +55,7 @@
   gap: 4px;
   padding: 0 3px;
   color: var(--ui-color-text);
-  font-size: var(--ui-font-size-status);
+  font-size: var(--ui-font-size-tool);
   font-weight: 600;
 }
 
@@ -124,8 +124,8 @@
   grid-column: 2;
   margin: -1px 0 1px;
   color: var(--ui-color-text-subtle);
-  font-size: var(--ui-font-size-compact);
-  line-height: var(--ui-line-height-compact);
+  font-size: var(--ui-font-size-status);
+  line-height: var(--ui-line-height-status);
 }
 
 .property-field input.color-input {
@@ -221,15 +221,15 @@
 }
 
 .component-inspector-help {
-  font-size: var(--ui-font-size-compact);
-  line-height: var(--ui-line-height-compact);
+  font-size: var(--ui-font-size-status);
+  line-height: var(--ui-line-height-status);
 }
 
 .component-readonly-note {
   padding: 5px 6px;
   border-radius: var(--ui-radius-control);
-  font-size: var(--ui-font-size-compact);
-  line-height: var(--ui-line-height-compact);
+  font-size: var(--ui-font-size-status);
+  line-height: var(--ui-line-height-status);
 }
 
 /* Public contract authoring is still a property inspector. Keep each contract
@@ -251,7 +251,7 @@
 }
 
 .contract-item-head strong {
-  font-size: var(--ui-font-size-status);
+  font-size: var(--ui-font-size-tool);
 }
 
 .contract-grid,
@@ -264,7 +264,7 @@
   grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
   gap: 5px;
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
 }
 
 .contract-grid input,
@@ -279,7 +279,7 @@
 .contract-block-field {
   gap: 3px;
   margin-top: 5px;
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
 }
 
 .contract-block-field textarea {
@@ -295,7 +295,7 @@
 
 .contract-checkbox {
   gap: 4px;
-  font-size: var(--ui-font-size-compact);
+  font-size: var(--ui-font-size-status);
 }
 
 .contract-add-button {
