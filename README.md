@@ -1,4 +1,8 @@
-# SCADA Editor Lab
+# DSJ
+
+<img src="public/dsj-logo.webp" alt="DSJ logo" width="96" />
+
+**Data · Scene · Junction**
 
 Browser-first SCADA authoring and runtime experiment built with React, TypeScript, Vite and Konva.
 
@@ -49,7 +53,7 @@ The [UI audit](docs/design/ui-audit-2026-09-10.md), [industrial Designer UI spec
 ## Product structure
 
 ```text
-SCADA Studio
+DSJ
 ├─ SCADA Works
 │   └─ SCADA Workbench
 │       ├─ fixed-size artboard

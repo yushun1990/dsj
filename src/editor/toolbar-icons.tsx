@@ -421,14 +421,15 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-export function StudioBrandMarkIcon(props: SVGProps<SVGSVGElement>) {
+export function StudioBrandMarkIcon({ width = 28, height = 28 }: Pick<SVGProps<SVGSVGElement>, 'width' | 'height'>) {
   return (
-    <svg {...base({ width: 16, height: 16, strokeWidth: 1.85, ...props })}>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
-      <circle cx="17" cy="17" r="3.5" />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}dsj-logo.webp`}
+      width={width}
+      height={height}
+      alt=""
+      aria-hidden="true"
+    />
   )
 }
 

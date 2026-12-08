@@ -42,9 +42,11 @@ export function StandaloneRuntimePage() {
     <div className="standalone-runtime-shell">
       <header className="standalone-runtime-header">
         <div className="standalone-runtime-brand">
-          <span className="standalone-runtime-mark" aria-hidden="true">◆</span>
+          <span className="standalone-runtime-mark" aria-hidden="true">
+            <img src={`${import.meta.env.BASE_URL}dsj-logo.webp`} width={34} height={34} alt="" />
+          </span>
           <div>
-            <strong>SCADA Runtime</strong>
+            <strong>DSJ</strong>
             <span>独立只读运行器</span>
           </div>
         </div>
@@ -93,9 +95,9 @@ export function StandaloneRuntimePage() {
         ) : (
           <section className="standalone-runtime-empty">
             <span className="standalone-runtime-empty-mark" aria-hidden="true">◇</span>
-            <h1>加载 dependency-complete SCADA 作品包</h1>
+            <h1>加载作品包</h1>
             <p>
-              独立运行器直接消费 M8 的 <code>.scada-work.json</code>；不会导入作品、安装组件或写入 Studio 本地数据库。
+              独立运行器直接加载 <code>.scada-work.json</code>；不会导入作品、安装组件或写入 DSJ 本地数据库。
             </p>
             <Button variant="primary" onClick={() => inputRef.current?.click()}>
               选择作品包

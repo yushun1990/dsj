@@ -114,10 +114,10 @@ export function WorkspaceWorksSection({
   }
 
   return (
-    <section className="workspace-section" aria-label="SCADA 作品列表">
+    <section className="workspace-section" aria-label="组态作品列表">
       <header className="workspace-section-header">
         <div className="workspace-section-heading">
-          <h1>SCADA 作品</h1>
+          <h1>组态作品</h1>
           <p>
             每个作品拥有独立场景存储；导出的完整作品包（.scada-work.json）会显式携带运行所需的可移植组件依赖。
           </p>
@@ -138,7 +138,7 @@ export function WorkspaceWorksSection({
             className="hidden-input"
             type="file"
             accept="application/json,.json,.scada-work.json"
-            aria-label="选择 SCADA 作品包文件"
+            aria-label="选择组态作品包文件"
             onChange={onImportWorkPackage}
           />
         </div>
@@ -154,7 +154,7 @@ export function WorkspaceWorksSection({
               value={query}
               onValueChange={setQuery}
               placeholder="搜索作品名称或画板规格…"
-              aria-label="搜索 SCADA 作品"
+              aria-label="搜索组态作品"
             />
           </div>
           <span className="workspace-toolbar-count">
@@ -189,7 +189,7 @@ export function WorkspaceWorksSection({
           <span className="workspace-empty-icon" aria-hidden="true">
             <SceneSchematicIcon />
           </span>
-          <strong>暂无 SCADA 作品</strong>
+          <strong>暂无组态作品</strong>
           <p>
             新建一个空白组态画布开始设计，或导入已有的完整作品包（.scada-work.json）。
           </p>
@@ -208,7 +208,7 @@ export function WorkspaceWorksSection({
       ) : !loading && visibleWorks.length === 0 ? (
         <div className="workspace-empty-state">
           <strong>未找到匹配的作品</strong>
-          <p>当前搜索条件“{query}”没有匹配的 SCADA 作品。</p>
+          <p>当前搜索条件“{query}”没有匹配的组态作品。</p>
           <div className="workspace-empty-actions">
             <Button variant="secondary" onClick={() => setQuery('')}>
               清除搜索
@@ -219,7 +219,7 @@ export function WorkspaceWorksSection({
         <div
           className="workspace-table"
           role="table"
-          aria-label="SCADA 作品表格"
+          aria-label="组态作品表格"
           aria-busy={loading}
         >
           <div className="workspace-table-row workspace-table-head" role="row">
@@ -294,7 +294,7 @@ export function WorkspaceWorksSection({
                   >
                     <span title={work.name}>{work.name}</span>
                   </Pressable>
-                  <span className="workspace-badge tag">SCADA</span>
+                  <span className="workspace-badge tag">DSJ</span>
                 </div>
                 <div className="workspace-card-meta">
                   <span>{work.nodeCount} 个组件</span>

@@ -1,5 +1,5 @@
 /*
- * SCADA Studio Workspace Stylesheet.
+ * DSJ Workspace Stylesheet.
  *
  * Shares the modern sage-alabaster & deep emerald-teal design language of the
  * Component Editor (:root:has(.component-studio-shell, .workspace-shell) in
@@ -166,6 +166,7 @@
 }
 
 .workspace-brand-mark {
+  overflow: hidden;
   display: grid;
   width: 34px;
   height: 34px;

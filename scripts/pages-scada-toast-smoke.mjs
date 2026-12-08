@@ -16,12 +16,12 @@ try {
 
   console.log(`Opening deployed SCADA workspace for add-component toast regression: ${baseUrl}#/works`)
   await page.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
   await page.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await page.locator('.studio-shell.scada-studio-shell').waitFor()
 
   const toolbar = page.getByRole('toolbar', { name: 'Studio 主工具栏' })
-  const canvasArea = page.getByLabel('SCADA 编辑画布')
+  const canvasArea = page.getByLabel('组态编辑画布')
   await toolbar.waitFor()
   await canvasArea.waitFor()
 

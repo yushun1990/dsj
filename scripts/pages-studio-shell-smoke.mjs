@@ -119,7 +119,7 @@ async function assertPanelVisibilityLayout() {
 try {
   await mkdir('artifacts', { recursive: true })
   await page.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
   await page.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await waitForStudioShell('.studio-shell.scada-studio-shell')
 
@@ -192,7 +192,7 @@ try {
   await page.locator('.studio-workspace-nav').click()
   await page.getByRole('dialog').waitFor()
   await page.getByRole('button', { name: '放弃修改', exact: true }).click()
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
 
   await page.goto(`${baseUrl}#/components/new`, { waitUntil: 'networkidle' })
   await waitForStudioShell('.studio-shell.component-studio-shell')

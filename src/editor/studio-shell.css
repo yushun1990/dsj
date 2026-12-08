@@ -102,6 +102,8 @@
 }
 
 .studio-brand-logo-icon {
+  overflow: hidden;
+  border-radius: inherit;
   opacity: 1;
   transform: scale(1);
 }

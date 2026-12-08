@@ -79,7 +79,7 @@ async function seedGroupedGeometry() {
 try {
   console.log(`Opening deployed SCADA workspace: ${baseUrl}#/works`)
   await page.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
 
   await page.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await page.locator('.studio-shell.scada-studio-shell').waitFor()

@@ -170,7 +170,7 @@ try {
   assert.equal(await countPersistedComponents(importPage), 1)
 
   await importPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await importPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await importPage.getByText('组态作品', { exact: true }).first().waitFor()
   await importPage.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await importPage.locator('.studio-shell.scada-studio-shell').waitFor()
   assert.equal(

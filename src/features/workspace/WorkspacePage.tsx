@@ -358,15 +358,14 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
       <aside className="workspace-sidebar">
         <Pressable
           className="workspace-brand-button"
-          aria-label="返回 SCADA Studio 工作台概览"
+          aria-label="返回 DSJ 工作台概览"
           onClick={() => navigate('#/')}
         >
           <span className="workspace-brand-mark" aria-hidden="true">
-            <StudioBrandMarkIcon width={18} height={18} />
+            <StudioBrandMarkIcon width={34} height={34} />
           </span>
           <span className="workspace-brand-copy">
-            <strong>SCADA Studio</strong>
-            <span>工业组态工作台</span>
+            <strong>DSJ</strong>
           </span>
         </Pressable>
 
@@ -393,7 +392,7 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
                 <span className="workspace-nav-icon">
                   <WorksCanvasIcon />
                 </span>
-                <span className="workspace-nav-label">SCADA 作品</span>
+                <span className="workspace-nav-label">组态作品</span>
                 <span className="workspace-nav-count">{works.length}</span>
               </Pressable>
 
@@ -540,8 +539,8 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
         }
         description={
           pendingDeletion?.kind === 'work'
-            ? '删除后会从当前浏览器本地数据库永久移除该 SCADA 作品，此操作不可撤销。如需保留请先导出完整作品包。'
-            : '删除后会从本地组件库永久移除该自定义组件，且不会修改已保存的 SCADA 作品；若已有作品引用该组件类型，请先导出作品包备份。'
+            ? '删除后会从当前浏览器本地数据库永久移除该组态作品，此操作不可撤销。如需保留请先导出完整作品包。'
+            : '删除后会从本地组件库永久移除该自定义组件，且不会修改已保存的组态作品；若已有作品引用该组件类型，请先导出作品包备份。'
         }
         confirmLabel="确认删除"
         confirmVariant="danger"

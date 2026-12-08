@@ -23,6 +23,12 @@ try {
   // document header and keeps both mode targets usable/non-overlapping.
   const modeSwitch = shell.locator('.studio-document-header .mode-switch.ui-segmented-control')
   await modeSwitch.waitFor()
+  const modeSwitchBox = await modeSwitch.boundingBox()
+  assert.ok(modeSwitchBox, 'Design / Preview segmented control must be measurable')
+  assert.ok(
+    modeSwitchBox.height >= 28,
+    `mode switch container must keep the shared control height, got ${modeSwitchBox.height}`,
+  )
   const modeFaces = await modeSwitch.locator(':scope > .ui-segmented-item').evaluateAll((items) =>
     items.map((item) => {
       const rect = item.getBoundingClientRect()
@@ -37,7 +43,7 @@ try {
   assert.equal(modeFaces.length, 2, 'Design / Preview must expose exactly two shared segmented-control faces')
   for (const face of modeFaces) {
     assert.ok(face.width >= 48, `mode face must keep a usable width, got ${face.width}`)
-    assert.ok(face.height >= 28, `mode face must keep the shared control height, got ${face.height}`)
+    assert.ok(face.height >= 24, `mode face must keep a compact header face height, got ${face.height}`)
   }
   assert.ok(
     modeFaces[0].right <= modeFaces[1].left + 0.5,
