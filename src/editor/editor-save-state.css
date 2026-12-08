@@ -1,23 +1,56 @@
 .document-save-status {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 0 4px;
-  font-size: 12px;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
+  line-height: 1;
+  font-weight: 500;
   white-space: nowrap;
-  color: #475569;
+  color: var(--ui-color-text-subtle);
+  background: var(--ui-color-surface-subtle);
+}
+
+.document-save-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--ui-color-success);
+  opacity: 0.78;
 }
 
 .document-save-status.dirty {
-  color: #92400e;
+  color: color-mix(in srgb, var(--ui-color-warning) 88%, var(--ui-color-text));
+  background: color-mix(in srgb, var(--ui-color-warning) 12%, var(--ui-color-surface));
+}
+
+.document-save-status.dirty::before {
+  background: var(--ui-color-warning);
+  opacity: 1;
 }
 
 .document-save-status.saving {
-  color: #1d4ed8;
+  color: var(--ui-color-accent-pressed);
+  background: var(--ui-color-accent-soft);
+}
+
+.document-save-status.saving::before {
+  background: var(--ui-color-accent);
+  opacity: 1;
 }
 
 .document-save-status.error {
-  color: #b91c1c;
+  color: var(--ui-color-danger);
+  background: color-mix(in srgb, var(--ui-color-danger) 11%, var(--ui-color-surface));
+}
+
+.document-save-status.error::before {
+  background: var(--ui-color-danger);
+  opacity: 1;
 }
 
 .editor-leave-backdrop {
@@ -26,41 +59,42 @@
   z-index: 2000;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: rgba(15, 23, 42, 0.42);
+  padding: var(--ui-space-5);
+  background: rgb(32 36 40 / 38%);
 }
 
 .editor-leave-dialog {
   width: min(440px, calc(100vw - 48px));
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 18px;
-  background: #ffffff;
-  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.26);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-floating);
+  padding: 18px 20px;
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-floating);
 }
 
 .editor-leave-dialog h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  line-height: 1.4;
-  color: #0f172a;
+  margin: 0 0 var(--ui-space-2);
+  font-size: var(--ui-font-size-title);
+  line-height: var(--ui-line-height-title);
+  font-weight: 600;
+  color: var(--ui-color-text);
 }
 
 .editor-leave-dialog p {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #475569;
+  font-size: var(--ui-font-size-tool);
+  line-height: var(--ui-line-height-tool);
+  color: var(--ui-color-text-secondary);
 }
 
 .editor-leave-dialog .editor-leave-error {
   margin-top: 10px;
-  color: #b91c1c;
+  color: var(--ui-color-danger);
 }
 
 .editor-leave-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--ui-space-2);
   margin-top: 18px;
 }

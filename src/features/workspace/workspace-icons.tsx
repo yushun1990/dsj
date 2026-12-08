@@ -13,16 +13,7 @@ const iconBase = (props: SVGProps<SVGSVGElement>): SVGProps<SVGSVGElement> => ({
   ...props,
 })
 
-export function StudioBrandMarkIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconBase({ width: 18, height: 18, ...props })}>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
-      <circle cx="17" cy="17" r="3.5" />
-    </svg>
-  )
-}
+export { StudioBrandMarkIcon } from '../../editor/toolbar-icons'
 
 export function OverviewGridIcon(props: SVGProps<SVGSVGElement>) {
   return (

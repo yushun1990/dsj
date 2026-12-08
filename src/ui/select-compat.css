@@ -13,7 +13,7 @@
   width: max-content;
   min-width: var(--anchor-width);
   max-width: min(320px, var(--available-width));
-  font-size: 10px;
+  font-size: var(--ui-font-size-status);
 }
 
 .ui-select-popup > .ui-select-list {
@@ -28,7 +28,7 @@
   width: 100%;
   min-width: 0;
   gap: var(--ui-space-2);
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
   white-space: nowrap;
 }
 
@@ -68,8 +68,8 @@
   min-height: 27px;
   min-width: 0;
   padding: 3px 6px;
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
   font-weight: 400;
 }
 
@@ -87,8 +87,8 @@
   min-height: 27px;
   min-width: 0;
   padding: 0 5px;
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
   font-weight: 500;
 }
 
@@ -146,11 +146,11 @@
   min-height: var(--ui-control-height);
   gap: 0;
   padding: 0 16px;
-  border: 1px solid #d7e0e9;
-  border-radius: 6px;
-  color: #334155;
-  background: #ffffff;
-  font-size: 11px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-control);
+  color: var(--ui-color-text-secondary);
+  background: var(--ui-color-surface);
+  font-size: var(--ui-font-size-status);
   font-weight: 500;
 }
 
@@ -168,7 +168,7 @@
 }
 
 .canvas-tool-group .scene-size-control > button.ui-select-trigger:hover:not([data-disabled]) {
-  border-color: #93c5fd;
-  color: #1d4ed8;
-  background: #f8fbff;
+  border-color: var(--ui-color-accent);
+  color: var(--ui-color-accent);
+  background: var(--ui-color-accent-soft);
 }

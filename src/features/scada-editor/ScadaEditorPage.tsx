@@ -850,19 +850,19 @@ export function ScadaEditorPage({
         onNavigateWorkspace={onNavigateWorkspace}
         documentActions={(
           <>
-            <Button
-              variant="primary"
-              disabled={saveState.saving || (!saveState.dirty && saveState.status !== 'error')}
-              onClick={() => void saveScene()}
-            >
-              {saveState.saving ? '保存中…' : '保存'}
-            </Button>
             <span className={`document-save-status ${saveState.status}`}>
               {saveState.saving
                 ? saveState.changedWhileSaving ? '保存中 · 有新修改' : '保存中…'
                 : saveState.status === 'error' ? '保存失败'
                 : saveState.dirty ? '未保存' : '已保存'}
             </span>
+            <Button
+              variant={saveState.dirty || saveState.status === 'error' ? 'primary' : 'secondary'}
+              disabled={saveState.saving || (!saveState.dirty && saveState.status !== 'error')}
+              onClick={() => void saveScene()}
+            >
+              {saveState.saving ? '保存中…' : '保存'}
+            </Button>
           </>
         )}
         mainToolbar={(

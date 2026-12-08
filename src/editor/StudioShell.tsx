@@ -19,7 +19,12 @@ import {
   StatusBar,
   Toolbar,
 } from '../ui'
-import { ChevronLeftIcon, ChevronRightIcon } from './toolbar-icons'
+import {
+  ArrowLeftIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  StudioBrandMarkIcon,
+} from './toolbar-icons'
 import { useStudioLayoutPreferences } from './use-studio-layout-preferences'
 import './studio-shell.css'
 
@@ -276,16 +281,19 @@ export function StudioShell({
             aria-label={workspaceNavigationLabel}
             onClick={onNavigateWorkspace}
           >
-            工作台
+            <span className="studio-brand-logo-icon" aria-hidden="true">
+              <StudioBrandMarkIcon />
+            </span>
+            <span className="studio-brand-back-icon" aria-hidden="true">
+              <ArrowLeftIcon />
+            </span>
           </Button>
-          <span className="studio-document-brand-divider" aria-hidden="true">
-            /
-          </span>
+          <span className="studio-document-brand-divider" aria-hidden="true" />
           <div className="studio-document-identity" title={`${documentTitle} · ${documentType}`}>
             <strong aria-label={`${documentTitle}${dirty ? '，未保存' : ''}`}>
-              {documentTitle}{dirty ? ' *' : ''}
+              {documentTitle}
             </strong>
-            <span>{documentType}</span>
+            {dirty && <span className="studio-document-dirty-dot" aria-hidden="true" />}
           </div>
         </div>
         {canvasToolbar && <div className="studio-document-mode">{modeControl}</div>}

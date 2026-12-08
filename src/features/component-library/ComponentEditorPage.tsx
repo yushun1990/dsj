@@ -522,22 +522,24 @@ export function ComponentEditorPage({
         }}
         documentActions={(
           <>
-            <Button
-              variant="primary"
-              disabled={builtInReadOnly || saveState.saving || (!saveState.dirty && saveState.status !== 'error')}
-              onClick={() => void save()}
-            >
-              {saveState.saving ? '保存中…' : '保存'}
-            </Button>
             <span className={`document-save-status ${saveState.status}`}>
               {saveState.saving
                 ? saveState.changedWhileSaving ? '保存中 · 有新修改' : '保存中…'
                 : saveState.status === 'error' ? '保存失败'
                 : saveState.dirty ? '未保存' : '已保存'}
             </span>
-            <Button disabled={!canPublish} onClick={() => void publishRemote()}>
-              {publicationBusy ? '处理中…' : '发布'}
+            <Button
+              variant={saveState.dirty || saveState.status === 'error' ? 'primary' : 'secondary'}
+              disabled={builtInReadOnly || saveState.saving || (!saveState.dirty && saveState.status !== 'error')}
+              onClick={() => void save()}
+            >
+              {saveState.saving ? '保存中…' : '保存'}
             </Button>
+            {publicationClient && (
+              <Button disabled={!canPublish} onClick={() => void publishRemote()}>
+                {publicationBusy ? '处理中…' : '发布'}
+              </Button>
+            )}
           </>
         )}
         mainToolbar={(

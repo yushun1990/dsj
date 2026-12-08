@@ -7,7 +7,7 @@
   border-radius: 8px;
   color: #ffffff;
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  font-size: 15px;
+  font-size: var(--ui-font-size-title);
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
 }
 
@@ -32,7 +32,8 @@
 
 .dock-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 3px;
   margin: 0 0 14px;
   padding: 3px;
@@ -48,7 +49,7 @@
   color: #64748b;
   background: transparent;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .dock-tabs button.active {
@@ -88,13 +89,13 @@
   gap: 8px;
   min-width: 0;
   color: #64748b;
-  font-size: 10px;
+  font-size: var(--ui-font-size-compact);
   white-space: nowrap;
 }
 
 .canvas-toolbar-summary strong {
   color: #334155;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .canvas-tool-group {
@@ -117,7 +118,7 @@
   border-radius: 6px;
   color: #475569;
   background: #ffffff;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .canvas-tool-group button {
@@ -208,7 +209,7 @@
   border-radius: 0;
   background: transparent;
   color: #1e293b;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -235,7 +236,7 @@
   border: 0;
   color: #334155;
   background: #ffffff;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .scene-size-control select:focus {
@@ -277,7 +278,7 @@
   color: #475569;
   background: transparent;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .viewport-controls button:hover {
@@ -310,7 +311,7 @@
   border-radius: 4px;
   color: #64748b;
   background: #eef2f6;
-  font-size: 10px;
+  font-size: var(--ui-font-size-status);
   font-weight: 600;
 }
 
@@ -324,7 +325,7 @@
 
 .status-selection strong {
   color: #0f172a;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -332,7 +333,7 @@
 
 .status-selection span {
   color: #64748b;
-  font-size: 10px;
+  font-size: var(--ui-font-size-status);
   white-space: nowrap;
 }
 
@@ -362,7 +363,7 @@
 .inspector-group legend {
   padding: 0 5px;
   color: #64748b;
-  font-size: 10px;
+  font-size: var(--ui-font-size-compact);
   font-weight: 700;
 }
 
@@ -384,7 +385,7 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--ui-font-size-status);
   font-weight: 700;
   text-align: left;
 }
@@ -402,7 +403,7 @@
   width: 10px;
   flex: 0 0 auto;
   color: #94a3b8;
-  font-size: 15px;
+  font-size: var(--ui-font-size-tool);
   line-height: 1;
   transform: rotate(0deg);
   transition: transform 120ms ease;
@@ -471,14 +472,14 @@
   justify-content: space-between;
   gap: 12px;
   color: #64748b;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .scene-inspector-summary code {
   max-width: 210px;
   overflow: hidden;
   color: #334155;
-  font-size: 10px;
+  font-size: var(--ui-font-size-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -570,7 +571,7 @@
 
 .scene-status-summary strong {
   color: #1e293b;
-  font-size: 10px;
+  font-size: var(--ui-font-size-status);
 }
 
 @media (max-width: 1120px) {

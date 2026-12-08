@@ -117,7 +117,6 @@ export function WorkspaceWorksSection({
     <section className="workspace-section" aria-label="SCADA 作品列表">
       <header className="workspace-section-header">
         <div className="workspace-section-heading">
-          <span className="workspace-eyebrow">SCADA WORKS</span>
           <h1>SCADA 作品</h1>
           <p>
             每个作品拥有独立场景存储；导出的完整作品包（.scada-work.json）会显式携带运行所需的可移植组件依赖。
@@ -243,7 +242,6 @@ export function WorkspaceWorksSection({
                   >
                     <span title={work.name}>{work.name}</span>
                   </Pressable>
-                  <small>{work.id}</small>
                 </div>
               </div>
               <span className="workspace-mono">{work.width} × {work.height}</span>

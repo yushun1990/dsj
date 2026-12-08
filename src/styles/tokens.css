@@ -1,12 +1,13 @@
 :root {
-  /* Typography: the industrial Studio baseline from industrial-designer-spec. */
+  /* Typography: unified 5-tier scale across Workspace, Component Editor & SCADA Editor.
+   * Global floor is 11px (--ui-font-size-compact); raw px font-sizes are banned outside this file. */
   --ui-font-sans: system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
   --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-  --ui-font-size-caption: 10px;
-  --ui-line-height-caption: 14px;
   --ui-font-size-compact: 11px;
   --ui-line-height-compact: 16px;
+  --ui-font-size-caption: var(--ui-font-size-compact);
+  --ui-line-height-caption: var(--ui-line-height-compact);
   --ui-font-size-status: 12px;
   --ui-line-height-status: 18px;
   --ui-font-size-tool: 13px;
@@ -18,6 +19,8 @@
   --ui-font-size-workbench-title: 20px;
   --ui-line-height-workbench-title: 26px;
   --ui-font-size-page-title: var(--ui-font-size-workbench-title);
+  --ui-font-size-display: 24px;
+  --ui-line-height-display: 30px;
 
   /* One neutral light palette and one interaction accent. */
   --ui-color-app-background: #e8eaed;

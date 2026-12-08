@@ -727,12 +727,6 @@ export function ComponentVisualTreeEditor({
               )}
             </div>
 
-            {visual.mode === 'composite' && (
-              <p className="component-layer-navigator-help">
-                上方图层显示在前 · Ctrl / ⌘ 点击多选
-              </p>
-            )}
-
             {renderedLayerReorderPointer && draggedLayers.length > 0 && (
               <div
                 ref={layerReorderPreviewRef}

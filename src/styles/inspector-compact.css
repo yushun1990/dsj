@@ -2,32 +2,31 @@
  * Shared compact Inspector density.
  *
  * The Component Workbench and SCADA Workbench deliberately share this file so
- * property editing follows one interaction grammar. These rules only affect
- * presentation; no editor state, Scene data or Component Package data is stored
- * here.
+ * property editing follows one interaction grammar and the unified typography
+ * scale defined in src/styles/tokens.css.
  */
 
 .property-panel {
-  background: #f5f6f7;
+  background: var(--ui-color-panel);
 }
 
 .semantic-inspector {
   padding: 7px 8px 10px;
-  background: #f5f6f7;
+  background: var(--ui-color-panel);
 }
 
 .semantic-inspector .inspector-tabs {
   gap: 1px;
   margin: 0 0 5px;
   padding: 2px;
-  border-radius: 4px;
+  border-radius: var(--ui-radius-control);
 }
 
 .semantic-inspector .inspector-tabs button {
   min-height: 27px;
   padding: 4px 2px;
-  border-radius: 3px;
-  font-size: 10px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
 }
 
 .property-section-list,
@@ -40,7 +39,7 @@
    rather than a stack of padded cards. */
 .inspector-collapsible {
   border: 0;
-  border-bottom: 1px solid #d8dde3;
+  border-bottom: 1px solid var(--ui-color-border);
   border-radius: 0;
   background: transparent;
 }
@@ -48,21 +47,21 @@
 .property-section-list > .inspector-collapsible:first-child,
 .component-root-inspector > .inspector-collapsible:first-child,
 .component-layer-inspector > .inspector-collapsible:first-child {
-  border-top: 1px solid #d8dde3;
+  border-top: 1px solid var(--ui-color-border);
 }
 
 .inspector-group-header {
   min-height: 29px;
   gap: 4px;
   padding: 0 3px;
-  color: #424950;
-  font-size: 11px;
-  font-weight: 650;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-status);
+  font-weight: 600;
 }
 
 .inspector-group-header:hover {
-  color: #1d4ed8;
-  background: #edf2f7;
+  color: var(--ui-color-accent);
+  background: var(--ui-color-surface-subtle);
 }
 
 .inspector-collapsible.is-open .inspector-group-header {
@@ -71,7 +70,7 @@
 
 .inspector-group-chevron {
   width: 9px;
-  font-size: 13px;
+  font-size: var(--ui-font-size-tool);
 }
 
 .inspector-group-content {
@@ -86,8 +85,8 @@
   gap: 3px 6px;
   min-height: 27px;
   margin: 0;
-  color: var(--ui-color-text-secondary, #535b64);
-  font-size: 11px;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-status);
 }
 
 .property-field > span:first-child {
@@ -95,9 +94,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
   font-weight: 500;
-  color: var(--ui-color-text-secondary, #535b64);
+  color: var(--ui-color-text-secondary);
 }
 
 .property-field input,
@@ -111,22 +110,22 @@
   min-height: 27px;
   height: 27px;
   padding: 3px 6px;
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
 }
 
 .property-field textarea {
   min-height: 52px;
   resize: vertical;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .property-field small {
   grid-column: 2;
   margin: -1px 0 1px;
-  color: var(--ui-color-text-subtle, #9299a2);
-  font-size: 10px;
-  line-height: 1.35;
+  color: var(--ui-color-text-subtle);
+  font-size: var(--ui-font-size-compact);
+  line-height: var(--ui-line-height-compact);
 }
 
 .property-field input.color-input {
@@ -160,7 +159,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .checkbox-field {
@@ -184,8 +183,8 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--ui-font-size-status);
+  line-height: var(--ui-line-height-status);
 }
 
 .scene-inspector-summary {
@@ -200,8 +199,8 @@
   min-height: 22px;
   align-items: center;
   gap: 7px;
-  border-bottom: 1px solid #e7e9ec;
-  font-size: 11px;
+  border-bottom: 1px solid var(--ui-color-border);
+  font-size: var(--ui-font-size-status);
 }
 
 .scene-inspector-summary div:last-child {
@@ -209,7 +208,7 @@
 }
 
 .scene-inspector-summary code {
-  font-size: 10px;
+  font-size: var(--ui-font-size-compact);
 }
 
 .property-summary.compact-summary {
@@ -222,15 +221,15 @@
 }
 
 .component-inspector-help {
-  font-size: 10px;
-  line-height: 1.4;
+  font-size: var(--ui-font-size-compact);
+  line-height: var(--ui-line-height-compact);
 }
 
 .component-readonly-note {
   padding: 5px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  line-height: 1.4;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-compact);
+  line-height: var(--ui-line-height-compact);
 }
 
 /* Public contract authoring is still a property inspector. Keep each contract
@@ -242,8 +241,8 @@
 
 .contract-item {
   padding: 6px 7px;
-  border-color: #d8dde3;
-  border-radius: 3px;
+  border-color: var(--ui-color-border);
+  border-radius: var(--ui-radius-control);
 }
 
 .contract-item-head {
@@ -252,7 +251,7 @@
 }
 
 .contract-item-head strong {
-  font-size: 9px;
+  font-size: var(--ui-font-size-status);
 }
 
 .contract-grid,
@@ -265,7 +264,7 @@
   grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
   gap: 5px;
-  font-size: 8px;
+  font-size: var(--ui-font-size-compact);
 }
 
 .contract-grid input,
@@ -274,19 +273,19 @@
 .contract-block-field select {
   height: 27px;
   padding: 0 5px;
-  border-radius: 3px;
+  border-radius: var(--ui-radius-control);
 }
 
 .contract-block-field {
   gap: 3px;
   margin-top: 5px;
-  font-size: 8px;
+  font-size: var(--ui-font-size-compact);
 }
 
 .contract-block-field textarea {
   padding: 5px;
-  border-radius: 3px;
-  line-height: 1.35;
+  border-radius: var(--ui-radius-control);
+  line-height: 1.4;
 }
 
 .contract-inline-row {
@@ -296,19 +295,19 @@
 
 .contract-checkbox {
   gap: 4px;
-  font-size: 8px;
+  font-size: var(--ui-font-size-compact);
 }
 
 .contract-add-button {
   padding: 4px 7px;
-  border-radius: 3px;
-  font-size: 8px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
 }
 
 .contract-empty {
   padding: 10px 6px;
-  border-radius: 3px;
-  font-size: 8px;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-status);
 }
 
 /* Narrow docks need slightly shorter labels so controls keep useful width. */
@@ -318,6 +317,6 @@
   }
 
   .inspector-group-content {
-    padding-left: 9px;
+    padding-left: 8px;
   }
 }

@@ -54,13 +54,13 @@
 .standalone-runtime-brand strong,
 .standalone-runtime-document strong {
   color: #f8fafc;
-  font-size: 13px;
+  font-size: var(--ui-font-size-tool);
 }
 
 .standalone-runtime-brand span:last-child,
 .standalone-runtime-document span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: var(--ui-font-size-compact);
 }
 
 .standalone-runtime-actions {
@@ -87,7 +87,7 @@
   border-bottom: 1px solid #7f1d1d;
   color: #fecaca;
   background: #450a0a;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .standalone-runtime-main,
@@ -136,19 +136,19 @@
   border: 1px solid #3b82f6;
   border-radius: 13px;
   color: #93c5fd;
-  font-size: 22px;
+  font-size: var(--ui-font-size-workbench-title);
 }
 
 .standalone-runtime-empty h1 {
   margin: 0;
   color: #f8fafc;
-  font-size: 20px;
+  font-size: var(--ui-font-size-workbench-title);
 }
 
 .standalone-runtime-empty p {
   margin: 0 0 6px;
   color: #94a3b8;
-  font-size: 12px;
+  font-size: var(--ui-font-size-status);
   line-height: 1.7;
 }
 

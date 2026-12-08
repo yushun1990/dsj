@@ -95,7 +95,6 @@ export function WorkspaceComponentsSection({
     <section className="workspace-section" aria-label="组件库列表">
       <header className="workspace-section-header">
         <div className="workspace-section-heading">
-          <span className="workspace-eyebrow">COMPONENT LIBRARY</span>
           <h1>组件库开发</h1>
           <p>
             维护可复用组件的公开契约与私有实现；自定义组件标记“可用”后可激活至 SCADA 组件面板并导出组件包（.scada-component.json）。

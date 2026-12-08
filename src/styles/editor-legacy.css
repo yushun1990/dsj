@@ -21,7 +21,7 @@ button:disabled {
   color: #475569;
   background: #ffffff;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .document-actions button:hover:not(:disabled) {
@@ -35,8 +35,8 @@ button:disabled {
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  color: #475569;
-  font-size: 11px;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-status);
 }
 
 .checkbox-field input {
@@ -61,7 +61,7 @@ button:disabled {
   color: #64748b;
   background: transparent;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--ui-font-size-status);
 }
 
 .inspector-tabs button.active {
@@ -74,8 +74,8 @@ button:disabled {
   display: grid;
   gap: 6px;
   margin-bottom: 13px;
-  color: #64748b;
-  font-size: 11px;
+  color: var(--ui-color-text-subtle);
+  font-size: var(--ui-font-size-status);
 }
 
 .property-field input,
@@ -125,8 +125,8 @@ button:disabled {
   border: 1px solid #cbd5e1;
   border-radius: 7px;
   color: #64748b;
-  background: #ffffff;
-  font-size: 12px;
+  background: var(--ui-color-surface);
+  font-size: var(--ui-font-size-status);
   line-height: 1.6;
 }
 

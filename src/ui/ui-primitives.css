@@ -742,14 +742,14 @@
   width: 100%;
 }
 
-/* Feature tab classes belong to Tabs.List. */
+/* Feature tab classes belong to Tabs.List. Auto-columns adapt cleanly to 2, 3, or 4 tabs. */
 .ui-tabs-list.dock-tabs,
 .ui-tabs-list.inspector-tabs,
 .ui-tabs-list.component-inspector-tabs {
   width: 100%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-flow: row;
-  grid-auto-columns: auto;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--ui-space-micro);
   padding: var(--ui-space-micro);
   border: 1px solid var(--ui-color-border);

@@ -362,7 +362,7 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
           onClick={() => navigate('#/')}
         >
           <span className="workspace-brand-mark" aria-hidden="true">
-            <StudioBrandMarkIcon />
+            <StudioBrandMarkIcon width={18} height={18} />
           </span>
           <span className="workspace-brand-copy">
             <strong>SCADA Studio</strong>

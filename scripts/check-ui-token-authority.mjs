@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
+import path from 'node:path'
 
 const tokens = await readFile('src/styles/tokens.css', 'utf8')
 const foundation = await readFile('src/styles/ui-foundation.css', 'utf8')
@@ -83,6 +84,32 @@ for (const [name, content] of [
 
 if (/first-of-type/.test(foundation)) {
   violations.push('ui-foundation.css must not infer semantic button priority from first-of-type')
+}
+
+async function collectCssFiles(dir) {
+  const entries = await readdir(dir, { withFileTypes: true })
+  const results = []
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      results.push(...await collectCssFiles(full))
+    } else if (entry.isFile() && entry.name.endsWith('.css')) {
+      results.push(full)
+    }
+  }
+  return results
+}
+
+for (const absFile of await collectCssFiles(path.resolve('src'))) {
+  const rel = path.relative(process.cwd(), absFile).replace(/\\/g, '/')
+  if (rel === 'src/styles/tokens.css') continue
+  const css = await readFile(absFile, 'utf8')
+  const rawFontSizes = css.match(/font-size\s*:\s*\d+(?:\.\d+)?px/g)
+  if (rawFontSizes) {
+    violations.push(
+      `${rel} must use --ui-font-size-* tokens instead of hardcoded font-size (${rawFontSizes.slice(0, 3).join(', ')})`,
+    )
+  }
 }
 
 if (violations.length > 0) {

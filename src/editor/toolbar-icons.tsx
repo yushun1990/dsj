@@ -420,3 +420,23 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
+
+export function StudioBrandMarkIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base({ width: 16, height: 16, strokeWidth: 1.85, ...props })}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
+      <circle cx="17" cy="17" r="3.5" />
+    </svg>
+  )
+}
+
+export function ArrowLeftIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base({ width: 15, height: 15, strokeWidth: 2, ...props })}>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </svg>
+  )
+}

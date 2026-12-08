@@ -119,8 +119,7 @@
 }
 
 .component-layer-navigator > .component-layer-dock-heading,
-.component-layer-navigator .ui-search-input,
-.component-layer-navigator-help {
+.component-layer-navigator .ui-search-input {
   flex-shrink: 0;
 }
 
@@ -173,7 +172,7 @@
   height: 22px;
   place-items: center;
   color: var(--ui-color-text-secondary);
-  font-size: 17px;
+  font-size: var(--ui-font-size-title);
   line-height: 1;
 }
 
@@ -292,8 +291,7 @@
 
 .component-palette-empty,
 .component-palette-help,
-.component-palette-message,
-.component-layer-navigator-help {
+.component-palette-message {
   margin: 0;
   color: var(--ui-color-text-subtle);
   font-size: var(--ui-font-size-compact);
@@ -302,10 +300,6 @@
 
 .component-palette-message {
   color: var(--ui-color-text-secondary);
-}
-
-.component-layer-navigator-help {
-  padding-top: 2px;
 }
 
 .component-artboard.component-palette-drop-active {
@@ -320,10 +314,6 @@
 
   .component-palette-resource-grid {
     max-height: 112px;
-  }
-
-  .component-layer-navigator-help {
-    display: none;
   }
 }
 

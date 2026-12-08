@@ -56,7 +56,6 @@ export function WorkspaceOverviewSection({
     <section className="workspace-section" aria-label="工作台概览">
       <header className="workspace-section-header">
         <div className="workspace-section-heading">
-          <span className="workspace-eyebrow">SCADA STUDIO · WORKSPACE</span>
           <h1>工作台概览</h1>
           <p>
             集中管理本地 SCADA 组态作品、可复用组件库与独立运行验证入口，所有工程数据均保存在当前浏览器 IndexedDB。
