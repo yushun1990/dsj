@@ -80,7 +80,7 @@ assert.deepEqual(overlay, {
 })
 
 const visual = {
-  version: 3,
+  version: 4,
   mode: 'composite',
   designSize: { width: 320, height: 240 },
   layers: [

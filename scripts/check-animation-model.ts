@@ -93,6 +93,7 @@ const definition = {
     minWidth: 10,
     minHeight: 10,
   },
+  attributes: {},
   properties: {
     running: {
       title: 'Running',
@@ -373,48 +374,63 @@ assert.equal(
   'positive animation multipliers must preserve a mirrored base scale sign',
 )
 
-const badLayer = structuredClone(visual)
-badLayer.animations[0].layerId = 'missing'
+const badLayer = {
+  ...visual,
+  animations: [{ ...visual.animations[0], layerId: 'missing' }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badLayer),
   /不存在的 Layer/,
 )
 
-const badDuration = structuredClone(visual)
-badDuration.animations[0].timing.durationMs = 0
+const badDuration = {
+  ...visual,
+  animations: [{ ...visual.animations[0], timing: { ...visual.animations[0].timing, durationMs: 0 } }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badDuration),
   /durationMs/,
 )
 
-const badProperty = structuredClone(visual)
-badProperty.animations[0].activation = {
-  kind: 'property',
-  propertyKey: 'missing',
-  operator: 'equals',
-  compareValue: true,
+const badProperty = {
+  ...visual,
+  animations: [{
+    ...visual.animations[0],
+    activation: {
+      kind: 'property' as const,
+      propertyKey: 'missing',
+      operator: 'equals' as const,
+      compareValue: true,
+    },
+  }],
 }
 assert.throws(
   () => assertComponentVisualAnimations(definition, badProperty),
   /不存在的 Property/,
 )
 
-const badMove = structuredClone(moveVisual)
-badMove.animations[0].deltaXPerIteration = Number.POSITIVE_INFINITY
+const badMove = {
+  ...moveVisual,
+  animations: [{ ...moveAnimation, deltaXPerIteration: Number.POSITIVE_INFINITY }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badMove),
   /deltaXPerIteration/,
 )
 
-const badScaleZero = structuredClone(scaleVisual)
-badScaleZero.animations[0].scaleXMultiplier = 0
+const badScaleZero = {
+  ...scaleVisual,
+  animations: [{ ...scaleAnimation, scaleXMultiplier: 0 }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badScaleZero),
   /scaleXMultiplier/,
 )
 
-const badScaleNegative = structuredClone(scaleVisual)
-badScaleNegative.animations[0].scaleYMultiplier = -1
+const badScaleNegative = {
+  ...scaleVisual,
+  animations: [{ ...scaleAnimation, scaleYMultiplier: -1 }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badScaleNegative),
   /scaleYMultiplier/,

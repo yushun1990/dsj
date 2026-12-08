@@ -119,6 +119,7 @@ assert.deepEqual(caseProgram.diagnostics, [])
 assert.equal(caseProgram.program?.statements.length, 1)
 const caseStatement = caseProgram.program?.statements[0] as ScadaDslCaseStatement
 assert.equal(caseStatement.kind, 'case')
+assert.equal(caseStatement.expression.kind, 'reference')
 assert.deepEqual(caseStatement.expression.path, ['$device', 'state'])
 assert.equal(caseStatement.arms.length, 4)
 assert.equal(caseStatement.arms.at(-1)?.pattern.kind, 'wildcard')

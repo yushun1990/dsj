@@ -4,6 +4,7 @@ import type { ComponentDefinition } from '../src/component-system/definition'
 import type { ComponentRegistration } from '../src/component-system/registration'
 import { ComponentRegistry } from '../src/component-system/registry'
 import type { ComponentRenderer } from '../src/component-system/renderer'
+import { isComponentNode } from '../src/scene/schema'
 import {
   parseSceneDocumentWithRegistry,
   serializeSceneDocumentWithRegistry,
@@ -375,7 +376,9 @@ const authorityV7 = scene([
 const authorityV8 = parseSceneDocumentWithRegistry(authorityV7, authorityRegistry)
 assert.equal(authorityV8.version, 8)
 const authorityNode = authorityV8.nodes[0]
-assert.ok(authorityNode && authorityNode.type !== 'core.group')
+if (!authorityNode || !isComponentNode(authorityNode)) {
+  throw new Error('Expected component node after Scene v7 -> v8 migration')
+}
 assert.deepEqual(authorityNode.attributes, { runningColor: '#ff0000' })
 assert.deepEqual(authorityNode.propertyFallbacks, { state: 'running' })
 assert.equal(Object.hasOwn(authorityNode, 'props'), false)

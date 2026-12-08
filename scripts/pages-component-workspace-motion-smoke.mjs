@@ -106,6 +106,9 @@ try {
   const name = page.locator('.component-definition-title-input')
   await name.fill('伸缩切换测试')
   await name.press('Enter')
+  // Use a compact height so the definition pane overflows vertically and
+  // proves scroll position survives switching pages and returning.
+  await page.setViewportSize({ width: 1366, height: 400 })
   const definition = await page.locator('.component-definition-page-content').elementHandle()
   const scrollTop = await definition.evaluate((element) => {
     element.scrollTop = 180
@@ -115,8 +118,9 @@ try {
   assertFrames(await sampleSwitch('图形化设计'), 'canvas')
   assert.equal(await page.locator('.component-definition-page-content').evaluate((element) => element.inert), true)
   assertFrames(await sampleSwitch('Coding 开发'), 'definition')
-  assert.equal(await name.inputValue(), '伸缩切换测试', 'configuration draft survives a round trip')
+  assert.match(await page.locator('.component-definition-title-display').textContent() ?? '', /伸缩切换测试/, 'configuration draft survives a round trip')
   assert.equal(await definition.evaluate((element) => element.scrollTop), scrollTop, 'configuration scroll position survives a round trip')
+  await page.setViewportSize({ width: 1366, height: 768 })
 
   assertFrames(await sampleSwitch('图形化设计', 'Coding 开发'), 'definition')
   for (const width of [1200, 1000, 600]) {
@@ -145,7 +149,17 @@ try {
   assert.equal(await button('Coding 开发').getAttribute('aria-pressed'), 'true', 'segmented control supports keyboard activation')
   assert.equal(await page.locator('.component-workpage-switch').count(), 1, 'one joined control owns switching')
   assert.equal(await page.locator('.component-workpage-trigger, .component-work-page-rail').count(), 0, 'no split buttons or extra rail contents')
-  assert.equal(await page.locator('.component-canvas-page-content').evaluate((element) => getComputedStyle(element).opacity), '0', 'collapsed contents stay blank for now')
+  assert.equal(
+    await page.locator('.component-canvas-page-content').evaluate((element) => getComputedStyle(element).opacity),
+    '0.16',
+    'collapsed canvas pane renders in its dimmed frosted preview state',
+  )
+  assert.equal(
+    await page.locator('.component-canvas-page-content').evaluate((element) => getComputedStyle(element).pointerEvents),
+    'none',
+    'collapsed canvas pane disables pointer events',
+  )
+  assert.equal(await page.locator('#component-canvas-page .component-work-page-collapsed-hint').count(), 1)
   assert.deepEqual(errors, [])
   console.log('Component workspace motion passed: fixed navigation with separator and padding, compressed pages matching the entire navigation region, synchronized frames, retained state/scroll, interrupted transitions, responsive widths, keyboard activation and reduced motion.')
 } finally {

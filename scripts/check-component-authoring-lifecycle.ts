@@ -252,9 +252,9 @@ if (
   resolvedOverride.layers[0]?.kind === 'vector' &&
   resolvedMissingAttrs.layers[0]?.kind === 'vector'
 ) {
-  assert.equal(resolvedDefault.layers[0].style.fill, '#10b981')
-  assert.equal(resolvedOverride.layers[0].style.fill, '#7c3aed')
-  assert.equal(resolvedMissingAttrs.layers[0].style.fill, '#64748b')
+  assert.equal(resolvedDefault.layers[0].style?.fill, '#10b981')
+  assert.equal(resolvedOverride.layers[0].style?.fill, '#7c3aed')
+  assert.equal(resolvedMissingAttrs.layers[0].style?.fill, '#64748b')
 }
 
 console.log(

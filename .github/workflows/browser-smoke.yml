@@ -1,0 +1,201 @@
+name: Browser Smoke Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'vite.config.ts'
+      - '.github/workflows/browser-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies and build
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Upload built dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-dist
+          path: dist
+          retention-days: 1
+
+  component-editor:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Restore built dist and install pinned Playwright
+        run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-smoke-dist
+          path: dist
+
+      - name: Install Chromium browser binary
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Run Component Editor browser smokes
+        env:
+          SCADA_PAGES_URL: http://127.0.0.1:4173/
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/component-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$SCADA_PAGES_URL" >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/component-preview.log | tee artifacts/component-browser.log
+            exit 1
+          fi
+          {
+            node scripts/pages-smoke.mjs
+            node scripts/pages-component-document-history-smoke.mjs
+            node scripts/pages-component-navigation-smoke.mjs
+            node scripts/pages-component-inspector-scope-smoke.mjs
+            node scripts/pages-component-inspector-style-groups-smoke.mjs
+            node scripts/pages-component-interaction-contract-smoke.mjs
+            node scripts/pages-component-capability-consistency-smoke.mjs
+            node scripts/pages-component-local-lifecycle-smoke.mjs
+            node scripts/pages-component-anchors-smoke.mjs
+            node scripts/pages-component-rules-animations-smoke.mjs
+            node scripts/pages-animation-smoke.mjs
+            node scripts/pages-component-primitives-smoke.mjs
+            node scripts/pages-component-geometry-smoke.mjs
+            node scripts/pages-component-palette-drop-smoke.mjs
+            SCADA_BROWSER=chromium node scripts/pages-component-hit-smoke.mjs
+            node scripts/pages-component-svg-drag-smoke.mjs
+            node scripts/pages-component-header-smoke.mjs
+            node scripts/pages-component-design-smoke.mjs
+            node scripts/pages-component-arrange-smoke.mjs
+            node scripts/pages-component-group-selection-smoke.mjs
+            node scripts/pages-component-toolbar-smoke.mjs
+            node scripts/pages-component-workspace-motion-smoke.mjs
+            node scripts/pages-component-package-transfer-smoke.mjs
+            node scripts/pages-managed-svg-authoring-smoke.mjs
+            node scripts/pages-managed-svg-author-ref-smoke.mjs
+            node scripts/pages-svg-import-compatibility-smoke.mjs
+            node scripts/pages-layer-methods-smoke.mjs
+          } 2>&1 | tee artifacts/component-browser.log
+
+      - name: Upload Component Editor smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-component-editor
+          path: artifacts/*
+          if-no-files-found: ignore
+
+  scada-and-shell:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Restore built dist and install pinned Playwright
+        run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-smoke-dist
+          path: dist
+
+      - name: Install Chromium browser binary
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Run SCADA, shell, and package browser smokes
+        env:
+          SCADA_PAGES_URL: http://127.0.0.1:4173/
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/scada-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$SCADA_PAGES_URL" >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/scada-preview.log | tee artifacts/scada-browser.log
+            exit 1
+          fi
+          {
+            node scripts/pages-ui-foundation-smoke.mjs
+            node scripts/pages-studio-shell-smoke.mjs
+            node scripts/pages-scada-toast-smoke.mjs
+            node scripts/pages-scene-navigation-smoke.mjs
+            node scripts/pages-scada-transaction-smoke.mjs
+            node scripts/pages-editor-mode-selection-smoke.mjs
+            node scripts/pages-editor-save-leave-smoke.mjs
+            node scripts/pages-editor-header-smoke.mjs
+            node scripts/pages-scada-geometry-smoke.mjs
+            node scripts/pages-scada-work-package-transfer-smoke.mjs
+            node scripts/pages-standalone-runtime-smoke.mjs
+            node scripts/pages-reusable-component-packages-smoke.mjs
+          } 2>&1 | tee artifacts/scada-browser.log
+
+      - name: Upload SCADA and shell smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-scada-and-shell
+          path: artifacts/*
+          if-no-files-found: ignore

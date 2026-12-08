@@ -127,8 +127,15 @@ const svgDefinition: ComponentDefinition = {
 const svgVisual: ComponentVisualDefinition = {
   ...visual,
   layers: [...visual.layers, {
-    ...visual.layers[0], id: 'svg', name: 'SVG', kind: 'svg',
-    assetRef: serializeManagedSvgDataUrl(svgDocument), document: svgDocument,
+    id: 'svg',
+    name: 'SVG',
+    kind: 'svg',
+    parentId: null,
+    transform: visual.layers[0]!.transform,
+    visible: true,
+    opacity: 1,
+    assetRef: serializeManagedSvgDataUrl(svgDocument),
+    document: svgDocument,
   }],
   rules: [{
     id: 'rule_theme_running_1', enabled: true,

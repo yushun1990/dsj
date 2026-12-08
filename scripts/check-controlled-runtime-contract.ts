@@ -16,6 +16,7 @@ const definition = {
     minWidth: 10,
     minHeight: 10,
   },
+  attributes: {},
   properties: {
     running: {
       title: 'Running',
@@ -47,7 +48,7 @@ const definition = {
 } as const
 
 const visual = {
-  version: 3,
+  version: 4,
   mode: 'composite',
   designSize: { width: 100, height: 100 },
   layers: [
@@ -98,7 +99,8 @@ const host: ControlledRuntimeHost = {
     propertyWrites.push([key, value])
   },
   clearProperty(key) {
-    runtimeProperties.set(key, definition.properties[key].defaultValue)
+    const prop = definition.properties[key as keyof typeof definition.properties]
+    runtimeProperties.set(key, prop.defaultValue)
     propertyClears.push(key)
   },
   emitEvent(eventName, payload) {

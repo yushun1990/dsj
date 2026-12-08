@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
+    "test": "node scripts/run-model-checks.mjs",
     "lint": "oxlint . && node scripts/check-ui-primitives.mjs && node scripts/check-ui-token-authority.mjs && node scripts/check-studio-shell-authority.mjs",
     "preview": "vite preview"
   },
@@ -27,6 +29,8 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
     "oxlint": "^1.76.0",
+    "playwright": "1.63.0",
+    "tsx": "4.23.15",
     "typescript": "~6.0.2",
     "vite": "^8.2.0"
   }

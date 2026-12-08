@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout deployed revision
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
@@ -27,11 +27,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
 
-      - name: Install Playwright
+      - name: Install pinned Playwright and browsers
         run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium firefox
+          npm ci
+          npx --no-install playwright install --with-deps chromium firefox
 
       - name: Smoke deployed GitHub Pages
         env:
@@ -42,13 +43,11 @@ jobs:
           node scripts/pages-scene-navigation-smoke.mjs
           node scripts/pages-component-arrange-smoke.mjs
           node scripts/pages-component-navigation-smoke.mjs
+          node scripts/pages-component-inspector-style-groups-smoke.mjs
           node scripts/pages-component-interaction-contract-smoke.mjs
           node scripts/pages-component-capability-consistency-smoke.mjs
           node scripts/pages-component-geometry-smoke.mjs
-          node scripts/pages-animation-move-smoke.mjs
-          node scripts/pages-animation-scale-smoke.mjs
-          node scripts/pages-animation-fade-smoke.mjs
-          node scripts/pages-animation-blink-smoke.mjs
+          node scripts/pages-animation-smoke.mjs
           node scripts/pages-component-toolbar-smoke.mjs
           node scripts/pages-editor-header-smoke.mjs
           node scripts/pages-scada-toast-smoke.mjs
@@ -72,8 +71,8 @@ jobs:
           path: |
             artifacts/studio-shell-*.png
             artifacts/scene-navigator-*.png
+            artifacts/component-toolbar-1600.png
             artifacts/component-toolbar-1200.png
-            artifacts/component-toolbar-1000.png
             artifacts/component-navigation-1000.png
             artifacts/component-interaction-*.png
             artifacts/component-capability-*.png

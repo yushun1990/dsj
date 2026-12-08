@@ -4,7 +4,7 @@
 // for two fixtures: a small simple SVG and a plain PNG image.
 import { chromium } from 'playwright'
 
-const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://localhost:5199/').replace(/\/?$/, '/')
+const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://127.0.0.1:4173/').replace(/\/?$/, '/')
 const cpuThrottle = Number(process.env.SCADA_CPU_THROTTLE ?? '1')
 
 const simpleSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80"><rect id="body" x="10" y="10" width="100" height="60" fill="#94a3b8" rx="6"/><circle cx="35" cy="40" r="12" fill="#475569"/><rect x="70" y="30" width="24" height="20" fill="#38bdf8"/></svg>`

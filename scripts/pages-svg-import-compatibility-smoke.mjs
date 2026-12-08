@@ -5,7 +5,7 @@ import {
   saveAndWait,
 } from './pages-component-fixture-storage.mjs'
 
-const baseUrl = (process.env.SCADA_PAGES_URL ?? 'https://yushun1990.github.io/scada/')
+const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://127.0.0.1:4173/')
   .replace(/\/?$/, '/')
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })

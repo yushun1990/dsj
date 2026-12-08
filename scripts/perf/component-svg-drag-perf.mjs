@@ -3,10 +3,10 @@
 // frame-interval statistics for a scripted drag so before/after numbers can be
 // compared across renderer changes.
 //
-// Usage: SCADA_PAGES_URL=http://localhost:5199/ node scripts/pages-component-svg-drag-perf.mjs
+// Usage: SCADA_PAGES_URL=http://127.0.0.1:4173/ node scripts/perf/component-svg-drag-perf.mjs
 import { chromium } from 'playwright'
 
-const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://localhost:5199/').replace(/\/?$/, '/')
+const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://127.0.0.1:4173/').replace(/\/?$/, '/')
 const cpuThrottle = Number(process.env.SCADA_CPU_THROTTLE ?? '1')
 
 // A dense illustration: 2400 tiny colored paths inside a 1920x1440 viewBox.

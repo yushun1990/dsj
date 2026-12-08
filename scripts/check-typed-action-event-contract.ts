@@ -125,7 +125,7 @@ const registration: ComponentRegistration = {
 const registry = new ComponentRegistry([registration])
 const runtime = new PreviewRuntime([], registry)
 const scene: SceneDocument = {
-  version: 6,
+  version: 8,
   id: 'scene-typed-interactions',
   name: 'Typed interactions',
   width: 1280,
@@ -146,9 +146,11 @@ const scene: SceneDocument = {
         height: 100,
         rotation: 0,
       },
-      props: { level: 0 },
+      attributes: {},
+      propertyFallbacks: { level: 0 },
       bindings: [],
       behaviors: [],
+      scadaSemantics: null,
     },
   ],
   connections: [],

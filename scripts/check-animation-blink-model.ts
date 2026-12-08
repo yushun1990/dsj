@@ -19,6 +19,7 @@ const definition = {
     minWidth: 10,
     minHeight: 10,
   },
+  attributes: {},
   properties: {
     alarm: {
       title: 'Alarm',
@@ -47,7 +48,7 @@ const blinkAnimation = {
 } as const
 
 const visual = {
-  version: 3,
+  version: 4,
   mode: 'composite',
   designSize: { width: 100, height: 100 },
   layers: [

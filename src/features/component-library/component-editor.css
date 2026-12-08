@@ -2640,6 +2640,7 @@
   .component-studio-shell .studio-canvas-toolbar-row,
   .component-workspace,
   .component-work-page-content,
+  .component-work-page[data-active='false'] > .component-work-page-content,
   .component-canvas-commands,
   .component-workpage-switch,
   .component-workpage-switch .ui-segmented-item,

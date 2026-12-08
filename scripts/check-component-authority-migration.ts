@@ -70,10 +70,10 @@ const migrated = migrateLegacyComponentDefinition(legacyDefinition, {
   runningColor: 'attribute',
   state: 'property',
 })
-assert.equal(migrated.ok, true)
 if (!migrated.ok) {
   throw new Error(migrated.issues.join('\n'))
 }
+assert.equal(migrated.ok, true)
 
 assert.equal(
   migrated.definition.schemaVersion,

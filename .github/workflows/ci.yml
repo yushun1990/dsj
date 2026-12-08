@@ -17,95 +17,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Build
+      - name: Build and typecheck
         run: npm run build
 
       - name: Runtime model checks
-        run: |
-          node scripts/check-model-check-registration.mjs
-          npx --yes tsx scripts/check-component-create-mode.ts
-          npx --yes tsx scripts/check-component-layer-navigation.ts
-          npx --yes tsx scripts/check-component-layer-order.ts
-          npx --yes tsx scripts/check-line-layer-interaction.ts
-          npx --yes tsx scripts/check-component-visual-primitives.ts
-          npx --yes tsx scripts/check-visual-runtime.ts
-          npx --yes tsx scripts/check-managed-svg-assets.ts
-          node scripts/check-managed-svg-parser-authority.mjs
-          npx --yes tsx scripts/check-managed-svg-doctype-compatibility.ts
-          npx --yes tsx scripts/check-managed-svg-authoring.ts
-          npx --yes tsx scripts/check-managed-svg-geometry-authoring.ts
-          npx --yes tsx scripts/check-managed-svg-visual-rules.ts
-          npx --yes tsx scripts/check-visual-asset-raster-budget.ts
-          npx --yes tsx scripts/check-managed-svg-portability.ts
-          npx --yes tsx scripts/check-animation-runtime-adapters.ts
-          npx --yes tsx scripts/check-animation-model.ts
-          npx --yes tsx scripts/check-animation-fade-model.ts
-          npx --yes tsx scripts/check-animation-blink-model.ts
-          npx --yes tsx scripts/check-controlled-runtime-contract.ts
-          npx --yes tsx scripts/check-controlled-runtime-session.ts
-          npx --yes tsx scripts/check-controlled-script-protocol.ts
-          npx --yes tsx scripts/check-controlled-script-codec.ts
-          npx --yes tsx scripts/check-controlled-script-engine-contract.ts
-          npx --yes tsx scripts/check-portable-execution-boundary.ts
-          npx --yes tsx scripts/check-layer-methods.ts
-          npx --yes tsx scripts/check-component-capability-consistency.ts
-          npx --yes tsx scripts/check-component-authoring-lifecycle.ts
-          npx --yes tsx scripts/check-component-anchors.ts
-          npx --yes tsx scripts/check-component-visual-rules-authoring.ts
-          npx --yes tsx scripts/check-scada-behavior-contract.ts
-          npx --yes tsx scripts/check-component-authority-migration.ts
-          npx --yes tsx scripts/check-built-in-authority-migration.ts
-          npx --yes tsx scripts/check-m9a2-authoring-authority.ts
-          npx --yes tsx scripts/check-m9b1-runtime-authority.ts
-          npx --yes tsx scripts/check-m9b2-package-scene-e2e.ts
-          npx --yes tsx scripts/check-scada-dsl.ts
-          npx --yes tsx scripts/check-scada-dsl-semantics.ts
-          npx --yes tsx scripts/check-scada-dsl-analysis.ts
-          npx --yes tsx scripts/check-scada-dsl-runtime.ts
-          npx --yes tsx scripts/check-scada-dsl-propagation-session.ts
-          npx --yes tsx scripts/check-scada-dsl-propagation-rollback.ts
-          npx --yes tsx scripts/check-scada-dsl-hardening.ts
-          npx --yes tsx scripts/check-preview-component-state.ts
-          npx --yes tsx scripts/check-preview-scada-integration.ts
-          npx --yes tsx scripts/check-typed-action-event-contract.ts
-          npx --yes tsx scripts/check-component-interaction-schema.ts
-          npx --yes tsx scripts/check-component-property-references.ts
-          npx --yes tsx scripts/check-scada-semantics-persistence.ts
-          npx --yes tsx scripts/check-scoped-scene-validation.ts
-          npx --yes tsx scripts/check-m10a-scene3d-contracts.ts
-          npx --yes tsx scripts/check-scada-work-package.ts
-          npx --yes tsx scripts/check-scada-work-transfer.ts
-          npx --yes tsx scripts/check-standalone-work-runtime.ts
-          npx --yes tsx scripts/check-storage-repositories.ts
-          npx --yes tsx scripts/check-local-storage-migration.ts
-          npx --yes tsx scripts/check-user-component-activation.ts
-          npx --yes tsx scripts/check-distributable-component-package.ts
-          npx --yes tsx scripts/check-component-package-transfer.ts
-          npx --yes tsx scripts/check-runtime-adapter-lifecycle.ts
-          npx --yes tsx scripts/check-reusable-component-packages.ts
-          npx --yes tsx scripts/check-component-publication-contract.ts
-          npx --yes tsx scripts/check-remote-component-repository.ts
-          npx --yes tsx scripts/check-remote-component-installation.ts
-          npx --yes tsx scripts/check-component-publication-client.ts
-          node scripts/check-server-publication-contract.mjs
-          node --check scripts/pages-component-fixture-storage.mjs
-          node --check scripts/pages-component-navigation-smoke.mjs
-          node --check scripts/pages-managed-svg-authoring-smoke.mjs
-          node --check scripts/pages-managed-svg-author-ref-smoke.mjs
-          node --check scripts/pages-layer-methods-smoke.mjs
-          node --check scripts/pages-component-interaction-contract-smoke.mjs
-          node --check scripts/pages-component-capability-consistency-smoke.mjs
-          node --check scripts/pages-component-local-lifecycle-smoke.mjs
-          node --check scripts/pages-component-anchors-smoke.mjs
-          node --check scripts/pages-component-rules-animations-smoke.mjs
-          node --check scripts/pages-scada-work-package-transfer-smoke.mjs
-          node --check scripts/pages-standalone-runtime-smoke.mjs
-          node --check server/src/publication-auth.js
-          node --check server/src/index.js
+        run: npm test
 
       - name: Lint
         run: npm run lint

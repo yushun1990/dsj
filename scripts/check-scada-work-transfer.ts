@@ -114,7 +114,8 @@ function node(id: string, type: string, x: number) {
       height: 48,
       rotation: 0,
     },
-    props: { value: 1 },
+    attributes: {},
+    propertyFallbacks: { value: 1 },
     bindings: [],
     behaviors: [],
     scadaSemantics: null,
@@ -123,7 +124,7 @@ function node(id: string, type: string, x: number) {
 
 function scene(): SceneDocument {
   return {
-    version: 7,
+    version: 8,
     id: 'm8a3-scene',
     name: 'M8A3 Transfer Fixture',
     width: 640,

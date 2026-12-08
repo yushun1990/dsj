@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
-const baseUrl = (process.env.SCADA_PAGES_URL ?? 'https://yushun1990.github.io/scada/')
+const baseUrl = (process.env.SCADA_PAGES_URL ?? 'http://127.0.0.1:4173/')
   .replace(/\/?$/, '/')
 
 const browser = await chromium.launch({ headless: true })

@@ -17,6 +17,7 @@ const definition = {
     minWidth: 10,
     minHeight: 10,
   },
+  attributes: {},
   properties: {
     running: {
       title: 'Running',
@@ -46,7 +47,7 @@ const fadeAnimation = {
 } as const
 
 const visual = {
-  version: 3,
+  version: 4,
   mode: 'composite',
   designSize: { width: 100, height: 100 },
   layers: [
@@ -136,15 +137,19 @@ assert.equal(
   0.5,
 )
 
-const badNegative = structuredClone(visual)
-badNegative.animations[0].opacityMultiplier = -0.1
+const badNegative = {
+  ...visual,
+  animations: [{ ...fadeAnimation, opacityMultiplier: -0.1 }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badNegative),
   /opacityMultiplier/,
 )
 
-const badAboveOne = structuredClone(visual)
-badAboveOne.animations[0].opacityMultiplier = 1.1
+const badAboveOne = {
+  ...visual,
+  animations: [{ ...fadeAnimation, opacityMultiplier: 1.1 }],
+}
 assert.throws(
   () => assertComponentVisualAnimations(definition, badAboveOne),
   /opacityMultiplier/,

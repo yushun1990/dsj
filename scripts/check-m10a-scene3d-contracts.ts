@@ -21,7 +21,7 @@ import {
   projectScene2DDocument,
   projectScene3DDocument,
 } from '../src/scene3d-draft/runtime-scene-projection'
-import { SCENE_VERSION } from '../src/scene/schema'
+import { SCENE_VERSION, type SceneDocument } from '../src/scene/schema'
 
 /**
  * M10A "Schema and architecture proof" check.
@@ -567,13 +567,13 @@ function packageFixture(
 
 {
   const sharedSemantics = {
-    version: 1,
+    version: 1 as const,
     valueBindings: [],
     behaviors: [],
     interactions: [],
   }
 
-  const scene2D = {
+  const scene2D: SceneDocument = {
     version: SCENE_VERSION,
     id: 'scene-2d-parity',
     name: 'Parity 2D',

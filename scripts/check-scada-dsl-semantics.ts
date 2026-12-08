@@ -321,7 +321,7 @@ values.set('pump-02:fault', false)
 const left = selectScadaDslBehaviorBranch(noElseBehavior, context)
 assert.equal(left, null)
 assert.equal(
-  shouldFireScadaDslBehaviorBranch(entered?.id ?? null, left?.id ?? null),
+  shouldFireScadaDslBehaviorBranch(entered.id, null),
   false,
 )
 

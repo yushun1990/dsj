@@ -12,6 +12,7 @@ import {
 } from '../src/features/scada-works/scada-work-package'
 import type { ScadaDeviceActionInvocation } from '../src/runtime/device-action-dispatcher'
 import { isGroupNode, type SceneDocument } from '../src/scene/schema'
+import type { PersistedScadaSemantics } from '../src/scene/scada-semantics-persistence'
 
 const coreSource = readFileSync(
   'src/features/runtime/standalone-work-runtime-core.ts',
@@ -37,7 +38,7 @@ const componentType = 'portable.standalone.runtime-fixture'
 // Intentionally retain a distributable-package v1 input here. Its public fields
 // are all bindable Properties, so the shared migration authority can prove the
 // legacy contract and normalize it inside the work-package/standalone path.
-const dependency: DistributableComponentPackage = {
+const dependency = {
   packageVersion: 1,
   definition: {
     type: componentType,
@@ -70,13 +71,11 @@ const dependency: DistributableComponentPackage = {
   },
   visual: createEmptyCompositeVisual(),
   implementationDraft: '// inert draft must never execute',
-}
+} as unknown as DistributableComponentPackage
 
 function portableScene(
   id: string,
-  scadaSemantics: SceneDocument['nodes'][number] extends infer _Node
-    ? NonNullable<Extract<SceneDocument['nodes'][number], { type: string }>['scadaSemantics']>
-    : never,
+  scadaSemantics: PersistedScadaSemantics,
 ): SceneDocument {
   // Deliberately construct a raw Scene v7 artifact. The scoped work-package
   // codec is the migration authority that normalizes this mixed `props` state
