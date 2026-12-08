@@ -14,6 +14,7 @@ import {
   type VisualRuntimeOverlay,
 } from './visualRuntime'
 import type { VisualRuleOperator } from './visualRules'
+import { isFiniteNumber, isRecord } from '../shared/guards'
 
 export type VisualAnimationDirection =
   | 'normal'
@@ -143,14 +144,6 @@ const EASINGS = new Set<VisualAnimationEasing>([
   'ease-out',
   'ease-in-out',
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function assertTiming(value: unknown, animationId: string): asserts value is VisualAnimationTiming {
   if (!isRecord(value)) {

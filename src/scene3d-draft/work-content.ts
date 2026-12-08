@@ -9,6 +9,7 @@ import {
   validateScene3DDraftDocument,
   type Scene3DDocumentV1,
 } from './scene3d-schema'
+import { isRecord } from '../shared/guards'
 
 /**
  * M10A draft of the discriminated Work envelope.
@@ -65,10 +66,6 @@ export const sceneV8DocumentHasNoEnvironment: 'environment' extends
 export const sceneV8DocumentHasNoUnits: 'units' extends keyof SceneDocument
   ? false
   : true = true
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /**
  * Classify an untyped persisted work payload by its discriminated kind.

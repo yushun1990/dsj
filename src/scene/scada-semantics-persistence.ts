@@ -7,6 +7,7 @@ import type {
   ScadaDslSemanticExpression,
   ScadaDslSemanticPlan,
 } from './scada-dsl-semantics'
+import { isRecord } from '../shared/guards'
 
 export const SCADA_SEMANTICS_VERSION = 1 as const
 
@@ -105,10 +106,6 @@ const BINARY_OPERATORS = new Set<PersistedScadaBinaryOperator>([
   '/',
   '%',
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isScalar(value: unknown): value is ComponentScalarValue {
   return (

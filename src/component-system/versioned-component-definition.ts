@@ -9,6 +9,7 @@ import {
   type LegacyComponentDefinition,
 } from './definition'
 import { assertComponentDefinition } from './validation'
+import { isRecord } from '../shared/guards'
 
 export const COMPONENT_DEFINITION_SCHEMA_VERSION = 2 as const
 
@@ -54,10 +55,6 @@ export type LegacyComponentDefinitionMigrationResult =
       classifications: readonly LegacyComponentFieldClassification[]
       issues: readonly string[]
     }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /**
  * Parse the pre-M9 public component-definition shape without assigning

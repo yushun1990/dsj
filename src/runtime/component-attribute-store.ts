@@ -82,7 +82,7 @@ export class ComponentAttributeStore {
       }
     }
 
-    for (const nodeId of [...this.snapshots.keys()]) {
+    for (const nodeId of Array.from(this.snapshots.keys())) {
       if (!liveNodeIds.has(nodeId)) {
         this.snapshots.delete(nodeId)
         changed = true

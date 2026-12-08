@@ -57,32 +57,6 @@
   opacity: 0.58;
 }
 
-/* Component Workbench layer creator ----------------------------------------
- * Legacy `.component-layer-add-row button` rules are intended for the add
- * button, but Base UI makes the Select trigger a button as well. */
-.component-layer-add-row > button.ui-select-trigger {
-  width: 100%;
-  height: 31px;
-  min-height: 31px;
-  min-width: 0;
-  padding: 0 8px;
-  border: 1px solid var(--ui-color-border);
-  border-radius: 6px;
-  color: var(--ui-color-text-secondary);
-  background: var(--ui-color-surface);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.component-layer-add-row > button.ui-select-trigger:hover:not([data-disabled]) {
-  border-color: var(--ui-color-border-strong);
-  color: var(--ui-color-text-secondary);
-  background: var(--ui-color-surface);
-}
-
 /* Compact Inspector --------------------------------------------------------
  * Native `select` density rules no longer match Base UI triggers. Mirror the
  * existing Inspector dimensions on the semantic primitive instead. */

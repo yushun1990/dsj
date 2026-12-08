@@ -128,7 +128,7 @@ authorRef 1440×1000, history 1200×800; hit fixtures use their existing sizes.
 There is no deployed-URL claim.
 
 Exact per-command outcomes and source paths:
-[local verification manifest](../../artifacts/component-input-output-t1-delivery-results.json).
+[local verification manifest](component-input-output-t1-delivery-evidence/component-input-output-t1-delivery-results.json).
 Full stdout and a backup of the overwritten captures remain in
 `/tmp/scada-cio-t1-delivery-yw6yi3yp/` for the local audit.
 

@@ -202,7 +202,7 @@ export class PreviewRuntime {
       payload: normalizedPayload,
     })
 
-    for (const listener of [...this.eventListeners]) {
+    for (const listener of Array.from(this.eventListeners)) {
       listener(event)
     }
 

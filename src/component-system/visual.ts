@@ -6,6 +6,7 @@ import {
   type ManagedSvgDocument,
 } from './managedSvg'
 import type { VisualRule } from './visualRules'
+import { isFiniteNumber, isRecord } from '../shared/guards'
 
 export const COMPONENT_VISUAL_VERSION = 4 as const
 
@@ -403,14 +404,6 @@ const ANCHOR_ORIGINS = new Set<VisualAnchorOrigin>([
   'bottom-center',
   'bottom-right',
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function assertText(value: unknown, label: string) {
   if (typeof value !== 'string' || !value.trim()) {

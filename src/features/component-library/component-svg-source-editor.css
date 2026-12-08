@@ -24,12 +24,6 @@
   background: var(--ui-color-surface-subtle);
 }
 
-.component-svg-tags-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-}
-
 .component-svg-tag-list {
   display: flex;
   flex-direction: column;
@@ -169,12 +163,6 @@
   background: var(--ui-color-surface-subtle);
   padding: 1px 5px;
   border-radius: var(--ui-radius-control);
-}
-
-.component-svg-tag-meta {
-  font-size: var(--ui-font-size-status);
-  color: var(--ui-color-text-muted);
-  margin-left: auto;
 }
 
 .component-svg-tag-action-row {

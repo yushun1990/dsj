@@ -6,6 +6,7 @@ import {
 } from './publication-contract'
 import type { ComponentLibraryEntry } from './component-document'
 import type { RemoteComponentRepository } from './remote-component-repository'
+import { isRecord } from '../../shared/guards'
 
 export type ComponentPublicationIdentity = {
   id: string
@@ -65,10 +66,6 @@ function encodeComponentType(componentType: string) {
   const trimmed = componentType.trim()
   if (!trimmed) throw new Error('Component type cannot be empty')
   return encodeURIComponent(trimmed)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseIdentity(value: unknown): ComponentPublicationIdentity | null {

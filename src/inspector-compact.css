@@ -179,9 +179,7 @@
 }
 
 .selection-summary,
-.empty-selection,
-.inspector-placeholder,
-.property-scope {
+.inspector-placeholder {
   padding: 5px 2px;
   border: 0;
   border-radius: 0;
@@ -223,8 +221,7 @@
   min-height: 22px;
 }
 
-.component-inspector-help,
-.component-layer-help {
+.component-inspector-help {
   font-size: 10px;
   line-height: 1.4;
 }
@@ -234,36 +231,6 @@
   border-radius: 3px;
   font-size: 10px;
   line-height: 1.4;
-}
-
-.component-implementation-note {
-  gap: 2px;
-  font-size: 10px;
-  line-height: 1.4;
-}
-
-.component-implementation-note strong {
-  font-size: 11px;
-}
-
-.component-layer-inspector-title {
-  align-items: center;
-  gap: 5px;
-}
-
-.component-layer-inspector-title strong {
-  font-size: 10px;
-}
-
-.component-layer-actions {
-  gap: 2px;
-}
-
-.component-layer-actions button {
-  min-width: 24px;
-  height: 23px;
-  padding: 0 5px;
-  border-radius: 3px;
 }
 
 /* Public contract authoring is still a property inspector. Keep each contract

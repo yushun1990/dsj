@@ -1,5 +1,6 @@
 import type { ComponentDefinition } from '../component-system/definition'
 import { assertComponentDefinition } from '../component-system/validation'
+import { isFiniteNumber, isNonEmptyString, isRecord } from '../shared/guards'
 
 /**
  * M10A draft of Component Package v3: one dimension-independent public
@@ -88,18 +89,6 @@ export type ComponentPackageV3DraftValidationResult =
   | { ok: false; issues: readonly string[] }
 
 const SHA256_DIGEST_PATTERN = /^[0-9a-f]{64}$/
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function parseManifest(
   value: unknown,

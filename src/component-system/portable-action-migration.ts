@@ -1,3 +1,5 @@
+import { isRecord } from '../shared/guards'
+
 export const LEGACY_ACTION_IMPLEMENTATION_REMOVED =
   'legacy-action-implementation-removed' as const
 
@@ -11,10 +13,6 @@ export type PortableActionMigrationResult = Readonly<{
   definition: unknown
   diagnostics: readonly PortableActionMigrationDiagnostic[]
 }>
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /**
  * Normalize the short-lived, never-accepted Action `implementation` field out

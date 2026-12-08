@@ -11,6 +11,7 @@ import {
   type SceneDocument,
 } from '../../scene/schema'
 import { parseSceneDocumentWithRegistry } from '../../scene/validation-core'
+import { isRecord } from '../../shared/guards'
 
 /**
  * Version of the transport-neutral runnable-work artifact.
@@ -27,10 +28,6 @@ export type ScadaWorkPackage = {
 }
 
 const validationOnlyRenderer = (() => null) as unknown as ComponentRenderer
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function createValidationRegistration(
   definition: ComponentDefinition,

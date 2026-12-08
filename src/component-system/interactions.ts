@@ -5,10 +5,7 @@ import {
   type ComponentEventDefinition,
   type ComponentEventPayload,
 } from './definition'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+import { isRecord } from '../shared/guards'
 
 export function getRequiredComponentActionArgumentCount(
   definition: ComponentActionDefinition,

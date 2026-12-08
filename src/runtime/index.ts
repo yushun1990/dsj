@@ -7,28 +7,6 @@ export {
   type ComponentPropertyStoreListener,
 } from './component-property-store'
 export {
-  assertControlledScriptInvocation,
-  assertControlledScriptSource,
-  DEFAULT_CONTROLLED_SCRIPT_LIMITS,
-  resolveControlledScriptLimits,
-  type ControlledScriptEngine,
-  type ControlledScriptExecutionLimits,
-  type ControlledScriptInstance,
-  type ControlledScriptInvocation,
-} from './controlled-script-engine'
-export {
-  createControlledScriptHostBridge,
-  normalizeControlledScriptValue,
-  type ControlledScriptHostBridge,
-  type ControlledScriptHostCall,
-  type ControlledScriptPrimitive,
-  type ControlledScriptValue,
-} from './controlled-script-protocol'
-export {
-  ControlledRuntimeSession,
-  type ControlledRuntimeSessionCallbacks,
-} from './controlled-runtime-session'
-export {
   createScadaDeviceActionInvocation,
   type ScadaDeviceActionDispatcher,
   type ScadaDeviceActionInvocation,

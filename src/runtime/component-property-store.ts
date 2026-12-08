@@ -103,7 +103,7 @@ export class ComponentPropertyStore {
     const node = this.requireComponentNode(nodeId)
     const registration = this.registry.require(node.type)
     const nextOverrides: ComponentProps = {
-      ...(this.derivedOverrides.get(nodeId) ?? {}),
+      ...this.derivedOverrides.get(nodeId),
     }
 
     for (const update of updates) {
@@ -179,7 +179,7 @@ export class ComponentPropertyStore {
       changed = this.recomputeNode(node, false) || changed
     }
 
-    for (const nodeId of [...this.snapshots.keys()]) {
+    for (const nodeId of Array.from(this.snapshots.keys())) {
       if (liveNodeIds.has(nodeId)) continue
       this.baseSnapshots.delete(nodeId)
       this.snapshots.delete(nodeId)
@@ -205,7 +205,7 @@ export class ComponentPropertyStore {
     )
     const effective = freezeProps({
       ...base,
-      ...(this.derivedOverrides.get(node.id) ?? {}),
+      ...this.derivedOverrides.get(node.id),
     })
 
     const previousBase = this.baseSnapshots.get(node.id)

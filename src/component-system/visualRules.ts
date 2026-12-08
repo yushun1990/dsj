@@ -26,6 +26,7 @@ import {
   type VisualTextFontStyle,
   type VisualTextVerticalAlign,
 } from './visual'
+import { isRecord } from '../shared/guards'
 
 export type VisualRuleOperator =
   | 'equals'
@@ -127,10 +128,6 @@ const SVG_TAG_RULE_TARGETS: readonly VisualRuleTargetField[] = [
   'style.strokeWidth',
   'opacity',
 ]
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isScalar(value: unknown): value is ComponentScalarValue {
   return (

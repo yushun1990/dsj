@@ -5,6 +5,7 @@ import {
   parseDistributableComponentPackage,
   type DistributableComponentPackage,
 } from './distributable-component-package'
+import { isNonEmptyString, isRecord } from '../../shared/guards'
 
 export const COMPONENT_PUBLICATION_SCHEMA_VERSION = 1 as const
 
@@ -42,14 +43,6 @@ export type ComponentPublicationHead = {
   latestRevision: number
   latestRevisionId: string
   publishedAt: string
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
 }
 
 function isPositiveInteger(value: unknown): value is number {

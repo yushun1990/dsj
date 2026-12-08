@@ -21,6 +21,7 @@ import {
 import { normalizeStoredComponentVisual } from '../../component-system/visualMigration'
 import { assertComponentVisualRules } from '../../component-system/visualRules'
 import { assertPortableUserComponentActivatable } from './portable-user-component-capability'
+import { isRecord } from '../../shared/guards'
 
 export const LEGACY_COMPONENT_PACKAGE_VERSION = 1 as const
 export const COMPONENT_PACKAGE_VERSION = 2 as const
@@ -66,10 +67,6 @@ type LegacyComponentLibraryEntry = {
   renderCode: string
   updatedAt: string
   builtIn: boolean
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isComponentStatus(value: unknown): value is ComponentStatus {

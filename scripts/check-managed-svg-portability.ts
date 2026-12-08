@@ -177,7 +177,7 @@ const entry: ComponentLibraryEntry = {
 
 const componentPackage = createDistributableComponentPackage(entry)
 const componentDocument = serializeDistributableComponentPackage(componentPackage)
-assert.doesNotMatch(componentDocument, /\"assetRef\"\s*:\s*\"(?:blob:|https?:|\/(?!\/)|\.\.?\/)/)
+assert.doesNotMatch(componentDocument, /"assetRef"\s*:\s*"(?:blob:|https?:|\/(?!\/)|\.\.?\/)/)
 const componentRoundTrip = parseDistributableComponentPackageDocument(componentDocument)
 assert.ok(componentRoundTrip)
 assert.equal(componentRoundTrip.packageVersion, 2)
@@ -247,7 +247,7 @@ const workPackage = createScadaWorkPackage(
 assert.equal(workPackage.dependencies.length, 1)
 assert.equal(workPackage.dependencies[0]?.definition.type, componentType)
 const workDocument = serializeScadaWorkPackage(workPackage, hostCapabilities)
-assert.doesNotMatch(workDocument, /\"assetRef\"\s*:\s*\"(?:blob:|https?:|\/(?!\/)|\.\.?\/)/)
+assert.doesNotMatch(workDocument, /"assetRef"\s*:\s*"(?:blob:|https?:|\/(?!\/)|\.\.?\/)/)
 const workRoundTrip = parseScadaWorkPackageDocument(workDocument, hostCapabilities)
 assert.ok(workRoundTrip)
 assert.equal(workRoundTrip.packageVersion, 1)

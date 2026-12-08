@@ -26,6 +26,7 @@ import {
   assertPortableUserComponentActivatable,
   inspectPortableUserComponentCapability,
 } from './portable-user-component-capability'
+import { isNonEmptyString, isRecord } from '../../shared/guards'
 
 /**
  * Version of the transport-neutral distributable artifact.
@@ -61,14 +62,6 @@ const PORTABLE_IMAGE_MEDIA_TYPES = new Set([
   'image/webp',
   'image/avif',
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
 
 function isSelfContainedPortableImageRef(assetRef: string) {
   if (!assetRef || assetRef !== assetRef.trim()) {

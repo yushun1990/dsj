@@ -29,17 +29,10 @@ import {
   type PersistedScadaExpression,
   type PersistedScadaSemantics,
 } from './scada-semantics-persistence'
+import { isFiniteNumber, isRecord } from '../shared/guards'
 
 const LEGACY_DEFAULT_BACKGROUND = '#0b1119'
 const DEFAULT_EDITOR_BACKGROUND = '#edf1f5'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function parseTransform(value: unknown): NodeTransform | null {
   if (!isRecord(value)) return null

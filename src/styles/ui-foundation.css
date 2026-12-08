@@ -44,8 +44,6 @@ textarea:focus-visible {
 }
 
 .canvas-tool-group button,
-.canvas-toggle,
-.canvas-grid-size,
 .grid-control,
 .scene-size-control {
   min-height: var(--ui-control-height);
@@ -161,7 +159,6 @@ textarea:focus-visible {
 
 .property-field small,
 .component-inspector-help,
-.component-layer-help,
 .contract-block-field,
 .contract-checkbox {
   color: var(--ui-color-text-subtle);
@@ -170,9 +167,7 @@ textarea:focus-visible {
 }
 
 .selection-summary,
-.empty-selection,
 .inspector-placeholder,
-.property-scope,
 .scene-inspector-summary div,
 .property-summary.compact-summary > div {
   color: var(--ui-color-text-secondary);

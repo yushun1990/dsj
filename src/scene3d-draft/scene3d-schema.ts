@@ -7,6 +7,7 @@ import {
   parsePersistedScadaSemantics,
   type PersistedScadaSemantics,
 } from '../scene/scada-semantics-persistence'
+import { isFiniteNumber, isNonEmptyString, isRecord } from '../shared/guards'
 
 /**
  * M10A draft authority for the Scene3D v1 document shape.
@@ -92,18 +93,6 @@ export type Scene3DDraftValidationResult =
   | { ok: false; issues: readonly string[] }
 
 const QUATERNION_MIN_NORM = 1e-12
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function isComponentScalarValue(value: unknown): value is ComponentScalarValue {
   return (

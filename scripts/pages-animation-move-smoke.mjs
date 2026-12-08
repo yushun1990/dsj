@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import {
   readPersistedComponent,
-  saveAndWait,
   writePersistedComponent,
 } from './pages-component-fixture-storage.mjs'
 
@@ -18,11 +17,6 @@ page.on('pageerror', (error) => pageErrors.push(error.message))
 
 function layerRow(name) {
   return page.locator('.component-layer-row', { hasText: name }).first()
-}
-
-async function chooseSelectOption(ariaLabel, optionName) {
-  await page.getByRole('combobox', { name: ariaLabel }).click()
-  await page.getByRole('option', { name: optionName, exact: true }).click()
 }
 
 async function readSceneCanvasDataUrl() {

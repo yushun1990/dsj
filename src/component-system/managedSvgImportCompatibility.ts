@@ -86,7 +86,7 @@ function parseSimpleSelector(source: string, label: string): CompatibleStyleSele
     throw new Error(`${label} 包含空 CSS selector`)
   }
 
-  if (/\s|[>+~:\[\]]/.test(selector)) {
+  if (/\s|[>+~:[\]]/.test(selector)) {
     throw new Error(`${label} 只支持静态简单 selector（tag / .class / #id）`)
   }
 
@@ -269,7 +269,7 @@ function normalizeStylesAndMetadata(document: Document) {
     styleElement.remove()
   }
 
-  for (const element of [...Array.from(root.querySelectorAll('*'))].reverse()) {
+  for (const element of Array.from(root.querySelectorAll('*')).reverse()) {
     if (shouldDiscardMetadataElement(element)) {
       element.remove()
     }

@@ -1,3 +1,5 @@
+import { isRecord } from '../shared/guards'
+
 export const MANAGED_SVG_DOCUMENT_VERSION = 1 as const
 
 export type ManagedSvgAttribute = {
@@ -152,10 +154,6 @@ const STYLE_PRESENTATION_ATTRIBUTES = new Set([
 type NormalizedInlineStyle = {
   presentation: Map<string, string>
   passthrough: Map<string, string>
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function isManagedSvgAuthorRef(value: string) {

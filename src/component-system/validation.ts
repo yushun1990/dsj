@@ -8,6 +8,7 @@ import {
   type ComponentValueOption,
   type VisualAnchorRole,
 } from './definition'
+import { isFiniteNumber, isRecord } from '../shared/guards'
 
 const VALUE_KINDS = new Set<ComponentValueKind>([
   'string',
@@ -22,14 +23,6 @@ const ANCHOR_ROLES = new Set<VisualAnchorRole>([
   'target',
   'both',
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function assertText(value: unknown, label: string) {
   if (typeof value !== 'string' || !value.trim()) {

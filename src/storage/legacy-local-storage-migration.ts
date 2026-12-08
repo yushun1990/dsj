@@ -2,6 +2,7 @@ import type {
   ComponentRepositoryRecord,
   SceneRepositoryRecord,
 } from './repositories'
+import { isRecord } from '../shared/guards'
 
 export const LEGACY_WORKS_STORAGE_KEY = 'scada-editor-lab.works.v1' as const
 export const LEGACY_COMPONENTS_V2_STORAGE_KEY = 'scada-editor-lab.components.v2' as const
@@ -30,10 +31,6 @@ export type LegacyLocalStorageMigrationPlan = {
   components: readonly ComponentRepositoryRecord[]
   sourceKeys: readonly string[]
   skippedKeys: readonly string[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseJson(raw: string): unknown | undefined {

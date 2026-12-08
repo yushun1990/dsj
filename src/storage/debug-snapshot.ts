@@ -5,6 +5,7 @@ import {
   type LocalRepositoryBundle,
   type SceneRepositoryRecord,
 } from './repositories'
+import { isRecord } from '../shared/guards'
 
 export const DEBUG_SNAPSHOT_SCHEMA_VERSION = 2 as const
 
@@ -19,10 +20,6 @@ export type LocalDebugSnapshot = {
   scenes: readonly DebugSnapshotRecord[]
   components: readonly DebugSnapshotRecord[]
   installedRemoteComponents: readonly DebugSnapshotRecord[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function assertJsonValue(value: unknown, label: string): void {

@@ -12,12 +12,12 @@ import {
 } from 'react-konva'
 import { builtInComponentRegistry } from '../component-system/builtins'
 import {
-  getNodePortDefinitions,
-  getPortDefinition,
-  getPortWorldPosition,
+  getNodeAnchorDefinitions,
+  getAnchorDefinition,
+  getAnchorWorldPosition,
   isNodeEffectivelyVisible,
-  normalizeConnectionEndpoints,
-} from '../components/ports'
+  normalizeVisualConnectionEndpoints,
+} from '../components/anchors'
 import {
   hasDuplicateConnection,
   resolveReconnectedEndpoints,
@@ -130,7 +130,6 @@ type ReconnectSession = {
 type HoveredPort = {
   endpoint: ConnectionEndpoint
   title: string
-  direction: 'input' | 'output' | 'bidirectional'
   x: number
   y: number
 }
@@ -890,12 +889,12 @@ export function SceneRenderer({
       return
     }
 
-    const source = getPortWorldPosition(
+    const source = getAnchorWorldPosition(
       scene,
       selectedConnection.source,
       overrides,
     )
-    const target = getPortWorldPosition(
+    const target = getAnchorWorldPosition(
       scene,
       selectedConnection.target,
       overrides,
@@ -919,7 +918,7 @@ export function SceneRenderer({
         continue
       }
 
-      for (const port of getNodePortDefinitions(node)) {
+      for (const port of getNodeAnchorDefinitions(node)) {
         const endpoint = { nodeId: node.id, anchorId: port.id }
         const circle = portRefs.current.get(portKey(endpoint))
 
@@ -927,7 +926,7 @@ export function SceneRenderer({
           continue
         }
 
-        const position = getPortWorldPosition(scene, endpoint, overrides)
+        const position = getAnchorWorldPosition(scene, endpoint, overrides)
         const effectiveVisible = isNodeEffectivelyVisible(scene, node)
         const hoverVisible =
           hoveredPortNodeIdRef.current === node.id &&
@@ -1495,7 +1494,7 @@ export function SceneRenderer({
   }
 
   function beginConnection(endpoint: ConnectionEndpoint) {
-    const point = getPortWorldPosition(scene, endpoint)
+    const point = getAnchorWorldPosition(scene, endpoint)
 
     if (!point) {
       return
@@ -1593,7 +1592,7 @@ export function SceneRenderer({
       return
     }
 
-    const normalized = normalizeConnectionEndpoints(
+    const normalized = normalizeVisualConnectionEndpoints(
       scene,
       session.source,
       targetEndpoint,
@@ -1622,8 +1621,8 @@ export function SceneRenderer({
 
   function handlePortEnter(target: Konva.Circle, endpoint: ConnectionEndpoint) {
     const node = scene.nodes.find((candidate) => candidate.id === endpoint.nodeId)
-    const port = node ? getPortDefinition(node, endpoint.anchorId) : null
-    const position = getPortWorldPosition(scene, endpoint)
+    const port = node ? getAnchorDefinition(node, endpoint.anchorId) : null
+    const position = getAnchorWorldPosition(scene, endpoint)
 
     if (!port || !position) {
       return
@@ -1631,7 +1630,7 @@ export function SceneRenderer({
 
     const connecting = connectionSessionRef.current
     const validTarget = connecting
-      ? Boolean(normalizeConnectionEndpoints(scene, connecting.source, endpoint))
+      ? Boolean(normalizeVisualConnectionEndpoints(scene, connecting.source, endpoint))
       : false
     const accent = connecting
       ? validTarget
@@ -1648,7 +1647,6 @@ export function SceneRenderer({
     setHoveredPort({
       endpoint,
       title: port.title,
-      direction: port.direction,
       x: position.x,
       y: position.y,
     })
@@ -1787,9 +1785,9 @@ export function SceneRenderer({
         continue
       }
 
-      for (const port of getNodePortDefinitions(node)) {
+      for (const port of getNodeAnchorDefinitions(node)) {
         const endpoint = { nodeId: node.id, anchorId: port.id }
-        const position = getPortWorldPosition(scene, endpoint)
+        const position = getAnchorWorldPosition(scene, endpoint)
 
         if (!position) {
           continue
@@ -1965,11 +1963,11 @@ export function SceneRenderer({
       }
     }
 
-    const sourcePosition = getPortWorldPosition(
+    const sourcePosition = getAnchorWorldPosition(
       scene,
       session.connection.source,
     )
-    const targetPosition = getPortWorldPosition(
+    const targetPosition = getAnchorWorldPosition(
       scene,
       session.connection.target,
     )
@@ -2082,10 +2080,10 @@ export function SceneRenderer({
     ? 'rgba(148, 163, 184, 0.28)'
     : 'rgba(71, 85, 105, 0.22)'
   const selectedSourcePosition = selectedConnection
-    ? getPortWorldPosition(scene, selectedConnection.source)
+    ? getAnchorWorldPosition(scene, selectedConnection.source)
     : null
   const selectedTargetPosition = selectedConnection
-    ? getPortWorldPosition(scene, selectedConnection.target)
+    ? getAnchorWorldPosition(scene, selectedConnection.target)
     : null
   const tooltipText = hoveredPort ? hoveredPort.title : ''
   const tooltipWidth = Math.max(88, tooltipText.length * 12 + 18)
@@ -2576,9 +2574,9 @@ export function SceneRenderer({
                   return []
                 }
 
-                return getNodePortDefinitions(node).map((port) => {
+                return getNodeAnchorDefinitions(node).map((port) => {
                   const endpoint = { nodeId: node.id, anchorId: port.id }
-                  const position = getPortWorldPosition(scene, endpoint)
+                  const position = getAnchorWorldPosition(scene, endpoint)
 
                   if (!position) {
                     return null

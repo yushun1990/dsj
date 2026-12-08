@@ -31,6 +31,7 @@ forbid('App must not query editor header DOM', app, /querySelector[\s\S]{0,120}e
 const sharedCss = [
   ['src/styles.css', await read('src/styles.css')],
   ['src/styles/ui-foundation.css', await read('src/styles/ui-foundation.css')],
+  ['src/workbench.css', await read('src/workbench.css')],
   ['src/editor-chrome.css', await read('src/editor-chrome.css')],
   ['src/editor-toolbar-context.css', await read('src/editor-toolbar-context.css')],
   ['src/ui/ui-primitives.css', await read('src/ui/ui-primitives.css')],

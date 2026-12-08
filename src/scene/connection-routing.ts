@@ -1,7 +1,7 @@
 import {
-  getPortWorldDirection,
-  getPortWorldPosition,
-} from '../components/ports'
+  getAnchorWorldDirection,
+  getAnchorWorldPosition,
+} from '../components/anchors'
 import type {
   ConnectionEndpoint,
   SceneConnection,
@@ -173,8 +173,8 @@ export function getConnectionRoutePoints(
   connection: SceneConnection,
   overrides: TransformUpdates = {},
 ) {
-  const source = getPortWorldPosition(scene, connection.source, overrides)
-  const target = getPortWorldPosition(scene, connection.target, overrides)
+  const source = getAnchorWorldPosition(scene, connection.source, overrides)
+  const target = getAnchorWorldPosition(scene, connection.target, overrides)
 
   if (!source || !target) {
     return null
@@ -184,12 +184,12 @@ export function getConnectionRoutePoints(
     return [source.x, source.y, target.x, target.y]
   }
 
-  const sourceDirection = getPortWorldDirection(
+  const sourceDirection = getAnchorWorldDirection(
     scene,
     connection.source,
     overrides,
   )
-  const targetDirection = getPortWorldDirection(
+  const targetDirection = getAnchorWorldDirection(
     scene,
     connection.target,
     overrides,
@@ -214,8 +214,8 @@ export function getConnectionPreviewRoutePoints(
   sourceEndpoint: ConnectionEndpoint,
   pointer: RoutePoint,
 ) {
-  const source = getPortWorldPosition(scene, sourceEndpoint)
-  const sourceDirection = getPortWorldDirection(scene, sourceEndpoint)
+  const source = getAnchorWorldPosition(scene, sourceEndpoint)
+  const sourceDirection = getAnchorWorldDirection(scene, sourceEndpoint)
 
   if (!source || !sourceDirection) {
     return null

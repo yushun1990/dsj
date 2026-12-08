@@ -535,13 +535,13 @@ export class ManagedRuntimeAdapter {
     }
 
     this.status = status
-    for (const listener of [...this.statusListeners]) {
+    for (const listener of Array.from(this.statusListeners)) {
       listener(status)
     }
   }
 
   private emitIssue(issue: RuntimeAdapterIssue) {
-    for (const listener of [...this.issueListeners]) {
+    for (const listener of Array.from(this.issueListeners)) {
       listener(issue)
     }
   }

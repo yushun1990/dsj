@@ -4,6 +4,9 @@ node_modules/
 # Build output
 dist/
 
+# Smoke test outputs and captures
+artifacts/
+
 # Local environment files
 .env
 .env.*

@@ -82,23 +82,6 @@ input {
   font-size: 10px;
 }
 
-.milestone-card {
-  display: grid;
-  gap: 8px;
-  margin-top: 18px;
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  color: #64748b;
-  background: #ffffff;
-  font-size: 11px;
-}
-
-.milestone-card strong {
-  margin-bottom: 2px;
-  color: #334155;
-}
-
 .canvas-area {
   display: grid;
   grid-template-rows: minmax(0, 1fr);

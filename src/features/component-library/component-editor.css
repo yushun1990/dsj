@@ -136,7 +136,6 @@
   text-align: center;
 }
 
-.component-layer-help,
 .component-inspector-help {
   margin: 0;
   color: var(--ui-color-text-subtle);
@@ -654,31 +653,6 @@
   position: static;
 }
 
-.component-inspector-scope {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: var(--ui-color-panel);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 3px 8px;
-  border-bottom: 1px solid var(--ui-color-border);
-}
-
-.component-inspector-scope .ui-segmented-control { flex: 0 0 auto; min-height: 28px; height: 28px; padding: 0; }
-.component-inspector-scope .ui-segmented-item { min-height: 26px; padding: 0 7px; font-size: var(--ui-font-size-compact); }
-.component-inspector-scope > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-color-text-subtle);
-  font-size: var(--ui-font-size-caption);
-}
-.component-semantic-inspector .component-layer-behavior-help { margin: 10px 12px; }
-
 .component-semantic-inspector .inspector-tabs {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -698,19 +672,6 @@
   background: var(--ui-color-surface-subtle);
   font-size: var(--ui-font-size-caption);
   line-height: 1.4;
-}
-
-.component-implementation-note {
-  display: grid;
-  gap: 5px;
-  color: var(--ui-color-text-subtle);
-  font-size: var(--ui-font-size-caption);
-  line-height: 1.4;
-}
-
-.component-implementation-note strong {
-  color: var(--ui-color-text);
-  font-size: var(--ui-font-size-compact);
 }
 
 .component-layer-geometry {
@@ -789,11 +750,6 @@
   opacity: 0.6;
 }
 
-.component-anchor-group {
-  gap: 8px;
-}
-
-.component-anchor-editor .component-contract-card,
 .component-semantic-inspector > .component-contract-card {
   margin: 0;
   padding: 0;
@@ -803,12 +759,10 @@
   box-shadow: none;
 }
 
-.component-anchor-editor .component-form-heading,
 .component-semantic-inspector > .component-contract-card > .component-form-heading {
   display: none;
 }
 
-.component-anchor-editor .contract-list,
 .component-semantic-inspector > .component-contract-card .contract-list {
   margin: 0;
 }
@@ -2039,16 +1993,6 @@
 }
 
 /* Form Fields inside Definition Page */
-.component-definition-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 20px;
-}
-
-.component-definition-form-grid .property-field-full {
-  grid-column: 1 / -1;
-}
-
 .component-definition-page .property-field {
   display: grid;
   grid-template-columns: minmax(68px, 80px) minmax(0, 1fr);
@@ -2058,11 +2002,6 @@
   margin: 0;
   color: var(--ui-color-text-secondary);
   font-size: var(--ui-font-size-tool);
-}
-
-.component-definition-page .property-field.property-field-full {
-  align-items: start;
-  padding-top: 2px;
 }
 
 .component-definition-page .property-field > span:first-child {
@@ -2202,9 +2141,6 @@
 @media (max-width: 680px) {
   .component-definition-page {
     padding: 12px 14px;
-  }
-  .component-definition-form-grid {
-    grid-template-columns: 1fr;
   }
   .component-definition-page .property-grid.component-definition-size-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2650,10 +2586,6 @@
 .component-layer-inspector-body .inspector-group-content {
   padding: 6px 8px 10px 10px;
   gap: 6px;
-}
-
-.component-layer-inspector-shell .component-layer-behavior-help {
-  margin: 8px 12px 6px;
 }
 
 .component-inline-input-with-action {
