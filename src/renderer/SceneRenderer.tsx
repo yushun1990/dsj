@@ -12,17 +12,13 @@ import {
 } from 'react-konva'
 import { builtInComponentRegistry } from '../component-system/builtins'
 import {
-  getNodeAnchorDefinitions,
   getAnchorDefinition,
   getAnchorWorldPosition,
+  getNodeAnchorDefinitions,
   isNodeEffectivelyVisible,
   normalizeVisualConnectionEndpoints,
 } from '../scene/anchors'
-import {
-  hasDuplicateConnection,
-  resolveReconnectedEndpoints,
-  type ConnectionEndpointRole,
-} from '../scene/connection-commands'
+import type { ConnectionEndpointRole } from '../scene/connection-commands'
 import {
   boundsIntersect,
   computeSnap,
@@ -30,7 +26,6 @@ import {
   getRootNodes,
   getSelectionBounds,
   type AlignmentGuide,
-  type Bounds,
   type SnapSettings,
   type TransformUpdates,
 } from '../scene/geometry'
@@ -42,22 +37,51 @@ import {
 import {
   isGroupNode,
   type ConnectionEndpoint,
-  type SceneConnection,
   type SceneDocument,
-  type SceneNode,
 } from '../scene/model'
-import { SceneNodeRenderer } from './SceneNodeRenderer'
 import {
   centerSceneAtScale,
   fillContentToViewport,
   isPointInsideScene,
   scenePointFromViewport,
-  type ContentBounds,
   VIEWPORT_ZOOM_FACTOR,
   type ViewportTransform,
 } from '../editor/viewport'
 import { isTextEditingTarget } from '../editor/keyboard'
-import { Button, IconButton } from '../ui'
+import { SceneNodeRenderer } from './SceneNodeRenderer'
+import { SceneViewportHud } from './SceneViewportHud'
+import {
+  buildGridCoordinates,
+  CONNECTION_HANDLE_PREFIX,
+  CONNECTION_PREFIX,
+  CORNER_ANCHORS,
+  endpointFromPortKey,
+  findConnectionHandleRole,
+  findConnectionId,
+  findPortEndpoint,
+  findSceneNodeId,
+  getContentBounds,
+  getPreviewTransform,
+  GROUP_MIN_SIZE,
+  hasSelectionModifier,
+  isConnectionVisible,
+  isDarkBackground,
+  isInsideTransformer,
+  MARQUEE_THRESHOLD,
+  nextPointerSelection,
+  normalizeMarquee,
+  PORT_PREFIX,
+  portKey,
+  type ConnectionSession,
+  type DragSession,
+  type HoveredPort,
+  type MarqueeSession,
+  type MarqueeState,
+  type PanSession,
+  type Point,
+  type ReconnectSession,
+} from './scene-renderer-helpers'
+import { useConnectionReconnect } from './use-connection-reconnect'
 
 export type RendererMode = 'editor' | 'preview'
 
@@ -80,305 +104,6 @@ export type SceneRendererProps = {
     endpoint: ConnectionEndpoint,
   ) => boolean
   onTransformNodes: (updates: TransformUpdates) => void
-}
-
-type Point = {
-  x: number
-  y: number
-}
-
-type PanSession = {
-  startClientPointer: Point
-  startTransform: ViewportTransform
-}
-
-type MarqueeState = {
-  start: Point
-  current: Point
-  additive: boolean
-}
-
-type MarqueeSession = MarqueeState & {
-  active: boolean
-}
-
-type DragSession = {
-  nodeId: string
-  nodeIds: string[]
-  affectedNodeIds: Set<string>
-  initialBounds: Bounds
-  initialTransforms: TransformUpdates
-}
-
-type ConnectionSession = {
-  source: ConnectionEndpoint
-}
-
-type ReconnectCandidate = {
-  endpoint: ConnectionEndpoint
-  position: Point
-  connection: SceneConnection
-}
-
-type ReconnectSession = {
-  connection: SceneConnection
-  role: ConnectionEndpointRole
-  handle: Konva.Circle
-  candidate: ReconnectCandidate | null
-}
-
-type HoveredPort = {
-  endpoint: ConnectionEndpoint
-  title: string
-  x: number
-  y: number
-}
-
-const CORNER_ANCHORS = [
-  'top-left',
-  'top-right',
-  'bottom-left',
-  'bottom-right',
-] as const
-
-const MARQUEE_THRESHOLD = 4
-const GROUP_MIN_SIZE = 48
-const RECONNECT_SNAP_RADIUS = 24
-const PORT_PREFIX = 'scene-port::'
-const CONNECTION_PREFIX = 'scene-connection::'
-const CONNECTION_HANDLE_PREFIX = 'scene-connection-handle::'
-
-function hasSelectionModifier(event: Event) {
-  const keyboardEvent = event as MouseEvent
-  return Boolean(
-    keyboardEvent.shiftKey ||
-    keyboardEvent.ctrlKey ||
-    keyboardEvent.metaKey,
-  )
-}
-
-function findSceneNodeId(target: Konva.Node) {
-  let current: Konva.Node | null = target
-
-  while (current) {
-    if (current.hasName('scene-node')) {
-      return current.id()
-    }
-
-    current = current.getParent()
-  }
-
-  return null
-}
-
-function findPortEndpoint(target: Konva.Node): ConnectionEndpoint | null {
-  let current: Konva.Node | null = target
-
-  while (current) {
-    const id = current.id()
-
-    if (id.startsWith(PORT_PREFIX)) {
-      const [, nodeId, anchorId] = id.split('::')
-
-      if (nodeId && anchorId) {
-        return { nodeId, anchorId }
-      }
-    }
-
-    current = current.getParent()
-  }
-
-  return null
-}
-
-function findConnectionId(target: Konva.Node) {
-  let current: Konva.Node | null = target
-
-  while (current) {
-    const id = current.id()
-
-    if (id.startsWith(CONNECTION_PREFIX)) {
-      return id.slice(CONNECTION_PREFIX.length)
-    }
-
-    current = current.getParent()
-  }
-
-  return null
-}
-
-function findConnectionHandleRole(
-  target: Konva.Node,
-): ConnectionEndpointRole | null {
-  let current: Konva.Node | null = target
-
-  while (current) {
-    const id = current.id()
-
-    if (id === `${CONNECTION_HANDLE_PREFIX}source`) {
-      return 'source'
-    }
-
-    if (id === `${CONNECTION_HANDLE_PREFIX}target`) {
-      return 'target'
-    }
-
-    current = current.getParent()
-  }
-
-  return null
-}
-
-function isInsideTransformer(
-  target: Konva.Node,
-  transformer: Konva.Transformer | null,
-) {
-  let current: Konva.Node | null = target
-
-  while (current) {
-    if (current === transformer) {
-      return true
-    }
-
-    current = current.getParent()
-  }
-
-  return false
-}
-
-function normalizeMarquee(marquee: MarqueeState): Bounds {
-  const left = Math.min(marquee.start.x, marquee.current.x)
-  const top = Math.min(marquee.start.y, marquee.current.y)
-  const right = Math.max(marquee.start.x, marquee.current.x)
-  const bottom = Math.max(marquee.start.y, marquee.current.y)
-
-  return {
-    left,
-    top,
-    right,
-    bottom,
-    width: right - left,
-    height: bottom - top,
-    centerX: (left + right) / 2,
-    centerY: (top + bottom) / 2,
-  }
-}
-
-function nextPointerSelection(
-  selectedNodeIds: readonly string[],
-  nodeId: string,
-  additive: boolean,
-) {
-  const alreadySelected = selectedNodeIds.includes(nodeId)
-
-  if (additive) {
-    return alreadySelected
-      ? selectedNodeIds.filter((id) => id !== nodeId)
-      : [...selectedNodeIds, nodeId]
-  }
-
-  if (alreadySelected) {
-    return [
-      ...selectedNodeIds.filter((id) => id !== nodeId),
-      nodeId,
-    ]
-  }
-
-  return [nodeId]
-}
-
-function isDarkBackground(color: string) {
-  const match = /^#([0-9a-f]{6})$/i.exec(color.trim())
-
-  if (!match) {
-    return false
-  }
-
-  const value = Number.parseInt(match[1], 16)
-  const red = (value >> 16) & 0xff
-  const green = (value >> 8) & 0xff
-  const blue = value & 0xff
-  const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255
-
-  return luminance < 0.48
-}
-
-function isConnectionVisible(scene: SceneDocument, connection: SceneConnection) {
-  const sourceNode = scene.nodes.find(
-    (node) => node.id === connection.source.nodeId,
-  )
-  const targetNode = scene.nodes.find(
-    (node) => node.id === connection.target.nodeId,
-  )
-
-  return Boolean(
-    sourceNode &&
-      targetNode &&
-      isNodeEffectivelyVisible(scene, sourceNode) &&
-      isNodeEffectivelyVisible(scene, targetNode),
-  )
-}
-
-function portKey(endpoint: ConnectionEndpoint) {
-  return `${endpoint.nodeId}::${endpoint.anchorId}`
-}
-
-function endpointFromPortKey(key: string): ConnectionEndpoint | null {
-  const separatorIndex = key.lastIndexOf('::')
-
-  if (separatorIndex <= 0) {
-    return null
-  }
-
-  return {
-    nodeId: key.slice(0, separatorIndex),
-    anchorId: key.slice(separatorIndex + 2),
-  }
-}
-
-function reverseFlattenedPoints(points: number[]) {
-  const reversed: number[] = []
-
-  for (let index = points.length - 2; index >= 0; index -= 2) {
-    reversed.push(points[index], points[index + 1])
-  }
-
-  return reversed
-}
-
-function getPreviewTransform(node: SceneNode, group: Konva.Group) {
-  const baseWidth = isGroupNode(node)
-    ? node.props.designWidth
-    : group.width()
-  const baseHeight = isGroupNode(node)
-    ? node.props.designHeight
-    : group.height()
-
-  return {
-    x: group.x(),
-    y: group.y(),
-    width: Math.max(1, baseWidth * Math.abs(group.scaleX())),
-    height: Math.max(1, baseHeight * Math.abs(group.scaleY())),
-    rotation: group.rotation(),
-  }
-}
-
-// 「适应」始终以固定画板为基准，而不是以组件内容包围盒为基准。
-function getContentBounds(scene: SceneDocument): ContentBounds {
-  return {
-    width: scene.width,
-    height: scene.height,
-    centerX: scene.width / 2,
-    centerY: scene.height / 2,
-  }
-}
-
-// 生成覆盖 [start, start+extent] 区间的网格坐标（按 step 对齐）。
-function buildGridCoordinates(start: number, extent: number, step: number) {
-  const first = Math.floor(start / step) * step
-  const last = start + extent
-  const count = Math.ceil((last - first) / step) + 1
-  return Array.from({ length: count }, (_, index) => first + index * step)
 }
 
 export function SceneRenderer({
@@ -421,9 +146,6 @@ export function SceneRenderer({
   const connectionFrameRef = useRef<number | null>(null)
   const pendingConnectionPointRef = useRef<Point | null>(null)
   const reconnectSessionRef = useRef<ReconnectSession | null>(null)
-  const reconnectFrameRef = useRef<number | null>(null)
-  const pendingReconnectHandleRef = useRef<Konva.Circle | null>(null)
-  const reconnectCandidateKeyRef = useRef<string | null>(null)
   const hoveredPortNodeIdRef = useRef<string | null>(null)
   const panSessionRef = useRef<PanSession | null>(null)
   const spacePressedRef = useRef(false)
@@ -1670,372 +1392,34 @@ export function SceneRenderer({
     drawDynamicLayer()
   }
 
-  function isReconnectEndpointValid(
-    session: ReconnectSession,
-    endpoint: ConnectionEndpoint,
-  ) {
-    const resolved = resolveReconnectedEndpoints(
-      scene,
-      session.connection,
-      session.role,
-      endpoint,
-    )
 
-    return Boolean(
-      resolved &&
-        !hasDuplicateConnection(
-          scene,
-          resolved.source,
-          resolved.target,
-          session.connection.id,
-        ),
-    )
-  }
-
-  function styleReconnectPort(
-    session: ReconnectSession,
-    endpoint: ConnectionEndpoint,
-    circle: Konva.Circle,
-  ) {
-    const valid = isReconnectEndpointValid(session, endpoint)
-    circle.opacity(valid ? 1 : 0.18)
-    circle.radius(5 / viewportTransformRef.current.scale)
-    circle.fill('#ffffff')
-    circle.stroke(valid ? '#16a34a' : '#94a3b8')
-    circle.strokeWidth(1.5 / viewportTransformRef.current.scale)
-    circle.listening(false)
-  }
-
-  function showReconnectPorts(session: ReconnectSession) {
-    hoveredPortNodeIdRef.current = null
-
-    for (const [key, circle] of portRefs.current) {
-      const endpoint = endpointFromPortKey(key)
-
-      if (!endpoint) {
-        continue
-      }
-
-      const node = scene.nodes.find(
-        (candidate) => candidate.id === endpoint.nodeId,
-      )
-      circle.visible(
-        Boolean(node && isNodeEffectivelyVisible(scene, node)),
-      )
-      styleReconnectPort(session, endpoint, circle)
-    }
-  }
-
-  function restorePortPresentation() {
-    hoveredPortNodeIdRef.current = null
-    const controlScale = 1 / viewportTransformRef.current.scale
-
-    for (const circle of portRefs.current.values()) {
-      circle.visible(false)
-      circle.listening(false)
-      circle.opacity(0)
-      circle.radius(5 * controlScale)
-      circle.fill('#ffffff')
-      circle.stroke('#2563eb')
-      circle.strokeWidth(1.5 * controlScale)
-    }
-  }
-
-  function updateReconnectCandidateHighlight(
-    session: ReconnectSession,
-    candidate: ReconnectCandidate | null,
-  ) {
-    const previousKey = reconnectCandidateKeyRef.current
-
-    if (previousKey) {
-      const previousCircle = portRefs.current.get(previousKey)
-      const previousEndpoint = endpointFromPortKey(previousKey)
-
-      if (previousCircle && previousEndpoint) {
-        styleReconnectPort(session, previousEndpoint, previousCircle)
-      }
-    }
-
-    reconnectCandidateKeyRef.current = candidate
-      ? portKey(candidate.endpoint)
-      : null
-
-    if (candidate) {
-      const circle = portRefs.current.get(portKey(candidate.endpoint))
-
-      if (circle) {
-        circle.opacity(1)
-        circle.radius(8 / viewportTransformRef.current.scale)
-        circle.fill('#16a34a')
-        circle.stroke('#ffffff')
-        circle.strokeWidth(2 / viewportTransformRef.current.scale)
-      }
-    }
-  }
-
-  function findReconnectCandidate(
-    session: ReconnectSession,
-    point: Point,
-  ): ReconnectCandidate | null {
-    let nearest: ReconnectCandidate | null = null
-    let nearestDistanceSquared = (RECONNECT_SNAP_RADIUS / viewportTransformRef.current.scale) ** 2
-
-    for (const node of scene.nodes) {
-      if (isGroupNode(node) || !isNodeEffectivelyVisible(scene, node)) {
-        continue
-      }
-
-      for (const port of getNodeAnchorDefinitions(node)) {
-        const endpoint = { nodeId: node.id, anchorId: port.id }
-        const position = getAnchorWorldPosition(scene, endpoint)
-
-        if (!position) {
-          continue
-        }
-
-        const deltaX = point.x - position.x
-        const deltaY = point.y - position.y
-        const distanceSquared = deltaX * deltaX + deltaY * deltaY
-
-        if (distanceSquared > nearestDistanceSquared) {
-          continue
-        }
-
-        const resolved = resolveReconnectedEndpoints(
-          scene,
-          session.connection,
-          session.role,
-          endpoint,
-        )
-
-        if (
-          !resolved ||
-          hasDuplicateConnection(
-            scene,
-            resolved.source,
-            resolved.target,
-            session.connection.id,
-          )
-        ) {
-          continue
-        }
-
-        nearestDistanceSquared = distanceSquared
-        nearest = {
-          endpoint,
-          position,
-          connection: {
-            ...session.connection,
-            source: resolved.source,
-            target: resolved.target,
-          },
-        }
-      }
-    }
-
-    return nearest
-  }
-
-  function getFloatingReconnectPoints(
-    session: ReconnectSession,
-    point: Point,
-  ) {
-    const fixedEndpoint =
-      session.role === 'source'
-        ? session.connection.target
-        : session.connection.source
-    const points = getConnectionPreviewRoutePoints(
-      scene,
-      fixedEndpoint,
-      point,
-    )
-
-    if (!points) {
-      return null
-    }
-
-    return session.role === 'source'
-      ? reverseFlattenedPoints(points)
-      : points
-  }
-
-  function beginReconnect(
-    role: ConnectionEndpointRole,
-    handle: Konva.Circle,
-  ) {
-    if (!selectedConnection || mode !== 'editor') {
-      return
-    }
-
-    clearMarqueeSession()
-    clearConnectionSession()
-    setHoveredNodePorts(null)
-    setHoveredPort(null)
-    const session: ReconnectSession = {
-      connection: selectedConnection,
-      role,
-      handle,
-      candidate: null,
-    }
-    reconnectSessionRef.current = session
-    reconnectCandidateKeyRef.current = null
-    handle.moveToTop()
-    connectionRefs.current.get(selectedConnection.id)?.opacity(0.2)
-    connectionPreviewRef.current?.stroke('#2563eb')
-    connectionPreviewRef.current?.visible(true)
-    showReconnectPorts(session)
-    setStageCursor('grabbing')
-    processReconnectPreview(handle)
-  }
-
-  function processReconnectPreview(handle: Konva.Circle) {
-    const session = reconnectSessionRef.current
-
-    if (!session) {
-      return
-    }
-
-    const stage = handle.getStage()
-    const pointer = stage ? getScenePointer(stage) ?? handle.position() : handle.position()
-    const candidate = findReconnectCandidate(session, pointer)
-    const displayPoint = candidate?.position ?? pointer
-    const points = candidate
-      ? getConnectionRoutePoints(scene, candidate.connection)
-      : getFloatingReconnectPoints(session, displayPoint)
-
-    session.candidate = candidate
-    handle.position(displayPoint)
-    handle.stroke(candidate ? '#16a34a' : '#2563eb')
-    handle.strokeWidth(3)
-    updateReconnectCandidateHighlight(session, candidate)
-
-    if (points) {
-      connectionPreviewRef.current?.points(points)
-      connectionPreviewRef.current?.stroke(
-        candidate ? '#16a34a' : '#2563eb',
-      )
-      connectionPreviewRef.current?.visible(true)
-    }
-
-    drawDynamicLayer()
-  }
-
-  function scheduleReconnectPreview(handle: Konva.Circle) {
-    pendingReconnectHandleRef.current = handle
-
-    if (reconnectFrameRef.current !== null) {
-      return
-    }
-
-    reconnectFrameRef.current = requestAnimationFrame(() => {
-      reconnectFrameRef.current = null
-      const latestHandle = pendingReconnectHandleRef.current
-
-      if (latestHandle) {
-        processReconnectPreview(latestHandle)
-      }
-    })
-  }
-
-  function cancelScheduledReconnect() {
-    if (reconnectFrameRef.current !== null) {
-      cancelAnimationFrame(reconnectFrameRef.current)
-      reconnectFrameRef.current = null
-    }
-
-    pendingReconnectHandleRef.current = null
-  }
-
-  function flushScheduledReconnect(handle: Konva.Circle) {
-    cancelScheduledReconnect()
-    processReconnectPreview(handle)
-  }
-
-  function restoreConnectionFromSession(session: ReconnectSession) {
-    const line = connectionRefs.current.get(session.connection.id)
-    const points = getConnectionRoutePoints(scene, session.connection)
-
-    if (line) {
-      line.opacity(1)
-
-      if (points) {
-        line.points(points)
-      }
-    }
-
-    const sourcePosition = getAnchorWorldPosition(
-      scene,
-      session.connection.source,
-    )
-    const targetPosition = getAnchorWorldPosition(
-      scene,
-      session.connection.target,
-    )
-
-    if (sourcePosition) {
-      selectedSourceHandleRef.current?.position(sourcePosition)
-    }
-
-    if (targetPosition) {
-      selectedTargetHandleRef.current?.position(targetPosition)
-    }
-  }
-
-  function clearReconnectSession(accepted = false) {
-    cancelScheduledReconnect()
-    const session = reconnectSessionRef.current
-
-    if (!session) {
-      return
-    }
-
-    if (!accepted) {
-      restoreConnectionFromSession(session)
-    } else {
-      connectionRefs.current.get(session.connection.id)?.opacity(1)
-    }
-
-    reconnectSessionRef.current = null
-    reconnectCandidateKeyRef.current = null
-    restorePortPresentation()
-    connectionPreviewRef.current?.visible(false)
-    setStageCursor('default')
-    drawDynamicLayer()
-  }
-
-  function cancelReconnectSession() {
-    clearReconnectSession(false)
-  }
-
-  function finishReconnect(handle: Konva.Circle) {
-    flushScheduledReconnect(handle)
-    const session = reconnectSessionRef.current
-
-    if (!session) {
-      return
-    }
-
-    const candidate = session.candidate
-    const accepted = candidate
-      ? onReconnectConnection(
-          session.connection.id,
-          session.role,
-          candidate.endpoint,
-        )
-      : false
-
-    if (accepted && candidate) {
-      const line = connectionRefs.current.get(session.connection.id)
-      const points = getConnectionRoutePoints(scene, candidate.connection)
-
-      if (line && points) {
-        line.points(points)
-        line.opacity(1)
-      }
-    }
-
-    clearReconnectSession(accepted)
-  }
+  const {
+    beginReconnect,
+    scheduleReconnectPreview,
+    finishReconnect,
+    cancelReconnectSession,
+    cancelScheduledReconnect,
+  } = useConnectionReconnect({
+    scene,
+    mode,
+    selectedConnection,
+    viewportTransformRef,
+    hoveredPortNodeIdRef,
+    connectionRefs,
+    portRefs,
+    connectionPreviewRef,
+    selectedSourceHandleRef,
+    selectedTargetHandleRef,
+    reconnectSessionRef,
+    getScenePointer,
+    setHoveredPort,
+    setHoveredNodePorts,
+    clearMarqueeSession,
+    clearConnectionSession,
+    setStageCursor,
+    drawDynamicLayer,
+    onReconnectConnection,
+  })
 
   // Navigator may inspect descendants and locked nodes. Keep transform handles
   // root-scoped, but show their selection through the existing passive overlay.
@@ -2641,82 +2025,21 @@ export function SceneRenderer({
         </Layer>
       </Stage>
 
-      <div className="viewport-controls" aria-label="视口缩放">
-        <IconButton
-          aria-label="缩小"
-          title="缩小"
-          onClick={() => zoomBy(1 / VIEWPORT_ZOOM_FACTOR)}
-        >
-          −
-        </IconButton>
-        <Button
-          variant="ghost"
-          size="small"
-          className="zoom-value"
-          onClick={resetViewport}
-          title="恢复 100%"
-        >
-          {Math.round(viewportTransform.scale * 100)}%
-        </Button>
-        <IconButton
-          aria-label="放大"
-          title="放大"
-          onClick={() => zoomBy(VIEWPORT_ZOOM_FACTOR)}
-        >
-          +
-        </IconButton>
-        <Button variant="ghost" size="small" onClick={fitScene} title="适应场景">
-          适应
-        </Button>
-      </div>
 
-      <div className="canvas-status">
-        <span className="canvas-status-group">
-          <span className="status-mode">
-            {mode === 'preview'
-              ? '预览'
-              : connectionSessionRef.current
-                ? '连线'
-                : '选择'}
-          </span>
-          <span className="status-selection">
-            {selectedConnectionId ? (
-              <>
-                <strong>{selectedConnection?.name ?? '连线'}</strong>
-                <code>{selectedConnection?.routing ?? 'connection'}</code>
-                <span className="status-hint">端点可重连</span>
-              </>
-            ) : selectedNodeIds.length > 1 ? (
-              <>
-                <strong>已选 {selectedNodeIds.length} 个对象</strong>
-              </>
-            ) : inspectedNode ? (
-              <>
-                <strong>{inspectedNode.name}</strong>
-                <code>{inspectedNode.type}</code>
-                <span>
-                  {Math.round(inspectedNode.transform.width)} ×{' '}
-                  {Math.round(inspectedNode.transform.height)}
-                </span>
-                <span className="status-hint">
-                  @ {Math.round(inspectedNode.transform.x)}, {Math.round(inspectedNode.transform.y)}
-                  {isGroupNode(inspectedNode) ? ' · 组合' : ''}
-                </span>
-              </>
-            ) : (
-              <span className="status-hint">未选择对象</span>
-            )}
-          </span>
-          <span ref={pointerStatusRef} className="pointer-position">X —  Y —</span>
-        </span>
-        <span className="canvas-status-group scene-status-summary">
-          <span className="zoom-status">{Math.round(viewportTransform.scale * 100)}%</span>
-          <strong>{scene.name}</strong>
-          <span>{scene.width} × {scene.height}</span>
-          <span>{scene.nodes.length} 个组件</span>
-          <span>{scene.connections.length} 条连线</span>
-        </span>
-      </div>
+      <SceneViewportHud
+        scene={scene}
+        mode={mode}
+        viewportTransform={viewportTransform}
+        isConnecting={Boolean(connectionSessionRef.current)}
+        selectedConnectionId={selectedConnectionId}
+        selectedConnection={selectedConnection}
+        selectedNodeIds={selectedNodeIds}
+        inspectedNode={inspectedNode ?? null}
+        pointerStatusRef={pointerStatusRef}
+        onZoomBy={zoomBy}
+        onResetViewport={resetViewport}
+        onFitScene={fitScene}
+      />
     </div>
   )
 }

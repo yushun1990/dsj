@@ -9,17 +9,15 @@ import {
 } from 'react'
 import { loadScadaScene, saveScadaSceneAsync } from '../../persistence/scada-works-storage'
 import { builtInComponentRegistry } from '../../component-system/builtins'
-import {
-  DEFAULT_PREVIEW_RUNTIME_VALUE_SOURCES,
-  previewRuntime,
-} from '../../runtime'
+import { previewRuntime } from '../../runtime'
 import { SceneNavigator } from './SceneNavigator'
 import { ScenePalette } from './ScenePalette'
-import { ComponentPropertiesInspector } from './ComponentPropertiesInspector'
+import type { BehaviorActionTarget } from './ComponentInteractionsInspector'
+import { ScadaEditorToolbar } from './ScadaEditorToolbar'
 import {
-  ComponentInteractionsInspector,
-  type BehaviorActionTarget,
-} from './ComponentInteractionsInspector'
+  ScadaInspectorPanel,
+  type ScadaInspectorTab,
+} from './ScadaInspectorPanel'
 import {
   hasDuplicateConnection,
   reconnectSceneConnection,
@@ -46,7 +44,6 @@ import {
   createSceneId,
   isGroupNode,
   type ConnectionEndpoint,
-  type ConnectionRouting,
   type NodeTransform,
   type SceneConnection,
   type SceneDocument,
@@ -72,51 +69,15 @@ import {
   SceneRenderer,
   type RendererMode,
 } from '../../renderer/SceneRenderer'
-import { CollapsibleInspectorGroup } from '../../editor/CollapsibleInspectorGroup'
-import {
-  AlignBottomIcon,
-  AlignCenterXIcon,
-  AlignCenterYIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  AlignTopIcon,
-  CopyIcon,
-  DistributeHorizontalIcon,
-  DistributeVerticalIcon,
-  GridIcon,
-  GroupIcon,
-  RedoIcon,
-  SnapIcon,
-  TrashIcon,
-  UndoIcon,
-  UngroupIcon,
-} from '../../editor/toolbar-icons'
 import {
   Button,
-  Checkbox,
-  Input,
-  NumberInput,
   SegmentedControl,
-  Select,
   Tabs,
-  ToolbarButton,
-  ToolbarGroup,
   type SegmentedControlItem,
   type StudioTabItem,
 } from '../../ui'
-import { ColorPickerInput } from '../../editor/ColorPickerInput'
 
-type InspectorTab = 'properties' | 'actions' | 'events'
 type LeftDockTab = 'components' | 'layers'
-
-const alignButtons: Array<{ mode: AlignMode; title: string; icon: typeof CopyIcon }> = [
-  { mode: 'left', title: '左对齐', icon: AlignLeftIcon },
-  { mode: 'center-x', title: '水平居中', icon: AlignCenterXIcon },
-  { mode: 'right', title: '右对齐', icon: AlignRightIcon },
-  { mode: 'top', title: '顶对齐', icon: AlignTopIcon },
-  { mode: 'center-y', title: '垂直居中', icon: AlignCenterYIcon },
-  { mode: 'bottom', title: '底对齐', icon: AlignBottomIcon },
-]
 
 const MODE_ITEMS: Array<SegmentedControlItem<RendererMode>> = [
   { value: 'editor', label: '设计' },
@@ -126,22 +87,6 @@ const MODE_ITEMS: Array<SegmentedControlItem<RendererMode>> = [
 const LEFT_DOCK_TABS: Array<StudioTabItem<LeftDockTab>> = [
   { value: 'components', label: '组件' },
   { value: 'layers', label: '图层' },
-]
-
-const INSPECTOR_TABS: Array<StudioTabItem<InspectorTab>> = [
-  { value: 'properties', label: '属性' },
-  { value: 'actions', label: '操作' },
-  { value: 'events', label: '事件' },
-]
-
-const CONNECTION_ROUTING_OPTIONS = [
-  { value: 'orthogonal', label: '正交折线' },
-  { value: 'straight', label: '直线' },
-]
-
-const CONNECTION_DASH_OPTIONS = [
-  { value: 'solid', label: '实线' },
-  { value: 'dashed', label: '虚线' },
 ]
 
 function getInitialSelectedIds(scene: SceneDocument) {
@@ -182,7 +127,7 @@ export function ScadaEditorPage({
   })
   const [leftDockTab, setLeftDockTab] = useState<LeftDockTab>('components')
   const [message, setMessage] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('properties')
+  const [inspectorTab, setInspectorTab] = useState<ScadaInspectorTab>('properties')
   const [gridVisible, setGridVisible] = useState(true)
   const [snapSettings, setSnapSettings] = useState<SnapSettings>({
     enabled: true,
@@ -921,164 +866,41 @@ export function ScadaEditorPage({
           </>
         )}
         mainToolbar={(
-          <>
-            <ToolbarGroup className="canvas-tool-group">
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title="复制选中对象"
-                aria-label="复制选中对象"
-                disabled={!designEditingEnabled || selectedNodes.length === 0}
-                onClick={duplicateSelectedNodes}
-              >
-                <CopyIcon />
-              </ToolbarButton>
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title="删除选中对象"
-                aria-label="删除选中对象"
-                disabled={!designEditingEnabled || !hasSelection}
-                onClick={deleteSelection}
-              >
-                <TrashIcon />
-              </ToolbarButton>
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title={hierarchyTitle}
-                aria-label={hierarchyTitle}
-                disabled={!designEditingEnabled || !hierarchyEnabled}
-                onClick={hierarchyMode === 'ungroup' ? ungroupSelectedNode : groupSelectedNodes}
-              >
-                {hierarchyMode === 'ungroup' ? <UngroupIcon /> : <GroupIcon />}
-              </ToolbarButton>
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title="撤销 (Ctrl+Z)"
-                aria-label="撤销"
-                disabled={!designEditingEnabled || !canUndo}
-                onClick={undo}
-              >
-                <UndoIcon />
-              </ToolbarButton>
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title="重做 (Ctrl+Shift+Z)"
-                aria-label="重做"
-                disabled={!designEditingEnabled || !canRedo}
-                onClick={redo}
-              >
-                <RedoIcon />
-              </ToolbarButton>
-            </ToolbarGroup>
-
-            <ToolbarGroup className="canvas-tool-group scada-geometry-tool-group">
-              {alignButtons.map((item) => {
-                const Icon = item.icon
-                return (
-                  <ToolbarButton
-                    key={item.mode}
-                    iconOnly
-                    className="icon-button"
-                    title={item.title}
-                    aria-label={item.title}
-                    disabled={!designEditingEnabled || selectedNodes.length < 2}
-                    onClick={() => applyAlignment(item.mode)}
-                  >
-                    <Icon />
-                  </ToolbarButton>
-                )
-              })}
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title="水平等距分布"
-                aria-label="水平等距分布"
-                disabled={!designEditingEnabled || selectedNodes.length < 3}
-                onClick={() => applyDistribution('horizontal')}
-              >
-                <DistributeHorizontalIcon />
-              </ToolbarButton>
-              <ToolbarButton
-                iconOnly
-                className="icon-button"
-                title="垂直等距分布"
-                aria-label="垂直等距分布"
-                disabled={!designEditingEnabled || selectedNodes.length < 3}
-                onClick={() => applyDistribution('vertical')}
-              >
-                <DistributeVerticalIcon />
-              </ToolbarButton>
-            </ToolbarGroup>
-
-            <ToolbarGroup className="canvas-tool-group view-tool-group">
-              <ToolbarButton
-                iconOnly
-                className={`icon-button toggle-button${snapSettings.gridEnabled ? ' active' : ''}`}
-                title={snapSettings.gridEnabled ? '关闭吸附' : '开启吸附'}
-                aria-label="吸附到网格"
-                aria-pressed={snapSettings.gridEnabled}
-                onClick={() =>
-                  setSnapSettings((current) => ({
-                    ...current,
-                    gridEnabled: !current.gridEnabled,
-                  }))
-                }
-              >
-                <SnapIcon />
-              </ToolbarButton>
-              <div className="grid-control" title="网格显示与间距">
-                <ToolbarButton
-                  iconOnly
-                  className={`icon-button toggle-button${gridVisible ? ' active' : ''}`}
-                  title={gridVisible ? '隐藏格线' : '显示格线'}
-                  aria-label="显示格线"
-                  aria-pressed={gridVisible}
-                  onClick={() => setGridVisible((current) => !current)}
-                >
-                  <GridIcon />
-                </ToolbarButton>
-                {gridVisible && (
-                  <NumberInput
-                    className="grid-size-input"
-                    min="4"
-                    max="128"
-                    title="网格间距"
-                    aria-label="网格间距"
-                    value={snapSettings.gridSize}
-                    onChange={(event) => {
-                      const gridSize = Number(event.target.value)
-
-                      if (Number.isFinite(gridSize) && gridSize > 0) {
-                        setSnapSettings((current) => ({ ...current, gridSize }))
-                      }
-                    }}
-                  />
-                )}
-              </div>
-              <div className="scene-size-control" title="固定画板尺寸">
-                <Select
-                  ariaLabel="画板尺寸"
-                  value={sceneSizePresetId}
-                  disabled={!designEditingEnabled}
-                  triggerLabel={sceneSizeTriggerLabel}
-                  options={sceneSizeOptions}
-                  onValueChange={changeSceneSize}
-                />
-              </div>
-            </ToolbarGroup>
-            <Input
-              ref={importInputRef}
-              className="hidden-input"
-              type="file"
-              accept="application/json,.json"
-              disabled={!designEditingEnabled}
-              onChange={(event) => void importScene(event)}
-            />
-          </>
+          <ScadaEditorToolbar
+            designEditingEnabled={designEditingEnabled}
+            selectedNodesCount={selectedNodes.length}
+            hasSelection={hasSelection}
+            hierarchyMode={hierarchyMode}
+            hierarchyTitle={hierarchyTitle}
+            hierarchyEnabled={hierarchyEnabled}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            snapSettings={snapSettings}
+            gridVisible={gridVisible}
+            sceneSizePresetId={sceneSizePresetId}
+            sceneSizeTriggerLabel={sceneSizeTriggerLabel}
+            sceneSizeOptions={sceneSizeOptions}
+            importInputRef={importInputRef}
+            onDuplicate={duplicateSelectedNodes}
+            onDelete={deleteSelection}
+            onToggleHierarchy={hierarchyMode === 'ungroup' ? ungroupSelectedNode : groupSelectedNodes}
+            onUndo={undo}
+            onRedo={redo}
+            onAlign={applyAlignment}
+            onDistribute={applyDistribution}
+            onToggleSnap={() =>
+              setSnapSettings((current) => ({
+                ...current,
+                gridEnabled: !current.gridEnabled,
+              }))
+            }
+            onToggleGrid={() => setGridVisible((current) => !current)}
+            onGridSizeChange={(gridSize) =>
+              setSnapSettings((current) => ({ ...current, gridSize }))
+            }
+            onSceneSizeChange={changeSceneSize}
+            onImportScene={(event) => void importScene(event)}
+          />
         )}
         modeControl={(
           <SegmentedControl
@@ -1143,270 +965,29 @@ export function ScadaEditorPage({
         </section>
         )}
         rightPanel={(
-        <aside className="property-panel">
-          <section className="semantic-inspector" aria-label="对象配置">
-            <Tabs
-              value={inspectorTab}
-              items={INSPECTOR_TABS}
-              onValueChange={setInspectorTab}
-              ariaLabel="对象配置检查器"
-              className="inspector-tabs"
-            />
-
-            {inspectorTab === 'properties' && selectedConnection && (
-              <div className="property-section-list">
-                <CollapsibleInspectorGroup title="标识与路径">
-                  <label className="property-field">
-                    <span>名称</span>
-                    <Input
-                      value={selectedConnection.name}
-                      disabled={!designEditingEnabled}
-                      onChange={(event) => {
-                        const name = event.target.value
-                        updateConnection(selectedConnection.id, (connection) => ({
-                          ...connection,
-                          name,
-                        }))
-                      }}
-                      onBlur={commitScene}
-                    />
-                  </label>
-                  <label className="property-field">
-                    <span>路由</span>
-                    <Select
-                      value={selectedConnection.routing}
-                      disabled={!designEditingEnabled}
-                      ariaLabel="连线路由"
-                      options={CONNECTION_ROUTING_OPTIONS}
-                      onValueChange={(value) => {
-                        const routing = value as ConnectionRouting
-                        updateConnection(selectedConnection.id, (connection) => ({
-                          ...connection,
-                          routing,
-                        }))
-                        commitScene()
-                      }}
-                    />
-                  </label>
-                </CollapsibleInspectorGroup>
-
-                <CollapsibleInspectorGroup title="样式">
-                  <div className="property-grid">
-                    <label className="property-field compact">
-                      <span>颜色</span>
-                      <ColorPickerInput
-                        value={selectedConnection.style.stroke}
-                        disabled={!designEditingEnabled}
-                        ariaLabel="连接线颜色"
-                        placeholder="#2563eb"
-                        clearValue="transparent"
-                        onChange={(stroke) => {
-                          updateConnection(selectedConnection.id, (connection) => ({
-                            ...connection,
-                            style: { ...connection.style, stroke },
-                          }))
-                          commitScene()
-                        }}
-                      />
-                    </label>
-                    <label className="property-field compact">
-                      <span>线宽</span>
-                      <NumberInput
-                        min="1"
-                        max="24"
-                        value={selectedConnection.style.strokeWidth}
-                        disabled={!designEditingEnabled}
-                        onChange={(event) => {
-                          const strokeWidth = Number(event.target.value)
-
-                          if (Number.isFinite(strokeWidth) && strokeWidth > 0) {
-                            updateConnection(selectedConnection.id, (connection) => ({
-                              ...connection,
-                              style: { ...connection.style, strokeWidth },
-                            }))
-                          }
-                        }}
-                        onBlur={commitScene}
-                      />
-                    </label>
-                  </div>
-                  <label className="property-field">
-                    <span>线型</span>
-                    <Select
-                      value={selectedConnection.style.dash}
-                      disabled={!designEditingEnabled}
-                      ariaLabel="连线路由"
-                      options={CONNECTION_DASH_OPTIONS}
-                      onValueChange={(value) => {
-                        const dash = value as 'solid' | 'dashed'
-                        updateConnection(selectedConnection.id, (connection) => ({
-                          ...connection,
-                          style: { ...connection.style, dash },
-                        }))
-                        commitScene()
-                      }}
-                    />
-                  </label>
-                </CollapsibleInspectorGroup>
-
-                <CollapsibleInspectorGroup title="端点">
-                  <div className="property-summary compact-summary">
-                    <div>
-                      <span>起点</span>
-                      <code>{selectedConnection.source.nodeId} / {selectedConnection.source.anchorId}</code>
-                    </div>
-                    <div>
-                      <span>终点</span>
-                      <code>{selectedConnection.target.nodeId} / {selectedConnection.target.anchorId}</code>
-                    </div>
-                  </div>
-                </CollapsibleInspectorGroup>
-              </div>
-            )}
-
-            {inspectorTab === 'properties' && !selectedConnection && selectedNodes.length === 0 && (
-              <div className="property-section-list">
-                <CollapsibleInspectorGroup title="场景">
-                  <div className="scene-inspector-summary">
-                    <div><span>名称</span><code>{scene.name}</code></div>
-                    <div><span>尺寸</span><code>{scene.width} × {scene.height}</code></div>
-                    <div><span>背景</span><code>{scene.background}</code></div>
-                    <div><span>边界</span><code>固定画板 · 组件不可越界</code></div>
-                  </div>
-                </CollapsibleInspectorGroup>
-              </div>
-            )}
-
-            {inspectorTab === 'properties' && !selectedConnection && selectedNodes.length > 1 && (
-              <div className="property-section-list">
-                <CollapsibleInspectorGroup title="批量属性" className="inspector-toggle-group">
-                  <div className="selection-summary">
-                    已选择 <strong>{selectedNodes.length}</strong> 个节点。
-                  </div>
-                  <Checkbox
-                    className="checkbox-field property-toggle"
-                    disabled={!designEditingEnabled}
-                    checked={commonVisible}
-                    label="全部可见"
-                    onCheckedChange={(checked) => updateSelectedBaseProperty('visible', checked)}
-                  />
-                  <Checkbox
-                    className="checkbox-field property-toggle"
-                    disabled={!designEditingEnabled}
-                    checked={commonLocked}
-                    label="全部锁定"
-                    onCheckedChange={(checked) => updateSelectedBaseProperty('locked', checked)}
-                  />
-                </CollapsibleInspectorGroup>
-              </div>
-            )}
-
-            {inspectorTab === 'properties' &&
-              !selectedConnection &&
-              selectedNodes.length === 1 &&
-              primaryNode && (
-              <div className="property-section-list">
-                <CollapsibleInspectorGroup title="标识">
-                  <label className="property-field">
-                    <span>名称</span>
-                    <Input
-                      value={primaryNode.name}
-                      disabled={!designEditingEnabled}
-                      onChange={(event) => {
-                        const name = event.target.value
-                        updateNode(primaryNode.id, (node) => ({ ...node, name }))
-                      }}
-                      onBlur={commitScene}
-                    />
-                  </label>
-                  <div className="property-summary compact-summary">
-                    <div><span>类型</span><code>{primaryNode.type}</code></div>
-                    <div><span>父级</span><code>{primaryNode.parentId ?? 'scene-root'}</code></div>
-                  </div>
-                </CollapsibleInspectorGroup>
-
-                {primaryComponentRegistration && !isGroupNode(primaryNode) && (
-                  <ComponentPropertiesInspector
-                    definition={primaryComponentRegistration.definition}
-                    attributes={primaryNode.attributes}
-                    propertyFallbacks={primaryNode.propertyFallbacks}
-                    bindings={primaryNode.bindings}
-                    runtimeSources={DEFAULT_PREVIEW_RUNTIME_VALUE_SOURCES}
-                    readOnly={!designEditingEnabled}
-                    onAttributeChange={updatePrimaryComponentAttribute}
-                    onPropertyChange={updatePrimaryComponentProperty}
-                    onBindingChange={updatePrimaryComponentBinding}
-                  />
-                )}
-
-                <CollapsibleInspectorGroup title="几何">
-                  <div className="property-grid">
-                    {(['x', 'y', 'width', 'height', 'rotation'] as const).map(
-                      (field) => (
-                        <label key={field} className="property-field compact">
-                          <span>{field.toUpperCase()}</span>
-                          <NumberInput
-                            value={Math.round(primaryNode.transform[field] * 100) / 100}
-                            disabled={!designEditingEnabled}
-                            onChange={(event) =>
-                              updatePrimaryTransformField(field, Number(event.target.value))
-                            }
-                          />
-                        </label>
-                      ),
-                    )}
-                  </div>
-                </CollapsibleInspectorGroup>
-
-                <CollapsibleInspectorGroup title="显示" className="inspector-toggle-group">
-                  <Checkbox
-                    className="checkbox-field property-toggle"
-                    disabled={!designEditingEnabled}
-                    checked={primaryNode.visible}
-                    label="可见"
-                    onCheckedChange={(checked) => updateSelectedBaseProperty('visible', checked)}
-                  />
-                  <Checkbox
-                    className="checkbox-field property-toggle"
-                    disabled={!designEditingEnabled}
-                    checked={primaryNode.locked}
-                    label="锁定"
-                    onCheckedChange={(checked) => updateSelectedBaseProperty('locked', checked)}
-                  />
-                </CollapsibleInspectorGroup>
-              </div>
-            )}
-
-            {(inspectorTab === 'actions' || inspectorTab === 'events') &&
-              !selectedConnection &&
-              selectedNodes.length === 1 &&
-              primaryNode &&
-              !isGroupNode(primaryNode) &&
-              primaryComponentRegistration && (
-                <ComponentInteractionsInspector
-                  tab={inspectorTab}
-                  scene={scene}
-                  node={primaryNode}
-                  definition={primaryComponentRegistration.definition}
-                  previewActive={mode === 'preview'}
-                  onInvokeAction={invokePrimaryAction}
-                  onBehaviorChange={updatePrimaryEventActionBehavior}
-                />
-              )}
-
-            {(inspectorTab === 'actions' || inspectorTab === 'events') &&
-              (selectedConnection ||
-                selectedNodes.length !== 1 ||
-                !primaryNode ||
-                isGroupNode(primaryNode) ||
-                !primaryComponentRegistration) && (
-                <div className="inspector-placeholder">
-                  <strong>请选择一个组件</strong>
-                  <span>操作和事件只针对单个组件的公开契约。</span>
-                </div>
-              )}
-          </section>
-        </aside>
+          <ScadaInspectorPanel
+            scene={scene}
+            mode={mode}
+            designEditingEnabled={designEditingEnabled}
+            inspectorTab={inspectorTab}
+            onInspectorTabChange={setInspectorTab}
+            selectedConnection={selectedConnection}
+            selectedNodes={selectedNodes}
+            primaryNode={primaryNode}
+            primaryComponentDefinition={primaryComponentRegistration?.definition ?? null}
+            commonVisible={commonVisible}
+            commonLocked={commonLocked}
+            onUpdateConnection={updateConnection}
+            onUpdateNode={updateNode}
+            onCommitScene={commitScene}
+            onUpdateSelectedBaseProperty={updateSelectedBaseProperty}
+            onUpdatePrimaryComponentAttribute={updatePrimaryComponentAttribute}
+            onUpdatePrimaryComponentProperty={updatePrimaryComponentProperty}
+            onUpdatePrimaryComponentBinding={updatePrimaryComponentBinding}
+            onUpdatePrimaryTransformField={updatePrimaryTransformField}
+            onInvokePrimaryAction={invokePrimaryAction}
+            onUpdatePrimaryEventActionBehavior={updatePrimaryEventActionBehavior}
+          />
         )}
         status={(
           <>

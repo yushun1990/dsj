@@ -10,6 +10,10 @@ const componentEditor = readFileSync(
   'src/features/component-library/ComponentEditorPage.tsx',
   'utf8',
 )
+const componentDefinitionPage = readFileSync(
+  'src/features/component-library/contract/ComponentDefinitionPage.tsx',
+  'utf8',
+)
 const scadaInspector = readFileSync(
   'src/features/scada-editor/ComponentPropertiesInspector.tsx',
   'utf8',
@@ -26,10 +30,11 @@ assert.equal(pumpComponentDefinition.properties.state.bindable, true)
 
 assert.match(attributeEditor, /definition\.attributes/)
 assert.doesNotMatch(attributeEditor, /bindable/)
-assert.match(componentEditor, /component-root-public-attributes/)
-assert.match(componentEditor, /component-root-public-properties/)
-assert.match(componentEditor, /<ComponentAttributeContractEditor/)
-assert.match(componentEditor, /<ComponentPropertyContractEditor/)
+assert.match(componentEditor, /<ComponentDefinitionPage/)
+assert.match(componentDefinitionPage, /component-root-public-attributes/)
+assert.match(componentDefinitionPage, /component-root-public-properties/)
+assert.match(componentDefinitionPage, /<ComponentAttributeContractEditor/)
+assert.match(componentDefinitionPage, /<ComponentPropertyContractEditor/)
 
 assert.match(scadaInspector, /组件配置 · Attributes/)
 assert.match(scadaInspector, /运行属性 · Properties/)

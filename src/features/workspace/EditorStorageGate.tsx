@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react'
-import { ComponentEditorPage } from '../component-library/ComponentEditorPage'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { prepareComponentDefinition } from '../../persistence/component-library-storage'
-import { ScadaEditorPage } from '../scada-editor/ScadaEditorPage'
 import { prepareScadaScene } from '../../persistence/scada-works-storage'
+
+const ComponentEditorPage = lazy(() =>
+  import('../component-library/ComponentEditorPage').then((module) => ({
+    default: module.ComponentEditorPage,
+  })),
+)
+const ScadaEditorPage = lazy(() =>
+  import('../scada-editor/ScadaEditorPage').then((module) => ({
+    default: module.ScadaEditorPage,
+  })),
+)
 
 type LoadState =
   | { status: 'loading' }
@@ -63,7 +72,11 @@ export function ScadaEditorStorageGate({
 
   if (state.status === 'loading') return <StorageLoading label="正在加载 SCADA 作品…" />
   if (state.status === 'error') return <StorageError message={state.message} />
-  return <ScadaEditorPage workId={workId} onNavigateWorkspace={onNavigateWorkspace} />
+  return (
+    <Suspense fallback={<StorageLoading label="正在加载 SCADA 编辑器…" />}>
+      <ScadaEditorPage workId={workId} onNavigateWorkspace={onNavigateWorkspace} />
+    </Suspense>
+  )
 }
 
 export function ComponentEditorStorageGate({
@@ -103,9 +116,11 @@ export function ComponentEditorStorageGate({
   if (state.status === 'loading') return <StorageLoading label="正在加载组件…" />
   if (state.status === 'error') return <StorageError message={state.message} />
   return (
-    <ComponentEditorPage
-      componentId={componentId}
-      onNavigateWorkspace={onNavigateWorkspace}
-    />
+    <Suspense fallback={<StorageLoading label="正在加载组件编辑器…" />}>
+      <ComponentEditorPage
+        componentId={componentId}
+        onNavigateWorkspace={onNavigateWorkspace}
+      />
+    </Suspense>
   )
 }

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { StandaloneRuntimePage } from './features/runtime/StandaloneRuntimePage'
 import {
   commitStudioNavigation,
   consumeStudioNavigationBypass,
@@ -9,6 +8,12 @@ import {
 } from './editor/editor-navigation'
 import './styles/inspector-compact.css'
 import './styles/editor-toolbar-context.css'
+
+const StandaloneRuntimePage = lazy(() =>
+  import('./features/runtime/StandaloneRuntimePage').then((module) => ({
+    default: module.StandaloneRuntimePage,
+  })),
+)
 
 const WorkspacePage = lazy(() =>
   import('./features/workspace/WorkspacePage').then((module) => ({
@@ -132,7 +137,13 @@ function App() {
     )
   }
 
-  if (route.page === 'runtime') return <StandaloneRuntimePage />
+  if (route.page === 'runtime') {
+    return (
+      <Suspense fallback={<StudioRouteFallback />}>
+        <StandaloneRuntimePage />
+      </Suspense>
+    )
+  }
 
   if (route.page === 'scada') {
     return (
