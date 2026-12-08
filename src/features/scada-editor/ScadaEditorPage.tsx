@@ -846,7 +846,7 @@ export function ScadaEditorPage({
         documentType="组态"
         dirty={saveState.dirty}
         documentCommands={documentCommands}
-        workspaceNavigationLabel="返回 组态作品工作台"
+        workspaceNavigationLabel="返回组态作品工作台"
         onNavigateWorkspace={onNavigateWorkspace}
         documentActions={(
           <>

@@ -49,9 +49,21 @@ async function canvasHasColor(matches) {
 try {
   console.log(`Opening standalone runtime in a fresh browser: ${baseUrl}#/runtime`)
   await page.goto(`${baseUrl}#/runtime`, { waitUntil: 'networkidle' })
-  await page.getByText('SCADA Runtime', { exact: true }).waitFor()
+  await page.getByText('DSJ', { exact: true }).waitFor()
   await page.getByText('独立只读运行器', { exact: true }).waitFor()
-  await page.getByText('加载 dependency-complete SCADA 作品包', { exact: true }).waitFor()
+  await page.getByRole('heading', { name: '加载作品包', exact: true }).waitFor()
+  const runtimeLogo = page.locator('.standalone-runtime-mark img')
+  assert.equal(await runtimeLogo.count(), 1, 'standalone runtime header must render the DSJ brand logo')
+  await runtimeLogo.evaluate(async (img) => {
+    if (!(img instanceof HTMLImageElement)) throw new Error('expected standalone runtime logo image element')
+    if (!img.complete) {
+      await new Promise((resolve, reject) => {
+        img.addEventListener('load', resolve, { once: true })
+        img.addEventListener('error', () => reject(new Error(`failed to load ${img.src}`)), { once: true })
+      })
+    }
+    if (img.naturalWidth <= 0) throw new Error(`standalone runtime logo has zero naturalWidth: ${img.src}`)
+  })
 
   assert.equal(await page.locator('.workspace-shell').count(), 0)
   assert.equal(await page.locator('.studio-shell').count(), 0)

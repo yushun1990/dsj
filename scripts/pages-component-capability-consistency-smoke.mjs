@@ -189,7 +189,8 @@ try {
   assert.deepEqual(exportedWork.dependencies, [componentArtifact], 'exported work must carry the exact component artifact closure')
 
   await runtimePage.goto(`${baseUrl}#/runtime`, { waitUntil: 'networkidle' })
-  await runtimePage.getByText('SCADA Runtime', { exact: true }).waitFor()
+  await runtimePage.getByText('DSJ', { exact: true }).waitFor()
+  await runtimePage.getByText('独立只读运行器', { exact: true }).waitFor()
   await assertNoAuthoringDatabase(runtimePage)
   await runtimePage.getByLabel('选择独立运行作品包文件', { exact: true }).setInputFiles({
     name: 'capability.scada-work.json', mimeType: 'application/json', buffer: Buffer.from(exportedWorkText),

@@ -166,7 +166,7 @@ try {
 
   console.log(`Creating export work with portable dependency: ${baseUrl}#/works`)
   await exportPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await exportPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await exportPage.getByText('组态作品', { exact: true }).first().waitFor()
   await exportPage.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await exportPage.locator('.studio-shell.scada-studio-shell').waitFor()
   await exportPage.locator('.component-item', { hasText: componentTitle }).click()
@@ -208,7 +208,7 @@ try {
 
   const workName = authoredScene.name
   await exportPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await exportPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await exportPage.getByText('组态作品', { exact: true }).first().waitFor()
   const exportButton = exportPage.getByRole('button', {
     name: `导出作品 ${workName}`,
     exact: true,
@@ -256,7 +256,7 @@ try {
 
   console.log(`Importing work artifact in a fresh browser: ${baseUrl}#/works`)
   await importPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await importPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await importPage.getByText('组态作品', { exact: true }).first().waitFor()
   const scenesBefore = await readStoreRecords(importPage, 'scenes')
   const componentsBefore = await readStoreRecords(importPage, 'components')
   assert.equal(componentsBefore.length, 0, 'fresh browser starts without local component dependencies')
@@ -271,7 +271,7 @@ try {
     await dialog.accept()
   })
 
-  await importPage.getByLabel('选择 SCADA 作品包文件', { exact: true }).setInputFiles({
+  await importPage.getByLabel('选择组态作品包文件', { exact: true }).setInputFiles({
     name: `${workName}.scada-work.json`,
     mimeType: 'application/json',
     buffer: Buffer.from(exportedDocument),
@@ -316,7 +316,7 @@ try {
 
   console.log('Verifying same-type mismatch is rejected before confirmation or mutation')
   await importPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await importPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await importPage.getByText('组态作品', { exact: true }).first().waitFor()
   const conflictingPackage = structuredClone(exportedPackage)
   conflictingPackage.dependencies[0].definition.title = '冲突阀门定义'
   const sceneCountBeforeCollision = (await readStoreRecords(importPage, 'scenes')).length
@@ -327,7 +327,7 @@ try {
     await dialog.dismiss()
   }
   importPage.on('dialog', rejectUnexpectedDialog)
-  await importPage.getByLabel('选择 SCADA 作品包文件', { exact: true }).setInputFiles({
+  await importPage.getByLabel('选择组态作品包文件', { exact: true }).setInputFiles({
     name: 'conflicting.scada-work.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(conflictingPackage)),

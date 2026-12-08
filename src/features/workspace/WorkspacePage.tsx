@@ -539,8 +539,8 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
         }
         description={
           pendingDeletion?.kind === 'work'
-            ? '删除后会从当前浏览器本地数据库永久移除该 组态作品，此操作不可撤销。如需保留请先导出完整作品包。'
-            : '删除后会从本地组件库永久移除该自定义组件，且不会修改已保存的 组态作品；若已有作品引用该组件类型，请先导出作品包备份。'
+            ? '删除后会从当前浏览器本地数据库永久移除该组态作品，此操作不可撤销。如需保留请先导出完整作品包。'
+            : '删除后会从本地组件库永久移除该自定义组件，且不会修改已保存的组态作品；若已有作品引用该组件类型，请先导出作品包备份。'
         }
         confirmLabel="确认删除"
         confirmVariant="danger"

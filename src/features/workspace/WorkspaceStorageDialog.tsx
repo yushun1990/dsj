@@ -101,7 +101,7 @@ export function WorkspaceStorageDialog({
                   <strong>{diagnostics ? describeMigrationStatus(migrationStatus) : '读取中…'}</strong>
                 </div>
                 <div className="storage-metric">
-                  <span>已存 组态作品</span>
+                  <span>已存组态作品</span>
                   <strong>{diagnostics ? `${diagnostics.sceneCount} 个` : '—'}</strong>
                 </div>
                 <div className="storage-metric">
@@ -160,7 +160,7 @@ export function WorkspaceStorageDialog({
               <strong>重置本地数据</strong>
             </div>
             <p className="storage-section-desc">
-              清空当前浏览器中保存的全部 组态作品与自定义组件，并恢复为初始示例状态。此操作不可撤销，建议先导出调试快照。
+              清空当前浏览器中保存的全部组态作品与自定义组件，并恢复为初始示例状态。此操作不可撤销，建议先导出调试快照。
             </p>
             <div className="storage-section-actions">
               {!resetConfirmOpen ? (

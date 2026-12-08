@@ -58,7 +58,7 @@ export function WorkspaceOverviewSection({
         <div className="workspace-section-heading">
           <h1>工作台概览</h1>
           <p>
-            集中管理本地 组态作品、可复用组件库与独立运行验证入口，所有工程数据均保存在当前浏览器 IndexedDB。
+            集中管理本地组态作品、可复用组件库与独立运行验证入口，所有工程数据均保存在当前浏览器 IndexedDB。
           </p>
         </div>
         <div className="workspace-header-actions">
@@ -128,7 +128,7 @@ export function WorkspaceOverviewSection({
       <div className="workspace-overview-grid">
         <div className="workspace-panel">
           <div className="workspace-panel-header">
-            <h2>最近 组态作品</h2>
+            <h2>最近组态作品</h2>
             <Button variant="ghost" size="small" onClick={() => onNavigate('#/works')}>
               <span>查看全部</span>
               <ArrowRightIcon />
@@ -136,7 +136,7 @@ export function WorkspaceOverviewSection({
           </div>
           {recentWorks.length === 0 ? (
             <div className="workspace-panel-empty">
-              <span>当前暂无本地 组态作品。</span>
+              <span>当前暂无本地组态作品。</span>
               <Button variant="primary" size="small" onClick={onCreateWork}>
                 + 新建作品
               </Button>
@@ -255,7 +255,7 @@ export function WorkspaceOverviewSection({
               <div className="workspace-workflow-step">
                 <span className="workspace-workflow-index">2</span>
                 <div className="workspace-workflow-copy">
-                  <strong>编排 组态场景</strong>
+                  <strong>编排组态场景</strong>
                   <p>
                     在组态画布放置组件、建立连线与数据绑定，导出自带依赖闭包的完整作品包 <code>.scada-work.json</code>。
                   </p>

@@ -149,7 +149,7 @@ async function readAllPersistedComponents() {
 try {
   // SCADA: initial persisted baseline -> dirty -> save snapshot while newer edit remains dirty.
   await page.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
   await page.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await page.locator('.studio-shell.scada-studio-shell').waitFor()
   const scadaEditorUrl = page.url()
@@ -205,17 +205,17 @@ try {
 
   // Workspace exit: Cancel keeps editing, Save-and-continue persists then leaves.
   await fillAndCommit(sceneNameField, 'B2 Leave Saved')
-  await page.getByRole('button', { name: '返回 SCADA 作品工作台' }).click()
+  await page.getByRole('button', { name: '返回组态作品工作台' }).click()
   await leaveDialog().waitFor()
   await page.getByRole('button', { name: '取消', exact: true }).click()
   assert.equal(page.url(), scadaEditorUrl)
   assert.equal(await sceneNameField.inputValue(), 'B2 Leave Saved')
   await waitForSaveStatus('未保存')
 
-  await page.getByRole('button', { name: '返回 SCADA 作品工作台' }).click()
+  await page.getByRole('button', { name: '返回组态作品工作台' }).click()
   await leaveDialog().waitFor()
   await page.getByRole('button', { name: '保存并继续', exact: true }).click()
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
   assert.match(page.url(), /#\/works$/)
 
   // Browser Back: dirty editor stays mounted until Cancel/Discard resolves the same guard.
@@ -237,7 +237,7 @@ try {
   await page.evaluate(() => history.back())
   await leaveDialog().waitFor()
   await page.getByRole('button', { name: '放弃修改', exact: true }).click()
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
 
   // Component new-document race: an older completed save must not overwrite or remount newer edits.
   await page.goto(`${baseUrl}#/components/new`, { waitUntil: 'networkidle' })

@@ -46,6 +46,18 @@ async function assertChrome(label, exitLabel) {
   assert.equal(await page.getByRole('button', { name: '保存', exact: true }).count(), 1)
   assert.equal(await page.getByRole('button', { name: exitLabel }).count(), 1)
   assert.equal(await page.locator('.document-save-status').count(), 1)
+  const brandLogo = header.locator('.studio-brand-logo-icon img')
+  assert.equal(await brandLogo.count(), 1, `${label}: editor header must render the DSJ brand logo`)
+  await brandLogo.evaluate(async (img) => {
+    if (!(img instanceof HTMLImageElement)) throw new Error('expected brand logo image element')
+    if (!img.complete) {
+      await new Promise((resolve, reject) => {
+        img.addEventListener('load', resolve, { once: true })
+        img.addEventListener('error', () => reject(new Error(`failed to load ${img.src}`)), { once: true })
+      })
+    }
+    if (img.naturalWidth <= 0) throw new Error(`brand logo has zero naturalWidth: ${img.src}`)
+  })
   for (const name of ['编辑', '视图', '插入', '排列', '运行']) {
     assert.equal(await header.getByRole('button', { name, exact: true }).count(), 0, `no duplicated ${name} menu`)
   }
@@ -80,18 +92,31 @@ try {
   await page.waitForURL(/#\/components$/)
   await page.getByRole('heading', { name: '组件库开发', exact: true }).waitFor()
 
+  assert.equal(await page.title(), 'DSJ')
   await page.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await page.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await page.getByText('组态作品', { exact: true }).first().waitFor()
+  const workspaceLogo = page.locator('.workspace-brand-mark img')
+  assert.equal(await workspaceLogo.count(), 1, 'workspace sidebar must render the DSJ brand logo')
+  await workspaceLogo.evaluate(async (img) => {
+    if (!(img instanceof HTMLImageElement)) throw new Error('expected workspace logo image element')
+    if (!img.complete) {
+      await new Promise((resolve, reject) => {
+        img.addEventListener('load', resolve, { once: true })
+        img.addEventListener('error', () => reject(new Error(`failed to load ${img.src}`)), { once: true })
+      })
+    }
+    if (img.naturalWidth <= 0) throw new Error(`workspace logo has zero naturalWidth: ${img.src}`)
+  })
   await page.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await page.locator('.studio-shell.scada-studio-shell').waitFor()
-  await assertChrome('SCADA', '返回 SCADA 作品工作台')
+  await assertChrome('SCADA', '返回组态作品工作台')
   const fileMenu = page.getByRole('button', { name: '文件', exact: true })
   await fileMenu.focus()
   await page.keyboard.press('Enter')
   await page.getByRole('menuitem', { name: '导入场景结构（高级）', exact: true }).waitFor()
   assert.deepEqual(await page.getByRole('menuitem').allTextContents(), ['导入场景结构（高级）', '导出场景结构（高级）'])
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: '返回 SCADA 作品工作台' }).click()
+  await page.getByRole('button', { name: '返回组态作品工作台' }).click()
   await page.waitForURL(/#\/works$/)
 
   assert.deepEqual(pageErrors, [])

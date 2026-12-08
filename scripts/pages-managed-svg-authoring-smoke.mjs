@@ -406,7 +406,7 @@ try {
 
   console.log('Activating the imported component inside a normal SCADA Workbench')
   await importPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await importPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await importPage.getByText('组态作品', { exact: true }).first().waitFor()
   await importPage.getByRole('button', { name: '+ 新建作品', exact: true }).click()
   await importPage.locator('.studio-shell.scada-studio-shell').waitFor()
   // New works contain a selected starter component. Remove it through the
@@ -450,7 +450,7 @@ try {
 
   console.log('Exporting the SCADA work with exact managed-SVG dependency closure')
   await importPage.goto(`${baseUrl}#/works`, { waitUntil: 'networkidle' })
-  await importPage.getByText('SCADA 作品', { exact: true }).first().waitFor()
+  await importPage.getByText('组态作品', { exact: true }).first().waitFor()
   const workExportButton = importPage.getByRole('button', {
     name: `导出作品 ${workName}`,
     exact: true,
@@ -497,7 +497,8 @@ try {
 
   console.log('Loading the exact exported work directly in a fresh standalone runtime')
   await runtimePage.goto(`${baseUrl}#/runtime`, { waitUntil: 'networkidle' })
-  await runtimePage.getByText('SCADA Runtime', { exact: true }).waitFor()
+  await runtimePage.getByText('DSJ', { exact: true }).waitFor()
+  await runtimePage.getByText('独立只读运行器', { exact: true }).waitFor()
   assert.equal((await localDatabaseNames(runtimePage)).includes('scada-editor-lab'), false)
   await runtimePage.getByLabel('选择独立运行作品包文件', { exact: true }).setInputFiles({
     name: `${workName}.scada-work.json`,
