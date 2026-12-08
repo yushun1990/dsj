@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {
+  COMPONENT_PACKAGE_VERSION,
   COMPONENT_PUBLICATION_SCHEMA_VERSION,
+  LEGACY_COMPONENT_PACKAGE_VERSION,
   normalizePublicationRequest,
   normalizeRevisionParam,
   toPublicationHead,
@@ -13,10 +15,12 @@ const body = {
   componentType: 'custom.server.fixture',
   baseRevision: null,
   package: {
-    packageVersion: 1,
+    packageVersion: COMPONENT_PACKAGE_VERSION,
     definition: {
       type: 'custom.server.fixture',
       title: ' Server Fixture ',
+      attributes: {},
+      properties: {},
     },
     visual: { mode: 'composite' },
     implementationDraft: '// inert',
@@ -52,6 +56,39 @@ assert.equal(
     baseRevision: 0,
   }),
   null,
+)
+assert.equal(
+  normalizePublicationRequest({
+    ...body,
+    package: {
+      ...body.package,
+      definition: {
+        type: 'custom.server.fixture',
+        title: 'Missing M9 authority namespaces',
+      },
+    },
+  }),
+  null,
+  'canonical v2 packages must carry explicit attributes and properties objects',
+)
+assert.deepEqual(
+  normalizePublicationRequest(
+    {
+      ...body,
+      package: {
+        packageVersion: LEGACY_COMPONENT_PACKAGE_VERSION,
+        definition: {
+          type: 'custom.server.fixture',
+          title: ' Legacy V1 Fixture ',
+        },
+        visual: { mode: 'composite' },
+        implementationDraft: '// inert',
+      },
+    },
+    'custom.server.fixture',
+  )?.package.packageVersion,
+  LEGACY_COMPONENT_PACKAGE_VERSION,
+  'legacy v1 packages remain accepted for backwards compatibility',
 )
 assert.equal(
   normalizePublicationRequest({

@@ -38,7 +38,7 @@ function publicationBody(
     componentType: type,
     baseRevision,
     package: {
-      packageVersion: 1,
+      packageVersion: 2,
       definition: {
         type,
         title,
@@ -50,6 +50,7 @@ function publicationBody(
           minWidth: 20,
           minHeight: 16,
         },
+        attributes: {},
         properties: {
           value: {
             title: 'Value',
@@ -63,7 +64,7 @@ function publicationBody(
         anchors: [],
       },
       visual: {
-        version: 1,
+        version: 4,
         mode: 'composite',
         designSize: { width: 80, height: 48 },
         layers: [],
