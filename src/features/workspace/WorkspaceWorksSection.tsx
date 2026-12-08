@@ -24,6 +24,7 @@ import {
 import {
   CardViewIcon,
   SceneSchematicIcon,
+  SearchIcon,
   TableViewIcon,
 } from './workspace-icons'
 
@@ -147,6 +148,9 @@ export function WorkspaceWorksSection({
       <div className="workspace-toolbar" aria-label="作品筛选与视图切换">
         <div className="workspace-toolbar-left">
           <div className="workspace-toolbar-search">
+            <span className="workspace-toolbar-search-icon" aria-hidden="true">
+              <SearchIcon />
+            </span>
             <SearchInput
               value={query}
               onValueChange={setQuery}
@@ -257,7 +261,7 @@ export function WorkspaceWorksSection({
                   导出
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="soft"
                   size="small"
                   onClick={() => onOpenWork(work.id)}
                 >
@@ -292,7 +296,7 @@ export function WorkspaceWorksSection({
                   >
                     <span title={work.name}>{work.name}</span>
                   </Pressable>
-                  <span className="workspace-badge">SCADA</span>
+                  <span className="workspace-badge tag">SCADA</span>
                 </div>
                 <div className="workspace-card-meta">
                   <span>{work.nodeCount} 个组件</span>
@@ -303,7 +307,7 @@ export function WorkspaceWorksSection({
               <div className="workspace-card-footer">
                 <div className="workspace-card-footer-actions">
                   <Button
-                    variant="secondary"
+                    variant="soft"
                     size="small"
                     onClick={() => onOpenWork(work.id)}
                   >

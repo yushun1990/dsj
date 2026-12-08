@@ -15,12 +15,13 @@ import {
   Select,
   type SegmentedControlItem,
 } from '../../ui'
+import { ComponentVisualThumbnail } from './ComponentVisualThumbnail'
 import {
   filterAndSortComponents,
   type ComponentFilterMode,
   type ComponentSortMode,
 } from './workspace-format'
-import { BuiltInDeviceIcon, ComponentCubeIcon } from './workspace-icons'
+import { ComponentCubeIcon, SearchIcon } from './workspace-icons'
 
 const COMPONENT_SORT_OPTIONS = [
   { value: 'default', label: '自定义优先' },
@@ -125,6 +126,9 @@ export function WorkspaceComponentsSection({
       <div className="workspace-toolbar" aria-label="组件筛选与排序">
         <div className="workspace-toolbar-left">
           <div className="workspace-toolbar-search">
+            <span className="workspace-toolbar-search-icon" aria-hidden="true">
+              <SearchIcon />
+            </span>
             <SearchInput
               value={query}
               onValueChange={setQuery}
@@ -207,18 +211,11 @@ export function WorkspaceComponentsSection({
               : component.status === 'ready'
                 ? 'ready'
                 : 'draft'
-            const iconClass = component.builtIn
-              ? ''
-              : component.status === 'ready'
-                ? 'is-custom'
-                : 'is-draft'
 
             return (
               <div className="component-table-row" role="row" key={component.id}>
                 <div className="component-name-cell">
-                  <span className={`workspace-doc-icon ${iconClass}`} aria-hidden="true">
-                    {component.builtIn ? <BuiltInDeviceIcon /> : <ComponentCubeIcon />}
-                  </span>
+                  <ComponentVisualThumbnail component={component} />
                   <div className="component-name-copy">
                     <Pressable
                       className="workspace-row-title-link"
@@ -264,7 +261,7 @@ export function WorkspaceComponentsSection({
                     </Button>
                   )}
                   <Button
-                    variant="secondary"
+                    variant={component.builtIn ? 'ghost' : 'soft'}
                     size="small"
                     onClick={() => onOpenComponent(component.id)}
                   >

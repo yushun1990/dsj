@@ -36,7 +36,7 @@ export function WorkspaceConfirmDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="workspace-confirm-dialog">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
         <div className="workspace-dialog-footer">

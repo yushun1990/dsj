@@ -1,6 +1,7 @@
 import type { ComponentLibraryEntry } from '../../persistence/component-library-storage'
 import type { ScadaWorkSummary } from '../../persistence/scada-works-storage'
 import { Button, Pressable } from '../../ui'
+import { ComponentVisualThumbnail } from './ComponentVisualThumbnail'
 import { formatWorkspaceDate } from './workspace-format'
 import {
   ArrowRightIcon,
@@ -173,7 +174,7 @@ export function WorkspaceOverviewSection({
                       导出
                     </Button>
                     <Button
-                      variant="secondary"
+                      variant="soft"
                       size="small"
                       onClick={() => onOpenWork(work.id)}
                     >
@@ -207,12 +208,7 @@ export function WorkspaceOverviewSection({
                 {recentCustomComponents.map((entry) => (
                   <div className="workspace-overview-row" key={entry.id}>
                     <div className="workspace-overview-row-main">
-                      <span
-                        className={`workspace-doc-icon ${entry.status === 'ready' ? 'is-custom' : 'is-draft'}`}
-                        aria-hidden="true"
-                      >
-                        <ComponentCubeIcon />
-                      </span>
+                      <ComponentVisualThumbnail component={entry} />
                       <div className="workspace-overview-row-copy">
                         <Pressable
                           className="workspace-row-title-link"
@@ -230,7 +226,7 @@ export function WorkspaceOverviewSection({
                     </div>
                     <div className="workspace-overview-row-actions">
                       <Button
-                        variant="secondary"
+                        variant="soft"
                         size="small"
                         onClick={() => onOpenComponent(entry.id)}
                       >

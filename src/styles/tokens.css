@@ -95,9 +95,10 @@
   --ui-focus-outline: 2px solid var(--ui-color-accent);
 }
 
-/* Component authoring theme. Root scoping also reaches Base UI portals, and
- * automatically releases the theme when navigating to another workspace. */
-:root:has(.component-studio-shell) {
+/* Component authoring & Workspace modern studio theme. Root scoping also
+ * reaches Base UI portals, and automatically releases when navigating to
+ * SCADA scene editing or the C1 state acceptance route. */
+:root:has(.component-studio-shell, .workspace-shell) {
   --ui-color-app-background: #f1f3f2;
   --ui-color-panel: #fafbf9;
   --ui-color-surface: #ffffff;

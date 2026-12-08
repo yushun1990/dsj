@@ -458,7 +458,10 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
               className={`workspace-message${statusMessage.tone === 'error' ? ' is-error' : ''}`}
               role={statusMessage.tone === 'error' ? 'alert' : 'status'}
             >
-              <span className="workspace-message-text">{statusMessage.text}</span>
+              <span className="workspace-message-text">
+                <span className="workspace-message-dot" aria-hidden="true" />
+                {statusMessage.text}
+              </span>
               <Button
                 variant="ghost"
                 size="small"

@@ -128,3 +128,12 @@ export function BuiltInDeviceIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
+
+export function SearchIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconBase({ width: 15, height: 15, ...props })}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  )
+}
