@@ -42,6 +42,7 @@ export type { InstalledRemoteComponent } from '../packages/remote-component-inst
 export type { ComponentPackageImportPlan } from '../packages/component-package-transfer'
 
 const BUILT_IN_UPDATED_AT = '2026-08-09T00:00:00.000Z'
+const DISMISSED_SAMPLE_COMPONENTS_META_KEY = 'dismissed-sample-components'
 const customCache = new Map<string, ComponentLibraryEntry>()
 const installedRemoteCache = new Map<string, InstalledRemoteComponent>()
 let invalidInstalledRemoteRecordIds: readonly string[] = []
@@ -115,9 +116,10 @@ function refreshRuntimeActivation() {
 
 export async function prepareComponentLibrary() {
   await ensureBrowserPersistenceReady()
-  const [records, installedResult] = await Promise.all([
+  const [records, installedResult, dismissedMeta] = await Promise.all([
     browserPersistence.components.list(),
     loadInstalledRemoteComponents(browserPersistence.installedRemoteComponents),
+    browserPersistence.getMeta(DISMISSED_SAMPLE_COMPONENTS_META_KEY),
   ])
   customCache.clear()
   installedRemoteCache.clear()
@@ -141,7 +143,16 @@ export async function prepareComponentLibrary() {
   }
   invalidInstalledRemoteRecordIds = installedResult.invalidRecordIds
 
-  if (!customCache.has(sampleStorageTankEntry.id)) {
+  const dismissedSamples = new Set(
+    Array.isArray(dismissedMeta)
+      ? dismissedMeta.filter((item): item is string => typeof item === 'string')
+      : [],
+  )
+
+  if (
+    !customCache.has(sampleStorageTankEntry.id) &&
+    !dismissedSamples.has(sampleStorageTankEntry.id)
+  ) {
     customCache.set(
       sampleStorageTankEntry.id,
       cloneComponentLibraryEntry(sampleStorageTankEntry),
@@ -282,6 +293,91 @@ export async function saveComponentDefinitionAsync(
   if (!customCacheReady) await prepareComponentLibrary()
   const next = prepareSavedComponent(component)
   return persistPreparedComponent(next)
+}
+
+export async function duplicateComponentDefinition(componentId: string) {
+  if (!customCacheReady) await prepareComponentLibrary()
+  const source = customCache.get(componentId)
+  if (!source) {
+    if (BUILT_IN_COMPONENTS.some((item) => item.id === componentId)) {
+      throw new Error('内置组件当前不支持直接复制为自定义组件')
+    }
+    throw new Error(`组件不存在：${componentId}`)
+  }
+
+  const occupiedTypes = new Set<string>([
+    ...BUILT_IN_COMPONENTS.map((item) => item.definition.type),
+    ...[...customCache.values()].map((item) => item.definition.type),
+    ...installedRemoteCache.keys(),
+  ])
+  const baseType = source.definition.type.replace(/\.copy\d*$/, '')
+  let nextType = `${baseType}.copy`
+  let suffix = 2
+  while (occupiedTypes.has(nextType)) {
+    nextType = `${baseType}.copy${suffix}`
+    suffix += 1
+  }
+
+  const occupiedTitles = new Set<string>(
+    [...customCache.values()].map((item) => item.definition.title),
+  )
+  let nextTitle = `${source.definition.title} (副本)`
+  let titleCounter = 2
+  while (occupiedTitles.has(nextTitle)) {
+    nextTitle = `${source.definition.title} (副本 ${titleCounter})`
+    titleCounter += 1
+  }
+
+  const cloned = cloneComponentLibraryEntry(source)
+  const duplicated: ComponentLibraryEntry = {
+    ...cloned,
+    id: createComponentId(),
+    status: 'draft',
+    builtIn: false,
+    updatedAt: new Date().toISOString(),
+    definition: {
+      ...cloned.definition,
+      type: nextType,
+      title: nextTitle,
+    },
+  }
+
+  const next = prepareSavedComponent(duplicated)
+  return persistPreparedComponent(next)
+}
+
+export async function deleteComponentDefinition(componentId: string) {
+  if (!customCacheReady) await prepareComponentLibrary()
+  if (BUILT_IN_COMPONENTS.some((item) => item.id === componentId)) {
+    throw new Error('内置组件不允许删除')
+  }
+
+  const existedInCache = customCache.has(componentId)
+  const persisted = await browserPersistence.components.get(componentId)
+  if (!existedInCache && !persisted) return false
+
+  if (persisted) {
+    await browserPersistence.components.delete(componentId)
+  }
+  if (componentId === sampleStorageTankEntry.id) {
+    const dismissedMeta = await browserPersistence.getMeta(
+      DISMISSED_SAMPLE_COMPONENTS_META_KEY,
+    )
+    const dismissed = new Set(
+      Array.isArray(dismissedMeta)
+        ? dismissedMeta.filter((item): item is string => typeof item === 'string')
+        : [],
+    )
+    dismissed.add(componentId)
+    await browserPersistence.setMeta(
+      DISMISSED_SAMPLE_COMPONENTS_META_KEY,
+      Array.from(dismissed),
+    )
+  }
+
+  customCache.delete(componentId)
+  refreshRuntimeActivation()
+  return true
 }
 
 function currentPortableImportPlan(

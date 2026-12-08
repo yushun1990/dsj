@@ -43,10 +43,6 @@ button:disabled {
   accent-color: #2563eb;
 }
 
-.hidden-input {
-  display: none;
-}
-
 .inspector-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

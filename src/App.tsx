@@ -36,7 +36,7 @@ const UiStatesPage = lazy(() =>
   })),
 )
 
-type WorkspaceModule = 'works' | 'components'
+type WorkspaceModule = 'overview' | 'works' | 'components'
 
 type AppRoute =
   | { page: 'workspace'; module: WorkspaceModule }
@@ -63,10 +63,13 @@ function resolveRoute(): AppRoute {
   if (segments[0] === 'components') {
     return { page: 'workspace', module: 'components' }
   }
-  return { page: 'workspace', module: 'works' }
+  if (segments[0] === 'works') {
+    return { page: 'workspace', module: 'works' }
+  }
+  return { page: 'workspace', module: 'overview' }
 }
 
-function navigateToWorkspace(module: WorkspaceModule) {
+function navigateToWorkspace(module: 'works' | 'components') {
   requestStudioNavigation(module === 'components' ? '#/components' : '#/works')
 }
 

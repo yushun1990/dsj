@@ -11,7 +11,7 @@ let bypassTargetHash: string | null = null
 
 export function normalizeStudioHash(hash: string) {
   const trimmed = hash.trim()
-  if (!trimmed || trimmed === '#') return '#/works'
+  if (!trimmed || trimmed === '#' || trimmed === '#/') return '#/'
   if (trimmed.startsWith('#/')) return trimmed
   if (trimmed.startsWith('#')) return `#/${trimmed.slice(1).replace(/^\//, '')}`
   return `#/${trimmed.replace(/^\//, '')}`

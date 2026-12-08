@@ -5,10 +5,9 @@ import {
   useState,
   type ChangeEvent,
 } from 'react'
-import { Button, Input, Pressable } from '../../ui'
+import { Button, Pressable } from '../../ui'
 import {
   exportBrowserDebugSnapshot,
-  getBrowserStorageDiagnostics,
   importBrowserDebugSnapshot,
   resetBrowserPersistence,
 } from '../../persistence/browser-persistence'
@@ -18,6 +17,8 @@ import {
   serializeDistributableComponentPackage,
 } from '../../packages/distributable-component-package'
 import {
+  deleteComponentDefinition,
+  duplicateComponentDefinition,
   importDistributableComponentPackage,
   inspectDistributableComponentImport,
   listComponentDefinitions,
@@ -25,52 +26,64 @@ import {
 } from '../../persistence/component-library-storage'
 import {
   createScadaWork,
+  deleteScadaWork,
+  duplicateScadaWork,
   exportScadaWorkPackageDocument,
   importScadaWorkPackage,
   inspectScadaWorkPackageImportDocument,
   listScadaWorks,
   type ScadaWorkSummary,
 } from '../../persistence/scada-works-storage'
+import { WorkspaceComponentsSection } from './WorkspaceComponentsSection'
+import { WorkspaceConfirmDialog } from './WorkspaceConfirmDialog'
+import { WorkspaceOverviewSection } from './WorkspaceOverviewSection'
+import { WorkspaceStorageDialog } from './WorkspaceStorageDialog'
+import { WorkspaceWorksSection } from './WorkspaceWorksSection'
+import {
+  ComponentCubeIcon,
+  DatabaseIcon,
+  ExternalArrowIcon,
+  OverviewGridIcon,
+  RuntimePlayIcon,
+  StudioBrandMarkIcon,
+  WorksCanvasIcon,
+} from './workspace-icons'
 import './workspace.css'
 
-type WorkspaceModule = 'works' | 'components'
+export type WorkspaceModule = 'overview' | 'works' | 'components'
 
 type WorkspacePageProps = {
   module: WorkspaceModule
 }
 
-function formatUpdatedAt(value: string) {
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) {
-    return '未知时间'
-  }
-
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+type StatusMessage = {
+  text: string
+  tone: 'info' | 'error'
 }
+
+type PendingDeletion =
+  | { kind: 'work'; work: ScadaWorkSummary }
+  | { kind: 'component'; component: ComponentLibraryEntry }
 
 function navigate(path: string) {
   window.location.hash = path
 }
 
 function portableComponentFileName(componentType: string) {
-  const safeType = componentType
-    .trim()
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'component'
+  const safeType =
+    componentType
+      .trim()
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'component'
   return `${safeType}.scada-component.json`
 }
 
 function portableWorkFileName(name: string) {
-  const safeName = name
-    .trim()
-    .replace(/[^a-zA-Z0-9._\u4e00-\u9fff-]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'scada-work'
+  const safeName =
+    name
+      .trim()
+      .replace(/[^a-zA-Z0-9._\u4e00-\u9fff-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'scada-work'
   return `${safeName}.scada-work.json`
 }
 
@@ -88,12 +101,19 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
   const [works, setWorks] = useState<ScadaWorkSummary[]>([])
   const [components, setComponents] = useState<ComponentLibraryEntry[]>([])
   const [loading, setLoading] = useState(true)
-  const [message, setMessage] = useState('')
+  const [statusMessage, setStatusMessage] = useState<StatusMessage | null>(null)
+  const [storageDialogOpen, setStorageDialogOpen] = useState(false)
+  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null)
+  const [deletingBusy, setDeletingBusy] = useState(false)
+
   const snapshotInputRef = useRef<HTMLInputElement>(null)
   const componentPackageInputRef = useRef<HTMLInputElement>(null)
   const workPackageInputRef = useRef<HTMLInputElement>(null)
 
-  const refresh = useCallback(async () => {
+  const setInfo = (text: string) => setStatusMessage({ text, tone: 'info' })
+  const setError = (text: string) => setStatusMessage({ text, tone: 'error' })
+
+  const refresh = useCallback(async (clearMessage = false) => {
     try {
       const [nextWorks, nextComponents] = await Promise.all([
         listScadaWorks(),
@@ -101,17 +121,20 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
       ])
       setWorks(nextWorks)
       setComponents(nextComponents)
-      setMessage('')
+      if (clearMessage) setStatusMessage(null)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '本地数据加载失败')
+      setStatusMessage({
+        text: error instanceof Error ? error.message : '本地数据加载失败',
+        tone: 'error',
+      })
     } finally {
       setLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    void refresh()
-    const handleFocus = () => void refresh()
+    void refresh(false)
+    const handleFocus = () => void refresh(false)
     window.addEventListener('focus', handleFocus)
     return () => window.removeEventListener('focus', handleFocus)
   }, [refresh])
@@ -123,10 +146,20 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
   async function createWork() {
     try {
       const work = await createScadaWork()
-      await refresh()
+      await refresh(true)
       openWork(work.id)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '创建作品失败')
+      setError(error instanceof Error ? error.message : '创建作品失败')
+    }
+  }
+
+  async function duplicateWork(work: ScadaWorkSummary) {
+    try {
+      const duplicated = await duplicateScadaWork(work.id)
+      await refresh(false)
+      setInfo(`已创建作品副本 ${duplicated.name}`)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '复制作品失败')
     }
   }
 
@@ -137,9 +170,9 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
         exported.document,
         portableWorkFileName(exported.workPackage.scene.name),
       )
-      setMessage(`已导出作品 ${exported.workPackage.scene.name}`)
+      setInfo(`已导出作品 ${exported.workPackage.scene.name}`)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '作品导出失败')
+      setError(error instanceof Error ? error.message : '作品导出失败')
     }
   }
 
@@ -151,7 +184,7 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
     try {
       const inspected = await inspectScadaWorkPackageImportDocument(await file.text())
       if (inspected.plan.kind === 'collision') {
-        setMessage(inspected.plan.message)
+        setError(inspected.plan.message)
         return
       }
 
@@ -161,16 +194,16 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
         `确认导入作品“${inspected.plan.sceneName}”？\n\n组件依赖：${inspected.workPackage.dependencies.length} 个\n新增本地依赖：${importedCount} 个\n复用已有依赖：${reusedCount} 个\n\n确认后会一次性保存作品与缺失依赖。`,
       )
       if (!confirmed) {
-        setMessage(`已取消导入 ${file.name}`)
+        setInfo(`已取消导入 ${file.name}`)
         return
       }
 
       const imported = await importScadaWorkPackage(inspected.workPackage)
-      await refresh()
-      setMessage(`已导入作品 ${imported.name}`)
+      await refresh(false)
+      setInfo(`已导入作品 ${imported.name}`)
       openWork(imported.id)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '作品导入失败')
+      setError(error instanceof Error ? error.message : '作品导入失败')
     }
   }
 
@@ -182,6 +215,16 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
     navigate('#/components/new')
   }
 
+  async function duplicateComponent(component: ComponentLibraryEntry) {
+    try {
+      const duplicated = await duplicateComponentDefinition(component.id)
+      await refresh(false)
+      setInfo(`已复制组件草稿 ${duplicated.definition.title} (${duplicated.definition.type})`)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '复制组件失败')
+    }
+  }
+
   function exportComponentPackage(component: ComponentLibraryEntry) {
     try {
       const componentPackage = createDistributableComponentPackage(component)
@@ -189,9 +232,9 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
         serializeDistributableComponentPackage(componentPackage),
         portableComponentFileName(component.definition.type),
       )
-      setMessage(`已导出组件 ${component.definition.title}`)
+      setInfo(`已导出组件 ${component.definition.title}`)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '组件导出失败')
+      setError(error instanceof Error ? error.message : '组件导出失败')
     }
   }
 
@@ -211,27 +254,29 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
 
       const plan = await inspectDistributableComponentImport(componentPackage)
       if (plan.kind === 'collision') {
-        setMessage(plan.message)
+        setError(plan.message)
         return
       }
 
-      const migrationNotice = diagnostics.length > 0
-        ? `\n\n安全迁移：已移除 ${diagnostics.length} 个旧 Action implementation 源码（${diagnostics.map((diagnostic) => diagnostic.actionKey).join('、')}）。公开签名保留，但源码不会执行。`
-        : ''
-      const activationNotice = plan.importStatus === 'ready'
-        ? '\n\n该组件符合当前声明式运行契约，导入后将进入正常激活流程。'
-        : '\n\n该旧组件仍声明 Action/Event，将以草稿导入且不会激活；请在组件工作台删除不受支持的声明后再标记为可用。'
+      const migrationNotice =
+        diagnostics.length > 0
+          ? `\n\n安全迁移：已移除 ${diagnostics.length} 个旧 Action implementation 源码（${diagnostics.map((diagnostic) => diagnostic.actionKey).join('、')}）。公开签名保留，但源码不会执行。`
+          : ''
+      const activationNotice =
+        plan.importStatus === 'ready'
+          ? '\n\n该组件符合当前声明式运行契约，导入后将进入正常激活流程。'
+          : '\n\n该旧组件仍声明 Action/Event，将以草稿导入且不会激活；请在组件工作台删除不受支持的声明后再标记为可用。'
       const confirmed = window.confirm(
         `确认导入组件“${plan.title}”？\n\n类型：${plan.componentType}${migrationNotice}${activationNotice}`,
       )
       if (!confirmed) {
-        setMessage(`已取消导入 ${file.name}`)
+        setInfo(`已取消导入 ${file.name}`)
         return
       }
 
       const imported = await importDistributableComponentPackage(componentPackage)
-      await refresh()
-      setMessage(
+      await refresh(false)
+      setInfo(
         imported.status === 'ready'
           ? diagnostics.length > 0
             ? `已导入组件 ${imported.definition.title}；旧 Action 源码已安全移除`
@@ -240,25 +285,45 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
       )
       openComponent(imported.id)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '组件导入失败')
+      setError(error instanceof Error ? error.message : '组件导入失败')
+    }
+  }
+
+  async function confirmPendingDeletion() {
+    if (!pendingDeletion) return
+    setDeletingBusy(true)
+    try {
+      if (pendingDeletion.kind === 'work') {
+        const deleted = await deleteScadaWork(pendingDeletion.work.id)
+        await refresh(false)
+        if (deleted) {
+          setInfo(`已删除作品 ${pendingDeletion.work.name}`)
+        }
+      } else {
+        const deleted = await deleteComponentDefinition(pendingDeletion.component.id)
+        await refresh(false)
+        if (deleted) {
+          setInfo(`已删除自定义组件 ${pendingDeletion.component.definition.title}`)
+        }
+      }
+      setPendingDeletion(null)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '删除失败')
+    } finally {
+      setDeletingBusy(false)
     }
   }
 
   async function exportDebugSnapshot() {
     try {
       const snapshot = await exportBrowserDebugSnapshot()
-      const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
-        type: 'application/json',
-      })
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = `scada-debug-snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
-      anchor.click()
-      URL.revokeObjectURL(url)
-      setMessage('本地调试快照已导出')
+      downloadTextFile(
+        JSON.stringify(snapshot, null, 2),
+        `scada-debug-snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+      )
+      setInfo('本地调试快照已导出')
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '调试快照导出失败')
+      setError(error instanceof Error ? error.message : '调试快照导出失败')
     }
   }
 
@@ -269,277 +334,218 @@ export function WorkspacePage({ module }: WorkspacePageProps) {
 
     try {
       await importBrowserDebugSnapshot(JSON.parse(await file.text()))
-      await refresh()
-      setMessage(`已导入调试快照 ${file.name}`)
+      await refresh(false)
+      setInfo(`已导入调试快照 ${file.name}`)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '调试快照导入失败')
-    }
-  }
-
-  async function showStorageDiagnostics() {
-    try {
-      const diagnostics = await getBrowserStorageDiagnostics()
-      const migration = diagnostics.legacyMigration as { status?: unknown } | null
-      setMessage(
-        `IndexedDB v${diagnostics.databaseVersion} · ${diagnostics.sceneCount} scenes · ${diagnostics.componentCount} components · migration ${String(migration?.status ?? 'unknown')}`,
-      )
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : '存储诊断失败')
+      setError(error instanceof Error ? error.message : '调试快照导入失败')
     }
   }
 
   async function resetStorage() {
-    if (!window.confirm('确认清空本地 SCADA 作品与自定义组件？此操作不可撤销。')) {
-      return
-    }
-
     try {
       await resetBrowserPersistence()
-      await refresh()
-      setMessage('本地数据库已重置')
+      await refresh(false)
+      setInfo('本地数据库已重置为初始状态')
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '本地数据库重置失败')
+      setError(error instanceof Error ? error.message : '本地数据库重置失败')
     }
   }
 
-  const storageTools = (
-    <div className="workspace-storage-tools" aria-label="本地存储工具">
-      <Button variant="secondary" size="small" onClick={() => void showStorageDiagnostics()}>
-        存储诊断
-      </Button>
-      <Button variant="secondary" size="small" onClick={() => void exportDebugSnapshot()}>
-        导出调试快照
-      </Button>
-      <Button
-        variant="secondary"
-        size="small"
-        onClick={() => snapshotInputRef.current?.click()}
-      >
-        导入调试快照
-      </Button>
-      <Button variant="ghost" size="small" onClick={() => void resetStorage()}>
-        重置本地数据
-      </Button>
-      <Input
-        ref={snapshotInputRef}
-        className="hidden-input"
-        type="file"
-        accept="application/json,.json"
-        onChange={(event) => void importDebugSnapshot(event)}
-      />
-    </div>
-  )
+  const customComponentCount = components.filter((entry) => !entry.builtIn).length
 
   return (
     <div className="workspace-shell">
       <aside className="workspace-sidebar">
-        <div className="workspace-brand">
-          <span className="workspace-brand-mark" aria-hidden="true">◆</span>
-          <div>
+        <Pressable
+          className="workspace-brand-button"
+          aria-label="返回 SCADA Studio 工作台概览"
+          onClick={() => navigate('#/')}
+        >
+          <span className="workspace-brand-mark" aria-hidden="true">
+            <StudioBrandMarkIcon />
+          </span>
+          <span className="workspace-brand-copy">
             <strong>SCADA Studio</strong>
-            <span>工程工作台</span>
+            <span>工业组态工作台</span>
+          </span>
+        </Pressable>
+
+        <div className="workspace-sidebar-body">
+          <div className="workspace-nav-group">
+            <span className="workspace-nav-group-label">工作空间</span>
+            <nav className="workspace-nav" aria-label="主模块">
+              <Pressable
+                className={`workspace-nav-item${module === 'overview' ? ' active' : ''}`}
+                aria-current={module === 'overview' ? 'page' : undefined}
+                onClick={() => navigate('#/')}
+              >
+                <span className="workspace-nav-icon">
+                  <OverviewGridIcon />
+                </span>
+                <span className="workspace-nav-label">工作台概览</span>
+              </Pressable>
+
+              <Pressable
+                className={`workspace-nav-item${module === 'works' ? ' active' : ''}`}
+                aria-current={module === 'works' ? 'page' : undefined}
+                onClick={() => navigate('#/works')}
+              >
+                <span className="workspace-nav-icon">
+                  <WorksCanvasIcon />
+                </span>
+                <span className="workspace-nav-label">SCADA 作品</span>
+                <span className="workspace-nav-count">{works.length}</span>
+              </Pressable>
+
+              <Pressable
+                className={`workspace-nav-item${module === 'components' ? ' active' : ''}`}
+                aria-current={module === 'components' ? 'page' : undefined}
+                onClick={() => navigate('#/components')}
+              >
+                <span className="workspace-nav-icon">
+                  <ComponentCubeIcon />
+                </span>
+                <span className="workspace-nav-label">组件库开发</span>
+                <span className="workspace-nav-count">{components.length}</span>
+              </Pressable>
+            </nav>
+          </div>
+
+          <div className="workspace-nav-group">
+            <span className="workspace-nav-group-label">运行与验证</span>
+            <nav className="workspace-nav" aria-label="运行工具">
+              <Pressable
+                className="workspace-nav-item"
+                onClick={() => navigate('#/runtime')}
+              >
+                <span className="workspace-nav-icon">
+                  <RuntimePlayIcon />
+                </span>
+                <span className="workspace-nav-label">独立运行器</span>
+                <span className="workspace-nav-external">
+                  <ExternalArrowIcon />
+                </span>
+              </Pressable>
+            </nav>
           </div>
         </div>
 
-        <nav className="workspace-nav" aria-label="主模块">
+        <div className="workspace-sidebar-footer">
           <Pressable
-            className={`workspace-nav-item${module === 'works' ? ' active' : ''}`}
-            onClick={() => navigate('#/works')}
+            className="workspace-storage-trigger"
+            aria-label="打开本地数据管理"
+            onClick={() => setStorageDialogOpen(true)}
           >
-            <span className="workspace-nav-icon">▦</span>
-            <span>
-              <strong>SCADA 作品</strong>
-              <small>设计、预览与管理场景</small>
+            <span className="workspace-storage-trigger-icon" aria-hidden="true">
+              <DatabaseIcon />
+            </span>
+            <span className="workspace-storage-trigger-copy">
+              <strong>本地数据管理</strong>
+              <span>
+                {loading
+                  ? '本地存储加载中…'
+                  : `${works.length} 作品 · ${customComponentCount} 自定义组件`}
+              </span>
             </span>
           </Pressable>
-          <Pressable
-            className={`workspace-nav-item${module === 'components' ? ' active' : ''}`}
-            onClick={() => navigate('#/components')}
-          >
-            <span className="workspace-nav-icon">◇</span>
-            <span>
-              <strong>组件库开发</strong>
-              <small>开发与维护可复用组件</small>
-            </span>
-          </Pressable>
-        </nav>
-
-        {storageTools}
+        </div>
       </aside>
 
       <main className="workspace-main">
-        {message && <div className="workspace-message" role="status">{message}</div>}
-        {module === 'works' ? (
-          <section className="workspace-section">
-            <header className="workspace-section-header">
-              <div>
-                <span className="workspace-eyebrow">SCADA WORKS</span>
-                <h1>SCADA 作品</h1>
-                <p>每个作品拥有独立场景存储；作品包会显式携带运行所需的可移植组件依赖。</p>
-              </div>
-              <div className="workspace-header-actions">
-                <Button
-                  variant="secondary"
-                  disabled={loading}
-                  onClick={() => workPackageInputRef.current?.click()}
-                >
-                  导入作品
-                </Button>
-                <Button
-                  variant="primary"
-                  className="workspace-primary-button"
-                  disabled={loading}
-                  onClick={() => void createWork()}
-                >
-                  + 新建作品
-                </Button>
-                <Input
-                  ref={workPackageInputRef}
-                  className="hidden-input"
-                  type="file"
-                  accept="application/json,.json,.scada-work.json"
-                  aria-label="选择 SCADA 作品包文件"
-                  onChange={(event) => void importWorkPackage(event)}
-                />
-              </div>
-            </header>
-
-            <div className="workspace-card-grid" aria-busy={loading}>
-              {works.map((work) => (
-                <article className="workspace-card" key={work.id}>
-                  <div className="work-preview" aria-hidden="true">
-                    <span>{work.width} × {work.height}</span>
-                    <div className="work-preview-canvas">
-                      <i />
-                      <i />
-                      <i />
-                    </div>
-                  </div>
-                  <div className="workspace-card-body">
-                    <div className="workspace-card-title-row">
-                      <h2>{work.name}</h2>
-                      <span className="workspace-badge">SCADA</span>
-                    </div>
-                    <div className="workspace-card-meta">
-                      <span>{work.nodeCount} 个组件</span>
-                      <span>{work.connectionCount} 条连线</span>
-                      <span>更新 {formatUpdatedAt(work.updatedAt)}</span>
-                    </div>
-                    <div className="work-card-actions">
-                      <Button
-                        variant="ghost"
-                        size="small"
-                        className="workspace-card-action"
-                        aria-label={`导出作品 ${work.name}`}
-                        onClick={() => void exportWorkPackage(work)}
-                      >
-                        导出
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="small"
-                        className="workspace-card-action"
-                        onClick={() => openWork(work.id)}
-                      >
-                        编辑
-                      </Button>
-                    </div>
-                  </div>
-                </article>
-              ))}
+        <div className="workspace-content">
+          {statusMessage && (
+            <div
+              className={`workspace-message${statusMessage.tone === 'error' ? ' is-error' : ''}`}
+              role={statusMessage.tone === 'error' ? 'alert' : 'status'}
+            >
+              <span className="workspace-message-text">{statusMessage.text}</span>
+              <Button
+                variant="ghost"
+                size="small"
+                aria-label="关闭提示"
+                onClick={() => setStatusMessage(null)}
+              >
+                关闭
+              </Button>
             </div>
-          </section>
-        ) : (
-          <section className="workspace-section">
-            <header className="workspace-section-header">
-              <div>
-                <span className="workspace-eyebrow">COMPONENT LIBRARY</span>
-                <h1>组件库开发</h1>
-                <p>组件开发工作台维护可复用组件的公开契约与私有实现，SCADA 组态只消费被明确暴露的能力。</p>
-              </div>
-              <div className="workspace-header-actions">
-                <Button
-                  variant="secondary"
-                  disabled={loading}
-                  onClick={() => componentPackageInputRef.current?.click()}
-                >
-                  导入组件
-                </Button>
-                <Button
-                  variant="primary"
-                  className="workspace-primary-button"
-                  disabled={loading}
-                  onClick={createComponent}
-                >
-                  + 新建组件
-                </Button>
-                <Input
-                  ref={componentPackageInputRef}
-                  className="hidden-input"
-                  type="file"
-                  accept="application/json,.json,.scada-component.json"
-                  aria-label="选择组件包文件"
-                  onChange={(event) => void importComponentPackage(event)}
-                />
-              </div>
-            </header>
+          )}
 
-            <div className="component-table" role="table" aria-label="组件列表" aria-busy={loading}>
-              <div className="component-table-row component-table-head" role="row">
-                <span>组件</span>
-                <span>类型</span>
-                <span>分类</span>
-                <span>状态</span>
-                <span>操作</span>
-              </div>
-              {components.map((component) => {
-                const { definition } = component
-                const canExport = !component.builtIn && component.status === 'ready'
+          {module === 'overview' && (
+            <WorkspaceOverviewSection
+              works={works}
+              components={components}
+              loading={loading}
+              onNavigate={navigate}
+              onCreateWork={() => void createWork()}
+              onOpenWork={openWork}
+              onExportWork={(work) => void exportWorkPackage(work)}
+              onCreateComponent={createComponent}
+              onOpenComponent={openComponent}
+              onOpenStorageDialog={() => setStorageDialogOpen(true)}
+            />
+          )}
 
-                return (
-                  <div className="component-table-row" role="row" key={component.id}>
-                    <div className="component-name-cell">
-                      <span className="component-avatar">{definition.title.slice(0, 1).toUpperCase()}</span>
-                      <span>
-                        <strong>{definition.title}</strong>
-                        <small>{definition.size.defaultWidth} × {definition.size.defaultHeight}</small>
-                      </span>
-                    </div>
-                    <code>{definition.type}</code>
-                    <span>{definition.category}</span>
-                    <span>
-                      <span className={`workspace-badge ${component.status}`}>
-                        {component.builtIn ? '内置' : component.status === 'ready' ? '可用' : '草稿'}
-                      </span>
-                    </span>
-                    <div className="component-row-actions">
-                      {canExport && (
-                        <Button
-                          variant="ghost"
-                          size="small"
-                          className="component-export-button"
-                          aria-label={`导出组件 ${definition.title}`}
-                          onClick={() => exportComponentPackage(component)}
-                        >
-                          导出
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="small"
-                        className="component-edit-button"
-                        onClick={() => openComponent(component.id)}
-                      >
-                        {component.builtIn ? '查看' : '编辑'}
-                      </Button>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-        )}
+          {module === 'works' && (
+            <WorkspaceWorksSection
+              works={works}
+              loading={loading}
+              workPackageInputRef={workPackageInputRef}
+              onCreateWork={() => void createWork()}
+              onImportWorkPackage={(event) => void importWorkPackage(event)}
+              onOpenWork={openWork}
+              onExportWork={(work) => void exportWorkPackage(work)}
+              onDuplicateWork={(work) => void duplicateWork(work)}
+              onRequestDeleteWork={(work) => setPendingDeletion({ kind: 'work', work })}
+            />
+          )}
+
+          {module === 'components' && (
+            <WorkspaceComponentsSection
+              components={components}
+              loading={loading}
+              componentPackageInputRef={componentPackageInputRef}
+              onCreateComponent={createComponent}
+              onImportComponentPackage={(event) => void importComponentPackage(event)}
+              onOpenComponent={openComponent}
+              onExportComponent={exportComponentPackage}
+              onDuplicateComponent={(component) => void duplicateComponent(component)}
+              onRequestDeleteComponent={(component) =>
+                setPendingDeletion({ kind: 'component', component })
+              }
+            />
+          )}
+        </div>
       </main>
+
+      <WorkspaceStorageDialog
+        open={storageDialogOpen}
+        onOpenChange={setStorageDialogOpen}
+        snapshotInputRef={snapshotInputRef}
+        onExportDebugSnapshot={exportDebugSnapshot}
+        onImportDebugSnapshot={importDebugSnapshot}
+        onResetStorage={resetStorage}
+      />
+
+      <WorkspaceConfirmDialog
+        open={pendingDeletion !== null}
+        title={
+          pendingDeletion?.kind === 'work'
+            ? `删除作品“${pendingDeletion.work.name}”？`
+            : pendingDeletion?.kind === 'component'
+              ? `删除自定义组件“${pendingDeletion.component.definition.title}”？`
+              : ''
+        }
+        description={
+          pendingDeletion?.kind === 'work'
+            ? '删除后会从当前浏览器本地数据库永久移除该 SCADA 作品，此操作不可撤销。如需保留请先导出完整作品包。'
+            : '删除后会从本地组件库永久移除该自定义组件，且不会修改已保存的 SCADA 作品；若已有作品引用该组件类型，请先导出作品包备份。'
+        }
+        confirmLabel="确认删除"
+        confirmVariant="danger"
+        busy={deletingBusy}
+        onConfirm={() => void confirmPendingDeletion()}
+        onCancel={() => setPendingDeletion(null)}
+      />
     </div>
   )
 }

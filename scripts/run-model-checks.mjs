@@ -79,6 +79,7 @@ export const MODEL_CHECKS = [
   'scripts/check-remote-component-installation.ts',
   'scripts/check-component-publication-client.ts',
   'scripts/check-server-publication-contract.mjs',
+  'scripts/check-workspace-list-model.ts',
 ]
 
 // Timing-sensitive checks (e.g. QuickJS WASM wall-clock timeout assertions) run

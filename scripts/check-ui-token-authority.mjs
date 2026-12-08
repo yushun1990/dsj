@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 const tokens = await readFile('src/styles/tokens.css', 'utf8')
 const foundation = await readFile('src/styles/ui-foundation.css', 'utf8')
 const primitives = await readFile('src/ui/ui-primitives.css', 'utf8')
+const workspaceCss = await readFile('src/features/workspace/workspace.css', 'utf8')
 
 const requiredTokens = new Map([
   ['--ui-color-app-background', '#e8eaed'],
@@ -71,6 +72,7 @@ const forbiddenLegacyValues = [
 for (const [name, content] of [
   ['src/styles/ui-foundation.css', foundation],
   ['src/ui/ui-primitives.css', primitives],
+  ['src/features/workspace/workspace.css', workspaceCss],
 ]) {
   for (const value of forbiddenLegacyValues) {
     if (content.toLowerCase().includes(value)) {

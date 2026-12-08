@@ -1,7 +1,7 @@
 import { builtInComponentRegistrations } from '../component-system/builtins'
 import { ComponentRegistry } from '../component-system/registry'
 import { browserPersistence, ensureBrowserPersistenceReady } from './browser-persistence'
-import { createDefaultScene, type SceneDocument } from '../scene/model'
+import { createDefaultScene, createSceneId, type SceneDocument } from '../scene/model'
 import {
   parseSceneDocument,
   serializeSceneDocument,
@@ -45,6 +45,7 @@ export type InspectedScadaWorkPackageImport = Readonly<{
 }>
 
 const sceneCache = new Map<string, SceneDocument>()
+const WORKS_SEEDED_META_KEY = 'works-seeded'
 
 function createLocalId(prefix: string) {
   const suffix = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
@@ -104,8 +105,12 @@ function parseRecord(workId: string, document: string, updatedAt: string) {
 async function ensureInitialWork() {
   await prepareComponentRuntimeRegistry()
   await ensureBrowserPersistenceReady()
-  const records = await browserPersistence.scenes.list()
+  const [records, seeded] = await Promise.all([
+    browserPersistence.scenes.list(),
+    browserPersistence.getMeta(WORKS_SEEDED_META_KEY),
+  ])
   if (records.length > 0) return records
+  if (seeded === true) return []
 
   const scene = createDefaultScene()
   const document = serializeSceneDocument(scene)
@@ -183,6 +188,43 @@ export async function createScadaWork(): Promise<ScadaWorkSummary> {
   const works = await listScadaWorks()
   scene.name = `SCADA 作品 ${works.length + 1}`
   return saveScadaSceneAsync(workId, scene)
+}
+
+export async function duplicateScadaWork(workId: string): Promise<ScadaWorkSummary> {
+  await prepareComponentRuntimeRegistry()
+  await ensureBrowserPersistenceReady()
+  const record = await browserPersistence.scenes.get(workId)
+  if (!record) {
+    throw new Error(`SCADA 作品不存在：${workId}`)
+  }
+
+  const scene = parseSceneDocument(record.document)
+  const existingNames = new Set((await listScadaWorks()).map((work) => work.name))
+  let copyName = `${scene.name} (副本)`
+  let counter = 2
+  while (existingNames.has(copyName)) {
+    copyName = `${scene.name} (副本 ${counter})`
+    counter += 1
+  }
+
+  const nextWorkId = createWorkId()
+  const duplicated: SceneDocument = {
+    ...scene,
+    id: createSceneId('scene'),
+    name: copyName,
+  }
+  return saveScadaSceneAsync(nextWorkId, duplicated)
+}
+
+export async function deleteScadaWork(workId: string): Promise<boolean> {
+  await ensureBrowserPersistenceReady()
+  const existing = await browserPersistence.scenes.get(workId)
+  if (!existing) return false
+
+  await browserPersistence.scenes.delete(workId)
+  await browserPersistence.setMeta(WORKS_SEEDED_META_KEY, true)
+  sceneCache.delete(workId)
+  return true
 }
 
 /** Export the exact persisted work, never an unsaved editor-memory snapshot. */
