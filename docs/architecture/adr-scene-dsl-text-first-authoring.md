@@ -1,4 +1,36 @@
-# Proposal: text-first Scene DSL authoring, device slots, and Event argument mapping
+# DSL-first Scene authoring
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Begin with what an author must say.** At one site a tank's high limit is
+a number. At another it comes from a different device from the level.
+Author both directly. Show the external identity and member at the point
+of use. Repeating a long identity costs keystrokes. Completion, finding all
+uses and reviewing a single undoable edit address that cost without a
+second mapping table.
+
+Drop the DSL v1 integration-first order, primary device, special `$device`
+root and proposed device slots. The first binding task already has two
+sources. Add a lexical argument at the first typed submission, where
+`requestFrequency(hz)` must carry the actual number to the chosen operation.
+No general `$event` object is necessary.
+
+The editor helps discover capabilities and types, inspect unavailable
+inputs, test an expression and preview the target without calling it.
+Prefer preserving the authored expression over reconstructing it from a
+parallel configuration. A new configuration view needs task evidence,
+such as fewer wrong targets when changing a station. The proposal fixes
+neither a shared grammar nor a new persistence format.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · Proposal: text-first Scene DSL authoring, device slots, and Event argument mapping</summary>
 
 - **Status:** `accepted` — architecture review and staged-ordering baseline (`DSL-AUTH-ARCH`, PR #224 merged at `main` `1c7e4f6`; see [closeout](../progress/component-input-output-t1-closeout.md)). Not an accepted DSL v1 amendment, Scene schema migration, or runtime implementation contract: §3 step 1 integration and §4/§5 extensions remain `not-started`.
 - **Work item:** **DSL-AUTH-ARCH** (Scene DSL authoring architecture). Handoffs and follow-ups cite this ID.
@@ -9,18 +41,16 @@
 
 ## 1. Source baseline (DSLA-R1, DSLA-R5)
 
-Originally checked against `main` `370981c`. Paths below use the
-`ddca9fb` source layout. The CAM review rechecked the editor and standalone
-paths. Its [Q6/Q7 choices](adr-component-authoring-model.md#1-需要拍板的事项)
-concern the entry surface and ownership of device selection.
+Checked against `main` `370981c`:
 
 | Area | Current source fact |
 | --- | --- |
-| DSL v1 domain pipeline | The [parser and catalog](../../src/scene/scada-dsl.ts), compiler, [persistence codec](../../src/scene/scada-semantics-persistence.ts) and propagation session exist. The production editor lacks an end-to-end consumer of that pipeline. |
-| Scene editor authoring | [ScadaEditorPage](../../src/features/scada-editor/ScadaEditorPage.tsx) uses runtime-key `bindings` and Event → Component Action `behaviors`. These paths do not author `scadaSemantics`. |
-| Canonical semantics at runtime | [Standalone](../../src/features/runtime/standalone-work-runtime-core.ts) restores, compiles and attaches the plan. The editor Preview lacks this attachment. |
-| Primary device | [Scene v8](../../src/scene/schema.ts) persists no primary-device field. The host can inject `resolvePrimaryDevice(node)`. Rebinding a running session does not save a deployment choice. |
-| Device capabilities | `ScadaDslSourceDefinition` uses scalar contracts. Importing external device descriptions and automatic cross-schema matching remain outside this work. |
+| DSL v1 domain pipeline | Parser, semantics, capability catalog, completion, persistence codec and propagation session exist in `src/scene/scada-dsl*.ts` and [`scada-semantics-persistence.ts`](../../src/scene/scada-semantics-persistence.ts). |
+| Production consumers of that pipeline | **None.** `createScadaDslCapabilityCatalog`, `getScadaDslCompletionItems` and `persistScadaSemanticPlan` are called only from `scripts/check-scada-dsl*.ts`, `check-scada-semantics-persistence.ts`, `check-preview-scada-integration.ts` and `check-typed-action-event-contract.ts`. No `.tsx` or feature module calls them. |
+| Scene editor authoring | [`ScadaEditorPage.tsx`](../../src/features/scada-editor/ScadaEditorPage.tsx) (L602–L722) writes only the compatibility-only Scene v5 `bindings` (runtime-value key) and the Scene v6 `behaviors` (Event → Component Action on `targetNodeId`). No production code writes `scadaSemantics`. |
+| Canonical semantics at runtime | `scadaSemantics` is read only by [`standalone-work-runtime-core.ts`](../../src/features/runtime/standalone-work-runtime-core.ts) (L110–L112) through `attachPreviewScadaSemantics`. No editor `.tsx` consumer attaches canonical semantics. |
+| Primary device | Scene v8 persists **no** device binding. `ComponentSceneNode` ([`schema.ts`](../../src/scene/schema.ts) L62–L72) has no device field, and `boundDeviceId` appears only in DSL v1 §1 prose. The primary device comes from the optional host callback `resolvePrimaryDevice(node)` (standalone core L121). Only `scripts/check-standalone-work-runtime.ts` supplies that callback. `rebindPrimaryDevice` is a runtime-session capability, not an authored Scene contract. |
+| Device capabilities | The only device input is `ScadaDslSourceDefinition` ([`scada-dsl.ts`](../../src/scene/scada-dsl.ts) L836–L844). It reuses the **component** scalar contracts (`ComponentPropertyDefinition`, `ComponentActionDefinition`, `ComponentEventDefinition`), and nothing in production produces it. `src/` contains no WoT Thing Description ingestion. |
 
 **Restated problem.** Users do not face an overly complex structured binding inspector; that inspector does not exist. Users cannot reach DSL v1 at all. It is a tested domain pipeline with no Scene authoring, persistence, Preview or undo integration. The production baseline is the legacy runtime-value-key binding plus the Event → Component Action selector.
 
@@ -32,29 +62,11 @@ The proposed direction is **text-first and capability-assisted**, not a growing 
 
 Different devices may perform the same industrial function through incompatible capability schemas. **Do not assume cross-schema semantic matching.** Rebinding a copied component to another instance with a compatible capability contract is a valid fast path. A genuinely different capability schema can require its own mapping.
 
-**Q6 for final review.** The alternative is to start common bindings with
-device and point selection and offer text for the v1-expressible subset.
-The text-first baseline stands pending that choice. Either path must share
-validation and structural lowering. Offer reverse editing only for proven
-round trips. Keep incomplete text local and retain the validated plan.
-
 ## 3. Proposed order of work
 
 1. **Prerequisite (separate authorization, T3-adjacent):** wire the **existing** DSL v1 (`$self` / `$device`) into Scene authoring, persistence (`scadaSemantics`), editor Preview and undo. One committed edit must produce one undoable command. This step must also decide how the primary device is selected in the editor and in standalone deployment. If that selection is persisted, it is itself a versioned Scene change. In that case, design the device-binding field so that later named device slots (§4) can extend it without another Scene version. It must also decide how source text relates to the persisted canonical semantics (§7). This step is not authorized by this proposal.
 2. **Observation:** after step 1 ships, record real authoring friction with `$self` / `$device` only, using the scenarios in §9 Q2.
 3. **Extensions:** consider multi-device references (§4) and typed Event payload access (§5) only if step 2 justifies them. Each one needs its own accepted ADR amendment to DSL v1.
-
-Under [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence),
-T would take the v1 read path first. Check for changes to legacy dispatch
-before attaching any plan. Complete step 1 and observe real tasks before
-extensions. S needs no payload syntax. V needs separate §5 approval. P must
-not assume §4, even if a station represents several physical devices.
-
-**Q7 for final review.** Prefer a deployment mapping keyed by work revision
-and node ID, with a matching simulated mapping in Preview. A copy gets a
-new ID and requires confirmation. Revalidate on redeployment. Persisting
-the choice instead triggers the Scene decision in step 1. Missing a required
-resolver stops activation. A resolved but offline source yields unknown.
 
 ## 4. Multi-device references (DSLA-R2, DSLA-R3)
 
@@ -111,7 +123,7 @@ on $self.valueChanged {
 
 **Finding (answers former Q2): the current canonical Interaction plan cannot represent `$event`.** Minimum required changes:
 
-1. **Versioned semantics change.** `PersistedScadaExpression` has only `component-property` and `source-property` references, and the parser rejects anything else under strict `SCADA_SEMANTICS_VERSION = 1` ([`scada-semantics-persistence.ts`](../../src/scene/scada-semantics-persistence.ts) L11–L15, L358–L391). An `event-payload` reference kind needs a new semantics version with a versioned codec, migration and malformed-input fixtures. Coordinate version allocation if §4 is also adopted. Neither extension requires the other.
+1. **Versioned semantics change.** `PersistedScadaExpression` has only `component-property` and `source-property` references, and the parser rejects anything else under strict `SCADA_SEMANTICS_VERSION = 1` ([`scada-semantics-persistence.ts`](../../src/scene/scada-semantics-persistence.ts) L11–L15, L358–L391). An `event-payload` reference kind needs a new semantics version with a versioned codec, migration and malformed-input fixtures. If device slots (§4) are also adopted, both should share one semantics version.
 2. **Context-sensitive validation.** `parseExpression` is context-free. Value Bindings, Behavior conditions and arguments, and Interaction arguments all share it. The new version must reject `event-payload` references everywhere except Interaction arguments. Otherwise a malformed document could feed event data into a Value Binding.
 3. **Session and runtime API.** The attach path drops the validated payload: [`preview-scada-semantics.ts`](../../src/runtime/preview-scada-semantics.ts) L220 calls `session.componentEvent(event.eventName)`, and the session signature is `componentEvent(event: string)` ([`scada-dsl-propagation-session.ts`](../../src/scene/scada-dsl-propagation-session.ts) L57). The session, `evaluateScadaDslComponentEvent` ([`scada-dsl-runtime.ts`](../../src/scene/scada-dsl-runtime.ts) L442) and `ScadaDslDependency` (exhaustive switches in [`scada-dsl-analysis.ts`](../../src/scene/scada-dsl-analysis.ts)) need a payload-aware evaluation context.
 4. **Dependency isolation.** `$event` must never enter `readDependencies` or `triggerDependencies`.
@@ -141,7 +153,7 @@ Evaluate richer inputs (named fields, units, nullable or optional fields) agains
 - Component Action input and Device/Platform Action invocation are distinct. Existing Event → Device/Platform Action support is preserved. One authored interaction must never dispatch through both the legacy and the new route.
 - Component copy and rebind, transactional invalidation, stable IDs, compatibility with old Scenes, M9 Preview/Standalone equivalence and fail-closed security and capability boundaries are all preserved.
 - SCADA is not a device-orchestration engine: no implicit retries, delays, process sequencing, arbitrary network or DOM access, or Event-driven multi-device workflows.
-- The storage of author text remains open pending step 1. The options are preserving source as editable metadata, regenerating it, or another synchronization scheme. There must never be two competing persisted runtime truths, and there is no promise of lossless round-trip from arbitrary structured bindings without proof.
+- How source text relates to the persisted canonical semantics is **unresolved**. The options are preserving source as editable metadata, regenerating it, or another synchronization scheme. There must never be two competing persisted runtime truths, and there is no promise of lossless round-trip from arbitrary structured bindings without proof.
 
 ## 8. Accepted contracts this would amend (DSLA-R2)
 
@@ -161,7 +173,7 @@ DSL v1 §1 already requires multi-device logic to arrive "as an explicit later l
 ## 9. Remaining review questions
 
 1. What is the smallest justified extension for structured Action input, named fields, units and optional payloads, tested with the scalar fixtures from §6?
-2. After the §3 step 1 integration, compare the Q6 entry choices with the **actual** baseline. The baseline is legacy runtime-value-key binding plus the Event → Component Action selector, and also DSL v1 with only `$self` / `$device`. Compare **one standard pump**, **two incompatible scalar capability shapes for the same function**, **a multi-device status component** and **a slider Event driving a nontrivial device-Action input**.
+2. After the §3 step 1 integration, is text-first plus capability completion materially simpler for novice workflows than the **actual** baseline? The baseline is legacy runtime-value-key binding plus the Event → Component Action selector, and also DSL v1 with only `$self` / `$device`. Compare **one standard pump**, **two incompatible scalar capability shapes for the same function**, **a multi-device status component** and **a slider Event driving a nontrivial device-Action input**.
 3. How should incomplete or error-tolerant source, provenance, completion and AI drafts, undo/redo, source-to-canonical reconciliation, diagnostics and standalone behavior work?
 4. For device slots: should the slot set be declared per component type or per instance, and how do rename and copy interact with portable work packages?
 
@@ -172,3 +184,5 @@ PR #222 (CIO-T1 read-only public schema display plus editor and browser fixes) w
 ## 11. Gate
 
 This is a documentation-only architecture review item. **No code, parser, schema, persistence format, UI, effect target or milestone changes.** If the proposal is justified, the next step is a separately authorized plan for the §3 step 1 integration. This document does not amend DSL v1, and it does not accept T3, CAR-1, M10B+, AI integration or portable authored execution.
+
+</details>

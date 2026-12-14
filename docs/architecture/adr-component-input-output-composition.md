@@ -1,4 +1,37 @@
-# ADR: Component inputs, outputs and composition
+# Component inputs, requests and reuse
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**The public boundary grows with the task.** A drawing can expose nothing.
+A gauge needs a quantity. A reusable control needs an intention that a
+Scene can direct to a concrete operation. Placement and anchors serve
+geometry. No mandatory five-part contract follows.
+
+- **JA-001** requires an unavailable measurement to be distinguishable
+  from a legitimate zero, false, or simulated value. Require that fact from
+  the external provider. A local scalar, default or timeout cannot establish
+  equipment truth.
+- **JA-002** separates the user's intention, acceptance by the external
+  service and the later measured state. Bind a typed parameter only at
+  submission. The display follows feedback even when a request is refused.
+- **Composition** starts with two placements of one station drawing.
+  Retargeting a left pump must leave the right pump and the other station
+  alone. No child command protocol or automatic event forwarding is needed
+  to deliver that task. See [O4](adr-component-authoring-model.md#5-待拍板事项).
+
+CIO-T1 remains evidence about the experimental editor. The proposed work
+does not depend on a private Layer Operation trial, migration of Trigger
+and Effect routes or a nested component runtime (CIO-T2–T4).
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · ADR: Component inputs, outputs and composition</summary>
 
 - Status: `accepted` — architecture amendment merged in PR #221 (`main@5791cdc`,
   2026-10-09); `CIO-T1` accepted in PR #222 (`main@370981c`, 2026-10-10);
@@ -7,7 +40,7 @@
 - Work item: `CIO-ARCH` — component contract semantic audit and authority correction
 - Evidence: [source audit and handoff](../progress/component-input-output-audit.md); [post-merge closeout](../progress/component-input-output-t1-closeout.md)
 - Joint review correction: [JA-001 / JA-002 and remaining decisions](../governance/component-contract-review-correction.md)
-- [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence), 2D stabilization. The [CAM-ARCH review](adr-component-authoring-model.md) proposes sequencing changes only after explicit decisions.
+- Execution gate: [PLAN](../../PLAN.md), M10A plus authorized product polish.
 
 This is a design decision, not an executable-component, nested-layer or Scene
 interaction implementation. It does not close or reopen M6–M10 gates. Later
@@ -95,9 +128,9 @@ If a component presents a value as confirmed equipment state or uses it to
 choose an equipment request, its public input contract must distinguish unknown
 or unusable input from a usable observation for the **current binding**. A
 declared unknown/null state with an unknown fallback, or a separately declared
-validity/availability Property with a false fallback, can encode this
-distinction when backed by host evidence. Deliver state and validity in
-one settled input. Clear validity when the state falls back. The distinction must
+validity/availability Property with a false fallback, can satisfy this. In the
+latter case the host must deliver state and validity as one settled input;
+validity must not remain true when the state falls back. The distinction must
 survive startup, absent/invalid telemetry, source loss and rebind, including
 same-valued confirmation/loss. A preview value alone cannot confirm equipment.
 
@@ -111,13 +144,6 @@ from the current scalar store. Exact representation and lifecycle delivery
 need the later execution/integration decision and evidence. This requirement
 does not change existing defaults/fallback layering or mandate generic quality
 metadata for every Property.
-
-[CAM-ARCH Q1](adr-component-authoring-model.md#1-需要拍板的事项) leaves the
-author-facing representation open. Both options need the source to deliver
-confirmation, renewal and loss before equal scalars are coalesced. A fresh
-sample may itself contain the enum `unknown`. Validate the value and its
-provenance separately, for every required input. A valid observation does
-not grant permission to operate.
 
 ### Action semantics
 
@@ -191,10 +217,6 @@ Local gesture feedback and separately observed equipment state can be offered
 without it. Command rejection, slow response and no response remain
 indistinguishable to the component unless explicit inputs distinguish them.
 
-For the proposed S/V path, allow multiple observers but only one device
-target per new command intent. Keep host results separate from equipment
-inputs. Route conflicts in old works require review before conversion.
-
 If a later component offers pending/maintained feedback that changes on a
 consumer's outcome, it must separately declare a typed public outcome input
 (for example, an Action for discrete outcomes or a Property for declared status)
@@ -246,14 +268,6 @@ consumer's result to become an internal message. Local state/Event validation
 can precede a commit, but an external dispatch cannot be undone by rolling back
 private visual state. Exact commit, ordering and failure behavior remain
 execution-design obligations, not capabilities established by this diagram.
-
-[CAM-ARCH §4](adr-component-authoring-model.md#4-提交与反馈) specifies the
-proposed order for bounded declarative interactions. Validate the whole
-local change and ordered pending records together, commit once, then queue
-nested events, child calls and host effects. Complete delivery to the current
-subscribers before the next occurrence. Recheck generation, authorization
-and observations before dispatch. Current synchronous listeners can reenter.
-Do not infer this guarantee from today's event sequence number.
 
 ## 4. Public Component Action versus private Layer Operation
 
@@ -363,13 +377,6 @@ When a later authorized feature adds component instances inside a component:
    activation. Unsupported execution fails closed; preserving a contract does
    not require pretending its implementation is available.
 
-Under the proposed P path, resolve child Attributes at instantiation. Pass
-each monitored Property down from explicit parent inputs, retaining units,
-source validity, expiry and invalidation. Configuration may parameterize
-conversion. Parent UI state and visual output cannot supply child evidence.
-Scope child identity by session, node, child path and activation generation.
-Re-export preserves the cause while exposing only the parent identity.
-
 For example, a parent can privately consume `resetButton.clicked` and request
 `pump.resetAlarm`. If it wants outside observers to receive `resetRequested`,
 it separately declares that parent Event and an explicit mapping. Adding the
@@ -421,13 +428,6 @@ narrow Component Event → Component Action case and how legacy authored routes
 are retained/migrated. It must not introduce a second runtime/Property store or
 silently ignore accepted semantics in standalone.
 
-Before a v1 read is added, compare the active route set before and after
-the node claim. Refuse an ambiguous edit until the author has reviewed any
-suppression or reactivation. The [proposed migration](adr-component-authoring-model.md#5-场景接线)
-keeps the existing zero-argument component target, the condition-driven
-local Behavior and the device consumer distinct. V concerns device arguments.
-Cross-node Component arguments require their own addressing decision.
-
 Non-goals: general rules/automation engine, arbitrary scripts, timers/retries,
 device orchestration, arbitrary Property-assignment effects, renderer targets,
 generic target/effect registries, public Message vocabulary, or new device
@@ -447,11 +447,6 @@ status after the [PR #221–#224 governance closeout](../progress/component-inpu
 | T3 | `not-started` | Design then implement narrow Scene Trigger/Effect authoring and routing migration inside the existing semantic runtime. | Versioned codec/malformed-input/rollback fixtures if persistence changes; typed request/payload mapping, no duplicate dispatch, M9 parity, Preview/standalone and browser interaction proof. |
 | T4 | `not-started` | Separate nested component-layer design and implementation after type/version/dependency and execution prerequisites are accepted. | Contract-preservation/read-only fixtures; private child triggers and explicit public re-export; identity/cycle/dependency closure, fail-closed capability, undo and packaged standalone parity. |
 
-[CAM-ARCH §7](adr-component-authoring-model.md#7-旧决策的适用范围) maps these
-obligations to R, T, S, V and P without opening T2–T4. Q2 could replace T2
-only after approval and [verified retirement](adr-proposal-controlled-layer-methods.md#图层操作的去留).
-As long as a trial or write-back entry remains, the T2 evidence above applies.
-
 Portable public Action/Event implementation remains a **separate ADR gate**
 requiring isolation, permitted effect capabilities, type validation and
 Preview/standalone parity. It is not authorized by T1–T4 or the existence of
@@ -459,7 +454,7 @@ editor QuickJS. M10C registry separation remains in its accepted M10 sequence;
 this ADR does not start that refactor early.
 
 The joint review corrections establish public semantic obligations only.
-For authored programs CAR-1 must independently close unknown/usable input delivery, private-state
+CAR-1 must independently close unknown/usable input delivery, private-state
 and presentation ownership, ordering/rollback, lifecycle fencing, any optional
 outcome route, capability/isolation budgets and versioned executable admission
 before authored runtime work. The [correction handoff](../governance/component-contract-review-correction.md)
@@ -473,3 +468,5 @@ compatibility Behavior tags, private `methods` storage, controlled sandbox,
 pure visual rules/theme transforms and package-scoped standalone ownership.
 Change them only where an independently justified semantic or compatibility
 requirement demands it.
+
+</details>

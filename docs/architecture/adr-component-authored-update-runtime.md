@@ -1,4 +1,33 @@
-# ADR proposal: Component-authored private Update runtime as portable component asset
+# Local interaction and presentation state
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Which state must survive a frame?** A tank computes its appearance from
+current inputs. A turning rotor needs phase and elapsed display time for
+continuous speed changes. A frequency control temporarily holds a draft
+number while an independent measurement stays visible. An activation
+needs only enough gesture state to distinguish release from cancellation.
+
+Keep those short-lived values local to the specific instance and purpose.
+Cancel on replacement or teardown. Discard stale callbacks. No author
+needs to program a lifecycle or a reducer to express these tasks. The
+Scene chooses where a request goes. External facilities own validity,
+authorization, execution, results and device feedback.
+
+The proposed path drops a mandatory private Model/Update program, portable
+script asset, scheduler, effect queue and CAR-1–4 sequence. Imported
+definitions cannot run arbitrary source. Any future request for procedural
+behavior needs a concrete author task that the smaller model cannot meet.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · ADR proposal: Component-authored private Update runtime as portable component asset</summary>
 
 - Status: `accepted` architectural direction baseline (`CAR-0` merged in PR #223 at `main@fade117`, 2026-10-09); **not** an accepted executable-content capability (`CAR-1`–`CAR-4` remain `not-started`).
 - Date: 2026-10-09; closeout reconciled 2026-10-16.
@@ -7,34 +36,6 @@
 - Scope: Component Workbench authoring model, portable implementation ownership, internal message/update boundary, host effect authority, execution prerequisites and rollout gates.
 - Joint review correction: [JA-001 / JA-002 handoff and CAR-1 obligations](../governance/component-authored-update-review-correction.md); [post-merge closeout](../progress/component-input-output-t1-closeout.md).
 - Does **not** approve a new persisted schema, arbitrary JavaScript execution, new package capability, user-facing implementation, nested components, Scene interaction migration or M10B+ work.
-
-## CAM-ARCH review
-
-[CAM-ARCH §1, Q5](adr-component-authoring-model.md#1-需要拍板的事项) puts the
-**presumption of an authored Update asset and the order in §7** up for
-decision. CAR-0 remains `accepted`. It already permits declarative components
-without Update. Until Q5 is decided, the original direction below stands and
-CAR-1–4 remain `not-started`.
-
-If the demand-led option is selected, retain the three roles in §1, the
-host responsibilities in §2, the PumpSwitch cases in §3 and the safeguards
-in §§4–8. Treat the Logic editor, private executable asset, Model/Update API
-and prototype sequence as options for a separately justified execution ADR.
-Test the retained obligations at the first batch that needs them.
-
-| Obligation | First evidence under [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) |
-| --- | --- |
-| §§1–3 · JA-001 | T proves host-supplied availability even on equal samples, loss and rebind. M checks state and rpm independently. S also checks authorization and the full command input set. |
-| §§2–3, 6 · Local state, commit and presentation | T separates monitored values from visual outputs. M owns phase and read-only sampling. S/V validate gestures, bound the queue and fence stale responses before any dispatch. |
-| §§2–3, 8 · JA-002 | S/V keep outcomes at the host. A future public outcome input still needs explicit routing, correlation, fan-out, cancellation and supersession rules. |
-| §§4–5 · Authoring and distribution | R protects original assets and admission. Each batch proves transient Preview, one-command edits and portable parity. P adds child identity and transitive closure. |
-| §§6–8 · Executable content | Before portable Event emission, S needs an accepted decision for its exact implementation, capabilities, versions, limits and lifecycle. Author source remains outside this path. CAR-1 still precedes any authored program, even one with no public Action or Event. |
-
-For Q5, first document recurring cross-input private state that multiple real
-components cannot express with local declarative state or trusted handlers.
-Compare alternatives on those tasks and the PumpSwitch traces. Confirmation
-of a specific device request belongs to the authorized host. It does not
-justify a script engine. No language, engine, ABI or package field is selected.
 
 ## 1. Product decision: three roles, one reusable component asset
 
@@ -139,7 +140,7 @@ uses a declared unknown state so fallback cannot masquerade as running.
 | Surface | Example contract and ownership |
 | --- | --- |
 | Attributes | Text, colors and local press-feedback configuration |
-| Properties | `enabled` for local interaction eligibility, `equipmentState` with `unknown`, `stopped`, `running`, default and absent-input fallback `unknown`. Both are read-only and host-owned |
+| Properties | `enabled` for interaction permission; `equipmentState` with `unknown`, `stopped`, `running`, default and absent-input fallback `unknown`; both read-only and host-owned |
 | Actions | Optional; none is required merely to click this switch |
 | Events | `startRequested` and `stopRequested`, each describing request intent only |
 | Private Model | `pressed`, initially false; optional maintained `commandPosition`, initially unset, recording local operator intent only |
@@ -147,7 +148,7 @@ uses a declared unknown state so fallback cannot masquerade as running.
 The names and enum are a concrete semantic example, not a new package schema
 or mandatory Property for every component. A separately declared validity
 Property is an alternative if delivered coherently with the value. `enabled`
-does not establish user authorization, a device interlock, connectivity or telemetry validity.
+does not assert a device safety interlock, connectivity or telemetry validity.
 
 The Scene/Host input mapping must yield `unknown` until it has a usable
 observation of the current equipment binding. Missing/invalid input, a
@@ -202,8 +203,8 @@ deferred until CAR-1 accepts a separately declared public outcome input and
 explicit Scene/Host routing, correlation and fan-out policy. An internal
 effectResult name cannot supply this missing public contract.
 
-The Pump rotor requires a usable `running` observation and, for variable
-speed, a separate usable rpm observation. A confirmed `stopped` state stops it. An `unknown` state stops the rotor with an explicit
+The Pump's equipment presentation runs its rotor only for a usable `running`
+observation; `stopped` stops it, and `unknown` stops the rotor with an explicit
 unknown/unavailable status (it must not imply confirmed stopped). No imperative
 fan-start Action is required to mirror this input. An optional public Pump
 Action.start remains a request. The Scene may route PumpSwitch.startRequested
@@ -251,7 +252,7 @@ editor QuickJS prove neither that protocol nor safe portable execution.
 
 The Component Workbench should let a developer author **the component's private logic as part of the component document**. This can use an existing Coding/Development surface where appropriate; do not add a parallel code editor or a duplicate state authority solely for naming consistency.
 
-The following requirements apply to the private Update option under Q5.
+Required authoring direction:
 
 1. The public-contract editor declares Attributes/Properties/Actions/Events (including typed Action arguments and Event payloads); it does **not** store executable code inside the public Action/Event declaration.
 2. A private Logic authoring surface exposes Model and Update implementation, message input mapping, source diagnostics, and a way to test it with simulated input/Property snapshots.
@@ -321,7 +322,7 @@ This ADR extends the **private execution side** of PR #221's accepted public inp
 
 **Product direction recorded (`CAR-0` accepted at `main@fade117`):** fixed Engine + Component Workbench-authored private behavior + portable component-owned executable asset + simple SCADA consumption. **Execution mechanism not authorized yet.**
 
-Original follow-ups under review in [Q5](#cam-arch-review). Only `CAR-0` is accepted.
+Staged follow-ups (only `CAR-0` is accepted; `CAR-1`–`CAR-4` are `not-started`):
 
 | Stage | Status | Scope | Required evidence |
 | --- | --- | --- | --- |
@@ -371,3 +372,5 @@ CAR-2 and scoped Workbench/Standalone browser evidence in CAR-3/4:
 - Security review, package capability/version migration and dependency-closure rules; which capabilities are admitted first.
 
 These decisions belong to CAR-1 and require evidence. Avoid accidental commitment to a specific TypeScript interface or update.js filename based solely on the conceptual examples above.
+
+</details>

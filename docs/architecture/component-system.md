@@ -1,4 +1,39 @@
-# Component System and Component Workbench Architecture
+# Component authoring and reuse
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Start with a drawing.** FlowArrow has geometry and color. Its two
+placements need transforms. No empty input list, device context, event
+channel or program is a product requirement for an arrow.
+
+For a Tank, expose only the quantities the Scene must supply. The drawing
+owns the formula for column height and the meaning of its scale. For a
+button, expose a gesture's meaning, such as `requestStart()`. Its shape and
+hit region are private. The Scene wires that intent to a particular external
+operation. Neither the drawing nor its click handler has device access.
+
+A reusable Station can be a single drawing with several independent inputs
+and intentions. One Scene may read five devices, another three. The
+definition owns neither count. Nested components and public child methods
+would need an additional requirement, such as applying a shared pump
+drawing update to every station. See [O4](adr-component-authoring-model.md#5-待拍板事项).
+
+Keep geometry, local editing, explicit connections, safe resource handling,
+and independent Preview. Keep rendering behind the presentation adapter.
+A portable drawing carries exactly its content and dependencies. A work
+also carries the author's instance expressions. A clean host supplies
+current external facts. An exported drawing cannot include site credentials
+or working state.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · Component System and Component Workbench Architecture</summary>
 
 Public input/output and future composition semantics are amended by
 [Component inputs, outputs and composition](adr-component-input-output-composition.md)
@@ -49,7 +84,7 @@ Expected capabilities include:
 - configure styles and transforms;
 - define expressions and visual rules;
 - configure animations;
-- test private Layer Operations within the accepted editor scope (Q2).
+- write controlled component scripts;
 - preview and debug component behavior;
 - package and version reusable components.
 
@@ -102,19 +137,13 @@ Component
     ├── Styles
     ├── Visual rules / expressions
     ├── Animations
-    ├── Editor-only Layer Operation data
+    ├── Controlled scripts
     └── Native implementation when trusted
 ```
 
 The SCADA Workbench consumes only the public contract.
 
 The private implementation is authored and tested in the Component Workbench and remains encapsulated afterward.
-
-The [CAM-ARCH decision under review](adr-component-authoring-model.md) uses
-one definition and isolated instances. Shared definitions and decoded assets
-carry no gesture, clock, input, authorization or request state. The runtime
-scopes each instance by session, Scene node, local child path and generation.
-No public continuous output or two-way Property is added.
 
 ### 3.1 Private visual layers by default
 
@@ -286,11 +315,6 @@ private operations can update that private state; they cannot directly write
 public semantic Properties, including unbound fallbacks. Accepted Scene DSL
 Property assignment remains declarative host-owned derivation.
 
-In the proposed T/M path, keep the source evidence for every monitored
-input. A valid running state with expired rpm cannot drive a rotor. A
-fallback identical to the last sample cannot certify it. The [value contract](component-attributes-properties.md#3-property-semantics)
-retains one host snapshot for rendering and Actions.
-
 The former “public configurable property” direction is superseded by M9.
 Do not rebuild static configuration with Property flags or flatten values back
 into a mixed `props` namespace.
@@ -364,11 +388,6 @@ confirmed equipment state have separate meanings under the
 [JA-002 response boundary](adr-component-input-output-composition.md#event-consumers-and-feedback-to-the-origin--ja-002).
 Failure-sensitive feedback requires separately declared public input and
 explicit Scene/Host routing; native return values are not that contract.
-
-For S/V the host would check local eligibility, observation evidence and
-authorization independently, both at activation and before dispatch. A
-device request has one selected route. A local Component Action requires
-its own admitted implementation even when a portable Event is supported.
 
 #### Trusted native handler
 
@@ -450,11 +469,6 @@ Child Event consumption and explicit parent re-export follow
 [the composition rules](adr-component-input-output-composition.md#5-future-reusable-component-as-an-internal-layer).
 Neither ordinary visual layers nor editor `$emit` diagnostics implicitly
 declare public Component Events.
-
-The proposed [activation and adjustment gestures](adr-component-authoring-model.md#3-显示与手势)
-produce one declared occurrence per valid completion. Pointer movement,
-hover and candidate setpoints are private. Keep the observed value visible
-throughout adjustment. Cancellation clears the candidate without emitting.
 
 ---
 
@@ -565,12 +579,6 @@ Runtime
 
 Runtime layer creation/removal may be added as an advanced capability later, but ordinary component behavior should not require rebuilding the visual tree on every state change.
 
-For the proposed Q4 scope, keep managed SVG identity, sanitization, themes
-and discrete tag styles. Use separate layers for changing text, liquid,
-pointers and rotors. Transform the layer without rebuilding SVG per frame.
-Any raster reuse must match content, edits and dimensions, with bounded
-decode concurrency and stale results discarded. Layer ID alone is insufficient.
-
 ---
 
 ## 12. Visual styles and Konva capability
@@ -596,20 +604,53 @@ The component architecture should preserve useful Konva-class capabilities witho
 
 ### 12.1 Renderer-independent Visual API
 
-Private visual targets are renderer-independent data. Konva owns 2D drawing,
-hit testing and coordinate transforms inside its adapter. A new author-facing
-API must not expose renderer handles or imperative setters. The approved
-editor-only sandbox facade is described in the [Layer Operation ADR](adr-proposal-controlled-layer-methods.md).
+Controlled scripts may eventually receive a Visual API such as:
+
+```js
+visual.setVisible('alarm-light', true)
+
+visual.style('alarm-light', {
+  fill: '#ef4444',
+  opacity: 0.9,
+  shadowColor: '#ef4444',
+  shadowBlur: 12
+})
+
+visual.transform('fan', {
+  rotation: 45
+})
+
+visual.startAnimation('fan-spin')
+visual.stopAnimation('fan-spin')
+```
+
+The exact API is not yet fixed. The architectural rule is:
+
+> User-authored component code talks to a controlled visual abstraction, not directly to `Konva.Node`.
+
+This protects component portability and preserves the option to change or supplement the renderer later.
 
 ---
 
 ## 13. Visual rules, expressions, animations, and scripts
 
-The current declarative path resolves ordered rules, then applies animation
-overlays. [CAM-ARCH §3](adr-component-authoring-model.md#3-显示与手势) proposes
-typed, read-only projections for new assets. Each real target has one result
-after resolving aliases such as a theme and a tag fill. Choose the
-mechanisms each component needs. Static components need no script engine.
+Complex behavior belongs inside the component, but complexity does not imply that every component must be hand-coded.
+
+The Component Workbench should provide progressively more powerful implementation mechanisms:
+
+```text
+Direct authored visual/Attribute configuration
+        ↓
+Expression
+        ↓
+Visual / behavior rules
+        ↓
+Animation configuration
+        ↓
+Controlled script
+        ↓
+Trusted native implementation
+```
 
 ### 13.1 Direct configuration
 
@@ -619,24 +660,30 @@ A component developer can configure layer geometry and appearance through proper
 
 Most data-driven visual behavior should be expressible without imperative code.
 
-A rule today can read a Property for a comparison and take a supported
-target value from a literal, Attribute or Property. T adds a design requirement
-for continuous mapping, dynamic comparisons and formatted text. For example,
-a valid 50% in a 132-unit tank fills 66 units from the bottom. Zero hides the
-liquid without a zero scale. Unknown hides the reading and associated alarms.
-These new targets require a format decision. Do not reinterpret old rules.
+Examples:
+
+```text
+alarm-light.visible <- properties.alarm
+fan.rotation        <- expression based on properties.speed
+label.text          <- attributes.label
+water.scaleY        <- properties.level / 100
+```
+
+The concrete expression syntax is a later design decision.
 
 ### 13.3 Animation configuration
 
-For new M targets, choose one typed value from the authored base or a
-validated expression, then at most one transition or motion operator. Capture
-phase at each rate commit and sample without mutation. Freeze when stopped,
-reset on rebind, invalidate immediately on loss and retarget from the current
-displayed value. Share one frame time per view and stop scheduling when idle.
+Pure visual motion should be expressible as reusable animations, for example:
 
-Keep [legacy rules and animation contributions](adr-component-authoring-model.md#6-准入与迁移)
-under their original order and clock until equivalence is proven. Preserve
-disabled entries, source namespaces, stable targets and the recoverable original.
+```text
+fan-spin
+alarm-blink
+fade-in
+pulse
+flow
+```
+
+Properties or rules can start, stop, or parameterize those animations.
 
 ### 13.4 Controlled scripts
 
@@ -726,14 +773,6 @@ Current distributable v2 packages contain
 an explicit host capability, not transported code. There is no accepted
 portable executable Behavior section. Resource closure and versioned migration
 remain governed by PLAN/M8/M9; M10 representation changes keep their own gates.
-
-R proposes a renderer-free contract lookup and one capability decision across
-ready, transfer, publication, work validation, activation and standalone.
-Check actual content against versioned capabilities. Draft preservation is
-distinct from activation. P would require the exact transitive closure at both
-the reusable root and the work root, with immutable revisions, digest checks,
-bounded expansion and explicit native requirements. Reject extra, conflicting
-or missing dependencies before changing a library or running session.
 
 Examples:
 
@@ -895,12 +934,6 @@ implemented. The [source audit](../progress/component-input-output-audit.md)
 distinguishes retained safe mechanisms from migration debt. Subsequent work
 must preserve this capability distinction and follow PLAN.
 
-Today [work validation](../../src/packages/scada-work-package.ts) still builds a
-placeholder renderer, checks empty Actions/Events separately and counts direct
-types. The [standalone core](../../src/features/runtime/standalone-work-runtime-core.ts)
-accepts explicit host options. Neither fact establishes the proposed R or P
-guarantees. See [E1–E6 and the new targets](../acceptance/cam-2d.md).
-
 ---
 
 ## 19. Architectural invariants
@@ -921,6 +954,7 @@ The following rules are normative for future work:
 12. **Increasing Component Workbench power must not increase normal SCADA scene-authoring complexity.**
 13. **Private Layer Operations are not public Component Actions; ordinary visual layers are not Components.**
 14. **Future child Component instances preserve type-owned contracts; parents consume them read-only and explicitly declare any public Event re-export.**
-15. **Contract validation must work without a renderer or dummy cast. A package provides content, never permission to execute or control a device.**
 
 These invariants take precedence over short-term convenience when designing Component Lab, runtime bindings, scripting, actions/events, packaging, or renderer extensions.
+
+</details>

@@ -1,4 +1,17 @@
-# ADR：受控 private Layer Operation 编辑器执行
+# 图层编辑与运行时的责任边界
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · 文档评审 `active` · 产品实施 `not-started`
+
+**先验证作者到底要做什么。** 画箭头靠画布，调液柱高度靠表达式，转子靠显示速率，提交设定值靠明确手势。四者都不需要作者取得图层对象或执行脚本。普通图层修改由编辑命令完成，一次提交可以一次撤销。预览中的候选数值和相位不进历史。
+
+建议从目标路径移除图层试运行、异步源码写回和通用 setter，不设置 CIO-T2 或保全旧源码的兼容任务。现有 QuickJS 实验与普通图层编辑是两件事。本次没有改变代码，也没有批准其进入作品运行。后续若发现具体的批量创作任务，先比较普通编辑命令与新增编程能力各自的成本。
+
+---
+
+以下仅存档 `ddca9fb` 的实验决策。当时的状态、强制表述和计划不约束本轮设计。
+
+<details>
+<summary>实验记录 · ADR：受控 private Layer Operation 编辑器执行</summary>
 
 状态：`accepted`（2026-09-27 issue #209 的受控编辑器执行决策；本文的语义与
 范围修正已随 [Component input/output ADR](adr-component-input-output-composition.md)
@@ -80,24 +93,6 @@ target kind 和值域，再一次性应用；失败、失效目标或过时的�
 能力/隔离与生命周期模型、版本化解析/迁移/失败恢复、Preview/standalone parity
 和所需浏览器证据。仅改名或使用同一 QuickJS 引擎不能越过这个门。
 
-## 图层操作的去留
-
-[CAM-ARCH Q2](adr-component-authoring-model.md#1-需要拍板的事项) 保留两条路径供终审。
-当前 #209 的编辑器决定有效，`CIO-T2` 为 `not-started`。实际使用量仍待核对。
-R 先清点旧库、组件包、手写及生成入口，确认哪些作者任务需要继续编辑、试运行或导出。
-
-- **保留**时先完成 [T2](adr-component-input-output-composition.md#7-migration-order-and-acceptance-boundary)。
-  逐项核对 owner、目标范围、类型、参数与限额。试运行只改临时展示。换稿、重绑、
-  删目标、取消和销毁后丢弃旧回调。显式应用前重验完整结果，一次应用一次撤销，失败零写入。
-- **退出**须先获批准。保留旧件只读查看、源码单独导出、可恢复原件与旧版编辑路径。
-  常用主题及显隐由普通文档命令承接。验证新增、编辑、生成、试运行、快捷调用和异步写回
-  均已退出，导入不能触发执行。仅隐藏页签不能替代 T2。仍能调用就继续履行 T2。
-- 两路都保留惰性草稿，拒绝把旧源码自动提升为组件逻辑或事件。通用 setter 实验另查调用方，
-  保留动画所用 `visualRuntime.ts`。确认最后一个使用者已退出后才能另行清理专用引擎及 WASM。
-
-以含方法旧库的保存、重开、源码导出、恢复和失效写回反例验收。退出事实须经单独收口确认。
-本次不删除任何入口、旧数据或依赖。
-
 ## 兼容与非目标
 
 - 保留现有私有 `methods` 源码数据、旧 facade 与 pure theme/rule/animation 实现；
@@ -108,3 +103,5 @@ R 先清点旧库、组件包、手写及生成入口，确认哪些作者任务
   authoring、通用方法注册、任意 Property mutation、设备协议或 unrestricted JS。
 - 原决策的替代方案（保持声明式、以后评估受限 DSL）仍可用于后续需求评审，
   不重新打开已接受的 M6–M10 gate。迁移顺序以 CIO ADR/PLAN 为准。
+
+</details>

@@ -12,338 +12,63 @@ When this file and an older progress note disagree about the current execution g
 
 ## 2. Product direction
 
-This repository is a browser-first generic SCADA authoring and runtime experiment with two deliberately different authoring surfaces:
-
-```text
-Workspace
-├─ SCADA Works
-│   └─ SCADA Workbench
-│       └─ business-oriented scene authoring
-│           ├─ place reusable components
-│           ├─ move / resize / rotate / connect
-│           ├─ configure public Attributes
-│           ├─ bind runtime Properties
-│           ├─ define narrow presentation / interaction behavior
-│           └─ preview
-│
-└─ Component Library
-    └─ Component Workbench
-        └─ advanced reusable-component development
-            ├─ public contract
-            ├─ layered visual composition
-            ├─ rules / expressions
-            ├─ animation / private visual behavior
-            └─ preview / diagnostics
-```
-
-Guiding product rule:
-
-> Increasing Component Workbench power must not increase normal SCADA scene-authoring complexity.
-
-SCADA is not a general rule engine. Scene runtime semantics stay focused on presentation state and explicit user/component interactions.
-
-The [CAM-ARCH final review](docs/architecture/adr-component-authoring-model.md)
-uses a tank as the first product test. Start with a blank component, bind it
-in a Scene and open the exported work on a fresh host. The level, threshold
-and missing-data indication must agree across all three. See §11.5 for the
-decision boundary and dependencies. This path is not yet implemented.
-
----
-
-## 3. Accepted architecture invariants
-
-References to CAM-ARCH below identify design questions and future proof
-obligations. The currently accepted contracts apply until the corresponding
-decisions are explicitly recorded under §11.
-
-### 3.1 Public component contract vs private implementation
-
-Reusable component public contract:
-
-```text
-Attributes + Properties + Actions + Events + Anchors
-```
-
-Semantics:
-
-```text
-Attribute = authored static presentation/configuration
-Property  = externally/runtime-owned semantic state/input and binding target
-Action    = typed discrete input intent / operation request
-Event     = typed discrete occurrence/output, not its consumer's response
-Anchor    = visual connection geometry
-```
-
-Private implementation remains component/host-owned by default:
-
-```text
-Visual Layers
-SVG / Image / Vector / Text internals
-Visual Rules
-Visual animation / behavior
-Internal transient state
-Scripts / implementation details
-Native renderer details
-```
-
-The [Component input/output and composition ADR](docs/architecture/adr-component-input-output-composition.md)
-(`accepted` · PR #221 → `main@5791cdc`) freezes public Action/Event meaning,
-private Layer Operation ownership, JA-001/JA-002 public input and response
-boundaries, future child contract preservation/read-only consumption and
-explicit Event re-export. It amends the old callable/mutable-object
-interpretation; Message remains an internal runtime concept. Public Chinese
-Action UI converges to “操作”; private operations use “图层操作” (`CIO-T1`,
-`accepted` · PR #222 → `main@370981c`). This does not authorize portable public
-execution, nested Component layers or a new Scene interaction implementation.
-
-The [Component-authored private Update runtime ADR](docs/architecture/adr-component-authored-update-runtime.md)
-(`accepted` architectural direction baseline · PR #223 → `main@fade117`) records
-the three-role authoring/runtime direction: a fixed host, component-owned
-private Model/Update logic authored in Component Workbench, standardized internal
-messages and bounded results, and an eventually portable implementation asset.
-Update is private component implementation, **not** a public Action; author-authored
-scripts are **not yet admitted** to portable execution. Exact runtime protocol,
-source format, capability model and package schema require the separately
-accepted `CAR-1` execution ADR before any `CAR-2`–`CAR-4` work.
-
-Update is optional for declarative components. CAM-ARCH Q5 asks
-whether to remove the presumption of a future Update asset and a scheduled
-script phase. The accepted public contract and the CAR-1 execution safeguards
-remain in force while that decision is open.
-
-### 3.2 Attribute / Property authority split
-
-A generic component may combine static authored configuration and dynamic runtime state:
-
-```text
-Property.running
-+ Attribute.runningColor
-+ Attribute.stoppedColor
-        ↓
-component-private rule
-        ↓
-visual state
-```
-
-Normative rules:
-
-- Attributes are authored/persisted configuration.
-- Properties are runtime-capable semantic values.
-- Value Binding targets Properties only.
-- runtime telemetry must not overwrite authored Attributes.
-- Attribute changes happen through authoring/configuration flows, not runtime propagation.
-- component-private rules read authored Attributes and effective Properties through explicit separate namespaces.
-- Actions, private Layer Operations and configuration steps do not directly
-  write public semantic Properties; private transient/visual state is separate.
-  Accepted host-owned declarative derived writes remain supported.
-- component type identity represents a genuinely different component, not a running/alarm/fault/color combination.
-
-The accepted design authority is:
-
-`docs/architecture/component-attributes-properties.md`
-
-### 3.3 Renderer-independent runtime boundary
-
-User-authored behavior must not receive raw React, DOM or `Konva.Node` objects as its programming contract.
-
-```text
-Scene Value / Behavior / Interaction semantics
-        ↓
-Compiled runtime model
-        ↓
-Host-owned runtime state and effects
-        ↓
-Component / Visual Runtime
-        ↓
-Renderer
-```
-
-Runtime evaluation produces deterministic state/effects; host code owns side effects.
-
-### 3.4 Visual connection and runtime behavior remain separate
-
-```text
-SceneConnection
-= visible pipe / wire / process line
-
-Value / Behavior / Interaction Binding
-= runtime semantics
-```
-
-Visual Anchors are not runtime ports.
-
-### 3.5 One effective Component Property truth
-
-Renderer and Component Action handlers must observe the same effective Component Property snapshot.
-
-Authored/default fallback, external binding and derived layers may be separate internally, but final effective Property state has deterministic ownership and ordering.
-
-JA-001 applies even if the scalar never changes. A confirmed measurement
-requires evidence from the current binding. The host must distinguish
-fallback, simulation, confirmation and loss for each monitored input, including
-same-valued renewal and rebind. Neither a component flag nor a notification
-alone supplies that evidence. See [observation rules](docs/architecture/adr-component-authoring-model.md#2-组件与观测)
-for the proposed delivery contract. The scalar store alone cannot provide it.
-
-### 3.6 Declarative semantics fail closed
-
-- one Component Property has at most one declarative Value Binding writer in one compiled component program
-- missing/unresolved derived values use explicit invalidation
-- cycles are authoring errors, not fixed-point programs
-- primary-device rebind is transactional
-- persisted Scene v8 semantics are structured/canonical; DSL text is not persistence authority
-- accepted persisted semantics must not be silently ignored by a runtime host that claims to run the Scene
-- missing mandatory host runtime capabilities fail closed rather than degrading silently
-
-### 3.7 Local-first persistence remains authoring authority
-
-```text
-Workbench repositories
-        ↓
-Storage abstraction
-        ├─ IndexedDB       browser/local authoring authority
-        └─ Memory          deterministic fixtures
-```
-
-`localStorage` is migration input only. Save succeeds only after repository persistence succeeds.
-
-A standalone runtime consuming a distribution artifact is **not** an authoring repository client and must not persist merely to become runnable.
-
-### 3.8 Backend remains optional infrastructure
-
-The publication backend must not own SCADA runtime evaluation, rendering, DSL execution or device presentation state.
-
-Production publication deployment remains deferred by the accepted M6.7B3 decision until an explicit deploy-now gate is opened.
-
-### 3.9 Component distribution is not local authoring identity
-
-```text
-ComponentLibraryEntry
-= local editable document + local metadata
-
-Distributable component package
-= transport-neutral validated artifact
-
-Published / installed remote record
-= distribution artifact + immutable remote provenance
-```
-
-Local IndexedDB identity, publication identity and protocol-specific configuration do not belong in reusable component packages.
-
-### 3.10 Runtime adapter lifecycle is host-owned
-
-```text
-RuntimeDataSource                  inbound telemetry/value state
-ScadaDeviceActionDispatcher       outbound device/platform effects
-```
-
-Protocol connection/reconnect state is infrastructure, not Component or Scene semantics.
-
-Reconnect may resume inbound telemetry but must not silently replay outbound commands. Stronger delivery guarantees require explicit protocol-level correlation/idempotency semantics.
-
-Do not invent MQTT/WebSocket/HTTP/vendor contracts without a real integration target.
-
-Under JA-002, Event publication, host acceptance, adapter handoff, device
-acknowledgement and observed state are separate facts. No implicit response
-route exists. CAM-ARCH proposes checking authorization and current evidence
-at activation and dispatch. A local rollback cannot undo external delivery.
-
-### 3.11 Portable user execution remains explicit
-
-Current ready user composite activation supports declarative visuals/rules/animations and intentionally rejects packages declaring Actions/Events because no accepted portable executable implementation contract exists.
-
-Ready authoring, export/publication and activation must agree on runnable capability. Work-package validation currently repeats part of the check and requires a placeholder renderer. R proposes to remove both gaps without widening admission. Legacy Action/Event-bearing transport packages import as drafts for explicit cleanup. SVG theme binding generates a Property plus private visual rules, with no public Actions. Current public Action `implementation` source is rejected at the definition/package boundary.
-
-`implementationDraft` remains inert.
-
-Trusted built-ins may implement Actions/Events. Do not silently turn draft text into executable portable behavior.
-
-### 3.12 Work portability is dependency-complete
-
-A raw Scene v8 document references component types but does not contain user-component definitions.
-
-A runnable work artifact carries exact portable user-component dependency closure while trusted built-in/native components remain explicit host capabilities.
-
-Portable SVG/Image resources are resource-closed at the distribution boundary:
-
-- accepted distributable image refs are self-contained supported `data:image/...`
-- relative/root-relative/remote/blob/non-image refs fail closed
-- local authoring may retain unresolved/local refs until explicit distribution
-
-Browser import preserves the artifact contract without partial persistence. Standalone loading keeps bundled dependencies runtime-scoped instead of silently installing them into Studio.
-
-Current work packages check direct component types. Before admitting
-composition, both component and work packages must resolve the exact transitive
-closure, including child contracts, resources and host requirements. No new
-format number is assigned here.
-
-### 3.13 Standalone runtime is package-scoped
-
-```text
-trusted host registrations
-+ bundled portable dependencies
-        ↓
-package-scoped ComponentRegistry
-        ↓
-package-scoped PreviewRuntime
-        ↓
-package-scoped canonical semantic attachments
-```
-
-Current canonical Scene v8 semantics use the accepted runtime chain:
-
-```text
-PersistedScadaSemantics
-    ↓ restoreScadaSemanticPlan
-ScadaDslSemanticPlan
-    ↓ compileScadaDslRuntime
-ScadaDslCompiledRuntime
-    ↓ runtime activation
-attachPreviewScadaSemantics
-```
-
-The standalone path does not require Studio registry mutation, local component installation, authoring persistence or editor mock telemetry.
-
-Real data sources, primary-device resolution and outbound device-action dispatch remain explicit host capabilities. The generic host does not infer a protocol.
-
-For the proposed CAM path, distinguish a missing required host capability
-(reject startup), a configured source with no usable sample (show unknown) and
-a user without permission (disable the operation). A preview recorder proves intent only.
-
-### 3.14 Dimension-specific Scenes share one semantic runtime
-
-2D and 3D are separate versioned spatial documents and presentation adapters:
-
-```text
-Scene2D v8 ─┐
-            ├─ RuntimeSceneProjection ─ one Preview / Standalone runtime
-Scene3D v1 ─┘                         ├─ Konva 2D presentation
-                                     └─ Three/R3F 3D presentation
-```
-
-Scene v8 remains the canonical 2D document. Do not turn it into a mixed-dimensional schema by adding optional `z`, camera, quaternion, material or lighting fields.
-
-The two Scene kinds reuse one Attribute/Property authority, canonical semantic model, data-source boundary and device/platform effect boundary. 3D does not authorize a second Property store, DSL, runtime compiler, component Action implementation path or standalone runtime.
-
-Component contract identity is renderer-independent. 2D and 3D component presentations own their respective size, visual and Anchor geometry. Package/Scene validation must not require Konva, Three or a dummy renderer.
-
-### 3.15 Binary resources are explicit and resource-closed
-
-3D models and textures require content-addressed binary asset authority. Persisted documents reference stable SHA-256 resource identities; browser object URLs remain session-owned renderer details.
-
-Portable work/component artifacts carry an exact manifest and binary resource closure. External model/texture fetching, hidden network dependencies and executable model content fail closed. Existing self-contained 2D SVG/Image handling remains valid until its versioned migration into the generalized resource model.
-
-The M10 design authority is `docs/architecture/3d-scene-editor.md`.
-
----
+DSJ lets an author draw a reusable component, place it in a 2D Scene, connect
+it to external information, preview it and open that work on another host.
+An operator can see what is known and deliberately request an operation. A
+drawing with no device is already useful.
+
+**Current work is independent architectural review of CAM-ARCH.** Read
+[the six authoring tasks](docs/architecture/adr-component-authoring-model.md#1-六个任务)
+and [the proposed acceptance tests](docs/acceptance/cam-2d.md) with §11.5.
+Product implementation is `not-started`. No gate advances on merge.
+
+## 3. Design constraints for this review
+
+The project owner has set a greenfield direction.
+
+- Derive each capability from the task it enables. The implementation and
+  prior ADRs document experiments. Historical acceptance records remain
+  useful evidence of what was tried.
+- Experimental artifacts impose no compatibility obligations. Replace or
+  remove a design when warranted. Drop the R phase, legacy migrations,
+  compatibility adapters, dual interpreters, old-format editing and package
+  upgrade paths.
+  Validate the artifact being opened and the capabilities actually available.
+- A component instance can use zero, one or many devices from the first
+  binding task. Justify each reference by the value or operation it names.
+- Start with precise DSL expressions for logic. Use spatial editing,
+  discovery, completion, diagnostics and debugging where they help. Compare
+  alternatives on real tasks before adding another way to author logic.
+- Keep device management, freshness policy, authorization, automation and
+  industrial control with external providers. Missing external guarantees
+  limit what DSJ can offer.
+- Use the minimum authoring and execution model each task needs. Neither a
+  common language nor a private program per component is a prerequisite.
+
+The proposal keeps the following correctness constraints because the tasks
+depend on them.
+
+- One committed edit produces one undoable command. Local drafts, selection,
+  Preview input and display state stay separate from the deliverable.
+- Authored logic cannot run unrestricted code or access host objects.
+  Validate contracts without a renderer. Validate exact resource closure
+  before opening portable content. No hidden installation or remote fetch.
+- Keep 2D and 3D geometry separate. Scene v8 is the current 2D experiment.
+  This review changes no document shape. Both dimensions use one semantic
+  runtime. Keep Konva and any future lazy Three/R3F inside presentation.
+- Preview has no external operation access. Standalone execution uses only
+  the supplied work and explicitly provided external capabilities.
 
 ## 4. Milestone status
 
+The entries here and the closeouts in §§6–9 record past experiments.
+Their format numbers, migration work and implementation choices do not
+constrain the new 2D design. §10 records the separate, paused 3D program.
+
+Early prototypes covered the Workspace shell, canvas, editing history and
+visual connections (M0–M3).
+
 ```text
-M0 Application shell / Workspace                               complete enough
-M1 Canvas / viewport / fixed artboard                          usable
-M2 Editing commands / history / hierarchy                      usable
-M3 Generic visual connections                                  usable
 M4 Generic component kernel / registry                         accepted
 M5 SCADA Runtime v0.1                                          accepted
 M6 Component Workbench + scene semantics                       accepted · 2026-08-30
@@ -365,62 +90,23 @@ Detailed evidence: `docs/progress/`.
 
 ---
 
-## 5. Current runtime semantic model
+## 5. Proposed 2D responsibility boundaries
 
-```text
-Value Binding
-runtime values
-    ↓ pure expression
-Component Property
+| Owner | State or operation | Example |
+| --- | --- | --- |
+| Component | Reusable meaning, appearance, local gesture and typed request definitions | A tank draws an input as a height. A control names a request for a frequency in Hz |
+| Scene | Instance placement, literal or expression for each input, explicit destination and arguments for each request | A drive supplies feedback while a separate PLC exposes the operation |
+| Editor | Source edits, diagnostics, undo, isolated simulation | Inspect every read and operation affected by a device change |
+| Runtime | Evaluate the supplied facts, display the result, keep only local interaction and motion state, submit a deliberate request at most once | A pending 32.5 Hz edit leaves the measured 20 Hz on screen |
+| External facilities | Identity, capability meaning, current usable values or invalidation, permissions, execution and outcomes | A request can be refused. Only new feedback updates a measured value |
 
-Behavior Binding
-runtime transition / condition
-    ↓
-Component Action
-    ↓
-component-private transient behavior
+See [execution boundaries](docs/architecture/adr-component-authoring-model.md#3-责任边界).
+These are review proposals. Existing experimental paths can still behave
+differently. No runtime, grammar, schema, external API or package change is
+approved here.
 
-Interaction Binding
-Component / user Event
-    ↓
-Device / Platform Action
-```
-
-Accepted rules:
-
-- Value Binding is declarative and reconstructible.
-- Value Binding targets runtime semantic Properties.
-- Behavior Binding reacts to runtime state and may invoke Component Actions.
-- Interaction Binding routes Component/user Events to Device/Platform Actions.
-- data-driven device orchestration remains outside this narrow SCADA layer.
-- `$device.*` is relative to the component instance's one primary device.
-- `$self.*` exposes Scene-DSL runtime Properties / Actions / Events, never Attributes.
-- propagation settles affected Value Bindings before affected Behaviors.
-- one `RuntimeValueStore` publication is one source transaction.
-- Preview owns the settled Property snapshot consumed by Renderer and Action handlers.
-- runtime evaluation produces effects; host code executes them.
-
-QuickJS is not the current product center. Existing controlled-runtime experiments remain evidence only unless a later requirement proves general-purpose scripting necessary.
-
-Future Scene Workbench interaction authoring follows **Behavior = Trigger →
-Effect**, initially Component Event Trigger → Invoke Component Action Effect.
-Trigger names the source occurrence; Effect names the target operation request.
-Keep discriminated `kind` for dispatch without inventing additional effect or
-target families. This is roadmap/design only. Current canonical
-Value/Behavior/Interaction semantics, Scene v6 compatibility `behaviors` carried
-by Scene v8, and compiled-route suppression of legacy auto-dispatch remain;
-their migration must be an explicit later PR under the
-[ADR](docs/architecture/adr-component-input-output-composition.md#6-scene-workbench-interaction-direction).
-
-In particular, the current compiled claim suppresses legacy dispatch for the
-entire source node. Even adding a read can change the active routes. Preserve
-the effective legacy plan or stop for explicit reconciliation. Retain initial
-and subsequent branch-entry behavior. See [CAM-ARCH §§4–5](docs/architecture/adr-component-authoring-model.md#4-提交与反馈)
-for the proposed non-reentrant order, one path per occurrence and route, and
-the boundary between local commit and host delivery. None is a new DSL v1
-feature.
-
----
+<details>
+<summary>Historical evidence for M7, M8, M9 and M6.3P1</summary>
 
 ## 6. M7 closeout — accepted · 2026-08-31
 
@@ -688,6 +374,8 @@ No additional M6.3P1 sub-gate is authorized merely to continue numbering.
 
 ---
 
+</details>
+
 ## 10. M10 3D Scene Editor program — governed · 2026-09-25
 
 The 2026-09-25 readiness review authorizes a staged 3D program but does **not** declare a 3D product capability implemented.
@@ -699,9 +387,10 @@ Authority:
 - execution/status protocol: `docs/governance/m10-3d-delivery-governance.md`;
 - required evidence: `docs/acceptance/m10-3d-acceptance-matrix.md`.
 
-Accepted direction:
+Direction at the time of the 3D review, subject to a fresh check before
+resuming. Its prototype shapes impose no conversion work on 2D.
 
-- preserve Scene v8 and the Konva path as the 2D authority;
+- keep 2D geometry separate and Konva within presentation, as in Scene v8.
 - introduce a distinct Scene3D v1 behind a discriminated Work envelope;
 - share one renderer-independent RuntimeSceneProjection and semantic runtime;
 - separate component contract registration from 2D/3D presentation registration;
@@ -750,74 +439,40 @@ Each later gate becomes active only through an accepted closeout of its prerequi
 
 ## 11. Immediate execution sequence
 
-```text
-M6 browser-first authoring/runtime foundation                   accepted · 2026-08-30
-M7 packaging / adapter foundation                              accepted · 2026-08-31
-M8 Portable SCADA Work + Standalone Runtime                    accepted · 2026-09-02
-M9A1 schema / Scene v8 / DSL v1 / migration authority          accepted · 2026-09-02
-M9A2 Workbench + Inspector separation                          accepted · 2026-09-02
-M9B1 runtime Attribute / Property authority split              accepted · 2026-09-03
-M9B2 package / Scene compatibility + acceptance                accepted · 2026-09-03
-M9 Component Attribute / Property Authority Split              accepted · 2026-09-03
-M6.3P1 Component Visual Asset Authoring Patch                  accepted · 2026-09-05
-M10 governance / architecture / acceptance baseline            accepted · 2026-09-25
-M10-R0 readiness remediation                                   accepted · 2026-09-27
-M10A architecture contract + measured spike                    active
-```
+**CAM-ARCH is `active` for review of 2D component and Scene authoring only.**
+Implementation is `not-started`. M10A remains `active` and paused after
+PR #229. M10B and later 3D gates remain `not-started`.
 
-**Current execution gate: stabilize 2D Component Creation and Scene Editing (§11.5) under accepted M6–M9 / M6.3P1 / M10-R0 boundaries before resuming `M10A` closeout. `M10A` remains `active` (paused after PR #229); `M10B` and all later 3D gates remain `not-started` until `M10A` is accepted.**
-
-Post-PR #221–#224 governance reconciliation and exact-main evidence are recorded in
-[`docs/progress/component-input-output-t1-closeout.md`](docs/progress/component-input-output-t1-closeout.md).
-
-**CAM-ARCH is `active` for documentation review only.** Review the
-[decision table](docs/architecture/adr-component-authoring-model.md#1-需要拍板的事项)
-and §11.5 together. Rows without an explicit decision keep their existing
-authority. Neither PR #233 nor #237 is an implementation plan. No migration,
-feature retirement, portable execution or 3D work starts on merge.
+The following experiments inform the review. Their unfinished stages are
+removed from the proposed execution sequence. See the [prior handoff](docs/progress/component-input-output-t1-closeout.md)
+and [disposition of prior designs](docs/architecture/adr-component-authoring-model.md#4-逐项审视已有设计).
 
 ### 11.1 Component I/O, Layer Operations, and Composition (`CIO` program)
 
-Authority: [Component inputs, outputs and composition ADR](docs/architecture/adr-component-input-output-composition.md) and [source audit](docs/progress/component-input-output-audit.md).
-
-| Work item | Status | Evidence and boundary |
-| --- | --- | --- |
-| `CIO-ARCH` (`CIO-001`, `CIO-003`, `CIO-008`, `JA-001`, `JA-002`) | `accepted` | PR #221 merged at `main@5791cdc107db7fec9d243bc747f13e455a99954b`; [review correction](docs/governance/component-contract-review-correction.md). Freezes public 操作/事件 vs private 图层操作, host Property ownership, JA-001/JA-002 boundaries, and future child-contract preservation/explicit Event re-export. |
-| `CIO-T1` (incl. `CIO-T1-BROWSER`, `CIO-T1-DELIVERY`, `PR222-R1`) | `accepted` | PR #222 merged at `main@370981cadb0089cb3b27e8bcec6b245fa119d36b` (PR CI #1234, Component Editor Browser Checks #187; exact-main CI #1235, Deploy #354, Pages Browser Smoke #345). Aligns public 操作 vs private 图层操作 UI, read-only Action/Event schema display, source-matched raster decoding, and atomic Property reference reconciliation ([T1 handoff](docs/progress/component-input-output-t1-contract-ui.md), [browser fixtures](docs/progress/component-input-output-t1-browser-fixtures.md), [delivery](docs/progress/component-input-output-t1-delivery.md), [review fix](docs/progress/component-input-output-t1-review-fix.md), [closeout](docs/progress/component-input-output-t1-closeout.md)). |
-| `CIO-T2` (`CIO-004`, `CIO-005`) | `not-started` | Editor Layer Operation owner/scope/kind/input validation, transient test preview overlay, stale-run cancellation fence, and explicit one-command atomic apply. Q2 may replace this batch only after approved, verified retirement of every execution and write-back path. Otherwise require separate authorization and evidence under [ADR §7](docs/architecture/adr-component-input-output-composition.md#7-migration-order-and-acceptance-boundary). |
-| `CIO-T3` (`CIO-006`, `CIO-007`) | `not-started` | Narrow Scene `Behavior = Trigger -> Effect` authoring, canonical/compatibility single-route migration, and typed payload-to-argument mapping. Under the §11.5 proposal, assess legacy conflicts at T, prove single dispatch at S, and gate device arguments at V. Cross-node Component arguments need a separate addressing decision. |
-| `CIO-T4` (`CIO-008` composition) | `not-started` | Nested reusable Component Layer, read-only child contract consumption, parent-private child Event triggers, and explicit parent Event re-export. P adds recursive closure and two-instance isolation as acceptance conditions. |
+[PRs #221–222](docs/architecture/adr-component-input-output-composition.md)
+separated public intent from private edits. Retain the distinction between a
+fact, a user request and a result (JA-001/002). The cited tasks require no
+Layer Operation trial, public method protocol or recursive component model.
+CIO-T2–T4 are not prerequisites.
 
 ### 11.2 Component Authoring Runtime (`CAR` program)
 
-Authority: [Component-authored private Update runtime ADR](docs/architecture/adr-component-authored-update-runtime.md) and [review correction](docs/governance/component-authored-update-review-correction.md).
-
-| Stage | Status | Evidence and boundary |
-| --- | --- | --- |
-| `CAR-ARCH` / `CAR-0` | `accepted` | PR #223 merged at `main@fade11782b8dc8a3c36b4f869a2197d3e91a7fd1` after PR #221 (`5791cdc`); [handoff](docs/progress/component-authored-update-runtime-arch.md). Freezes the three-role direction (fixed Engine, Component Workbench private Model/Update authoring, public-contract Scene consumption) and JA-001/JA-002 PumpSwitch obligations. Approves no executable schema or runtime capability. |
-| `CAR-1` | `not-started` | Independent Portable Component Execution ADR required before CAR runtime/editor/package work. It must settle unknown/usable input delivery and lifecycle, one Model/commit boundary, presentation composition ordering, generation fencing, optional public outcome route, sandbox/ABI/capability budgets, and versioned admission. |
-| `CAR-2`–`CAR-4` | `not-started` | Narrow production-runtime prototype (`CAR-2`), Component Workbench Logic authoring (`CAR-3`), and portable component/work/standalone parity (`CAR-4`) remain gated behind `CAR-1` acceptance. |
-
-Q5 would replace the scheduled private-program path with evidence from real
-author tasks. [CAR obligations by batch](docs/architecture/adr-component-authored-update-runtime.md#cam-arch-review)
-apply even if the same scenarios need no script. A portable Event needs its
-own accepted execution contract before S. If it takes on any CAR-1 duties,
-the corresponding amendment must be explicit. Retain the existing CAR-1
-prerequisites until then. No CAM-5 or QuickJS dependency is scheduled.
+[PR #223](docs/architecture/adr-component-authored-update-runtime.md)
+explored private Model/Update programs. M needs presentation phase and V
+needs a temporary input. Neither justifies CAR-1–4, a scripting milestone,
+an ABI or a general message scheduler.
 
 ### 11.3 Scene DSL Text-First Authoring (`DSL-AUTH` program)
 
-Authority: [Scene DSL text-first authoring proposal ADR](docs/architecture/adr-scene-dsl-text-first-authoring.md) and [SCADA DSL v1](docs/architecture/scada-dsl-v1.md).
-
-| Stage | Status | Evidence and boundary |
-| --- | --- | --- |
-| `DSL-AUTH-ARCH` (`DSLA-R1`–`R10`) | `accepted` | PR #224 merged at `main@1c7e4f604ea666b4cf2a67370cfe5dfde18c6f16` (exact-main CI #1238, Deploy #355, Pages Browser Smoke #346). Establishes the verified source baseline (`src/scene/scada-dsl*.ts` has no production UI/persistence/editor-Preview consumer) and freezes the staged work order without amending DSL v1 or M9A1.4. |
-| `DSL-AUTH` §3 step 1 | `not-started` | Requires separate authorization. Decide Q6 (selector or text first) and Q7 (host mapping or versioned Scene selection), then wire existing DSL v1 (`$self` / `$device`) into Scene authoring, `scadaSemantics` persistence, editor Preview, primary-device selection, and one-command undo. |
-| `DSL-AUTH` §4 / §5 extensions | `not-started` | Named device slots (`$pump1`) and typed Event payload references (`$event.<field>`) remain candidate extensions requiring observations after §3 step 1 and independent ADRs with versioned migration. V would first scope payloads to device arguments only. Preserve v1 rejection fixtures. |
+[PR #224](docs/architecture/adr-scene-dsl-text-first-authoring.md)
+examined text authoring. Keep that priority. Drop the one-device integration
+step. Test references to two independent devices in T. Scope an argument
+to a single user submission in V. No slot mechanism or common expression
+framework is assumed.
 
 ### 11.4 UI rollout and product-polish status
 
-The 2026-09-10 UI review delivers a [source audit](docs/design/ui-audit-2026-09-10.md), a corrected [industrial Designer UI specification](docs/design/industrial-designer-spec.md), and a [rollout plan](docs/design/industrial-designer-rollout.md). Its A–F work packages are delivery batches, not new architecture milestones:
+The 2026-09-10 UI review includes a [source audit](docs/design/ui-audit-2026-09-10.md), a corrected [industrial Designer UI specification](docs/design/industrial-designer-spec.md), and a [rollout plan](docs/design/industrial-designer-rollout.md). Its A–F work packages track UI delivery.
 
 - `B1`–`B3` (transactions, save/leave, mode/selection scope), `C1`/`C2` (tokens/primitives, shared [StudioShell](docs/progress/ui-c2-studio-shell.md) in PRs #194/#195), and `D1` ([Scene Navigator and Palette search](docs/progress/ui-d1-scene-navigation.md) in PRs #196/#197) are merged on `main`.
 - The [Web editor simplification](docs/design/web-editor-simplification.md) and [Component editor redesign](docs/design/component-editor-redesign.md) are merged on `main`, followed by targeted dogfooding polish batches:
@@ -831,12 +486,11 @@ The 2026-09-10 UI review delivers a [source audit](docs/design/ui-audit-2026-09-
   - [Attribute / Property contract compact row editing](docs/progress/product-polish-contract-compact-rows.md)
 - `D2`/`D3` and `E`/`F` remain outstanding.
 
-The current product phase prioritizes stabilizing 2D Component Creation and Scene Editing before resuming `M10A` closeout. Preserve accepted M6–M9, M6.3P1, and M10-R0 ([closeout record](docs/progress/m10-r0-closeout.md)) boundaries: do not reopen flattened `props`, Attribute binding, hidden package installation, standalone authoring state, a second renderer/runtime authority, or M10B+ contracts through incidental polish work.
-
 ### 11.5 2D Component Authoring and Scene Editing stabilization sequence
 
-The 2D baseline remains in effect. PR #232 merged at `54db6f8`. Its
-2D-1D work still needs separate acceptance evidence.
+Prior 2D evidence is recorded below. PR #232 merged at `54db6f8`.
+2D-1D still lacks separate acceptance evidence. These results do not
+establish support for the proposed authoring model.
 
 | Stage | Batch | Status | Scope and acceptance boundary |
 | --- | --- | --- | --- |
@@ -844,127 +498,73 @@ The 2D baseline remains in effect. PR #232 merged at `54db6f8`. Its
 | Stage 1 | `2D-1C` Component Anchors authoring | `accepted` | PR #231 merged at `main@5848a2e`; exposed the `连接点` contract tab with four-side presets/validation and added interactive 2D canvas anchor visualization, pointer-drag positioning, and keyboard nudging ([handoff](docs/progress/product-polish-component-2d-anchors.md)). |
 | Stage 1 | `2D-1D` Declarative Visual Rules & Animations UI | `implemented` | Component Workbench dedicated `规则` and `动画` layer inspector tabs for M9 Attribute/Property-aware `visual.rules` (including managed SVG tag targets and Attribute reference reconciliation) and `visual.animations` (all 5 kinds) with single-command history ([handoff](docs/progress/product-polish-component-2d-rules-animations.md)). |
 
-**Until an explicit sequencing decision**, Stage 2 (T2 and component polish),
-Stage 3 (Scene D2/D3, Workspace E, simulation and DSL-AUTH step 1 with T3
-alignment) and Stage 4 (F) remain `not-started`. The following is the proposed
-replacement order for the affected work. Each row requires separate scope,
-authorization and evidence. Each letter identifies a reviewable 2D delivery within this gate.
+### Proposed order for new product work
 
-| Batch | Status | Prerequisite | Deliverable and stop condition |
+Start with the smallest complete drawing. Add only what the next task
+cannot express. Each row is a separately reviewable outcome. The order is
+a recommendation. Dependencies below describe actual needs. Nothing in
+the table starts without a separate implementation scope and authorization.
+
+| Task | Status | Requires | Author-visible outcome and evidence |
 | --- | --- | --- | --- |
-| R · Compatibility | `not-started` | Decide A01–A08 and Q2. List current and reserved format versions. Explicitly accept the narrow 2D validation prerequisite under [M10 sequencing](docs/governance/m10-3d-delivery-governance.md#pr-graph). | Preserve R0 admission at every entry. Require renderer-free contract checks, recoverable old assets and T2 safeguards or complete retirement. No broader M10C split. |
-| T · Tank | `not-started` | R, Q1/Q3/Q6/Q7, observation delivery and minimum format decisions. Stay within M6.3P1 while Q4 is open. | Wire existing single-device DSL v1 reads, structured save, undo, simulation and Preview before continuous geometry, text and thresholds. Prove a fresh export with no false reading or changed legacy route. |
-| M · Pump and gauge | `not-started` | T, units and time contract. | Verify variable speed, transition retargeting, invalidation and old animation parity with a fixed clock. Measure idle work, decoding and release. Stop on timing drift or resource leaks. |
-| S · Start/stop | `not-started` | T plus accepted portable Event, authorization and single-route decisions. Independent of M. | One valid release produces one request. Validate order, permissions, fresh feedback, legacy routing and cancellation. No device writes from previews or replay on reconnect. |
-| V · Setpoint | `not-started` | S, completed DSL-AUTH §3 step 1, authoring observations and a separately accepted payload/semantics version. | Deliver explicit target, argument and unit mapping with the gesture. No silent payload loss, conversion or submission on cancellation. |
-| P · Pump station | `not-started` | M, S, V and recursive contract/package decisions. | Deliver CIO-T4 composition and both distribution paths. Reject incomplete closure, identity leaks and stale callbacks. |
-| F · 2D acceptance | `not-started` | Approved scope above plus retained Stage 2/3 polish and browser evidence. | Prove the local-first creation → SVG/rules/animation/anchors → canvas preview → ready → place/connect/bind/preview → save/reopen/export → fresh standalone path in Chromium and Firefox. A separate decision is needed to resume M10A closeout. |
+| D · Decorative arrow | `not-started` | Review of the proposed boundaries | Draw, place twice, edit, undo, reopen and export. Open the same work with no device catalog. Reuse existing drawing support where it suffices |
+| T · Tank | `not-started` | A placeable drawing, external read capabilities and O1 | Author a continuous expression and threshold. Use a literal then a second device for the limit. Change, lose and restore either input independently. Save the author’s expressions and diagnose a bad reference |
+| M · Variable-speed pump | `not-started` | A numeric input as in T and a display clock | Express a visible rate. Check speed changes, pause, unknown input and local phase against fixed times. No control capability needed |
+| I · Start request | `not-started` | A usable feedback input, a provider that authorizes an operation and O2 | Read from one device and target another. Inspect the destination in Preview. Check one deliberate activation, cancellation, refusal and separate readback. Independent of M |
+| V · Typed setpoint | `not-started` | I, a typed operation and O3 | Confirm 32.5 Hz while observing a separate measured value. Check type, unit, bounds, changed feedback and no replay |
+| P · Reusable station | `not-started` | T, I, V and O4 | Reuse one definition at two sites with different device groupings. Inspect and change selected references. Check independent failures, controls and delivery. No dependency on nested components or M |
 
-Keep component multi-select, batch properties and canvas polish independent.
-Retain Scene name/background, `PropertyRow`, Inspector search and mixed values
-(D2/D3), Workspace work/component CRUD, search and diagnostics (E), and live
-Preview simulation controls. Assess existing work against the original
-acceptance conditions. Scripts are not a prerequisite for F.
+[O1–O4](docs/architecture/adr-component-authoring-model.md#5-待拍板事项)
+cover partial operation, copied targets, concurrent feedback and the depth
+of reuse. Resolve each before its first affected delivery. Each task carries
+its own artifact, validation, authoring and negative tests. A separate
+compatibility or generic infrastructure project is unnecessary.
 
-**Next eligible action** is to review [CAM-ARCH](docs/architecture/adr-component-authoring-model.md),
-record the owner choices and scope R separately. The fallback for each
-undecided item is in §1 of that ADR.
+**Other 2D work** stays independently scoped. Preserve the outstanding
+multi-select, batch editing and canvas polish, Scene name/background,
+Inspector search and mixed values (D2/D3), Workspace CRUD, search and
+diagnostics (E), and Preview simulation tasks. F assembles evidence for
+the approved 2D scope. It neither requires old-format parity nor advances
+M10A. Revisit M10 only by separate decision.
+
+**Next eligible action** is independent review of the proposal, including
+any missing provider capabilities and the open choices. If approved, scope
+D by checking which drawing and delivery steps already work. Do not
+implicitly begin D or the other tasks.
 
 ---
 
 ## 12. Verification policy
 
-A milestone is not accepted merely because TypeScript compiles.
+For this documentation review, trace each task from the author's input
+through its owner to the visible result or external call. Check failure
+cases, references, status consistency and the Markdown-only diff. Build
+and lint results describe the current experiment.
 
-Use the narrowest relevant verification set:
+For later authorized work use the [2D evidence matrix](docs/acceptance/cam-2d.md).
+Use production exports and actual editor output. Record revision, command,
+result, risks and remaining work. Exercise malformed and unsupported
+content, bounded resources, isolated loading and failure without partial
+replacement. No historical conversion fixtures are part of these tasks.
 
-- deterministic model/runtime scripts for semantic behavior;
-- CI Build + runtime/model checks + Lint;
-- deployed Pages smoke when browser/UI/public distribution behavior changes materially;
-- storage migration fixtures when persistence formats change;
-- publication contract and PostgreSQL/API integration when remote publication behavior changes;
-- component-package fixtures for codec/transfer/persistence/activation;
-- runtime-adapter fixtures for lifecycle/reconnect/fencing/no-replay;
-- registry-scoped Scene fixtures for isolated validation/migration;
-- work-package fixtures for exact dependency closure and fail-closed validation;
-- browser-transfer fresh-browser fixtures;
-- standalone-runtime package/session fixtures;
-- portable visual-resource fixtures;
-- canonical persisted-semantics fixtures.
-
-For the §11.5 proposal use the [2D component acceptance table](docs/acceptance/cam-2d.md).
-Keep old and new expected results separate. Use production exports, actual
-editor output and clean hosts. Simulated observations and recorded requests
-cannot establish field behavior. Require failure recovery and exact-revision
-evidence for each batch before a separate closeout.
-
-The accepted M9 verification baseline includes:
-
-- schema migration fixtures proving Attribute vs Property authority classification;
-- explicit ambiguous-legacy behavior tests;
-- Attribute-binding rejection/absence tests;
-- runtime tests proving telemetry cannot mutate Attributes;
-- Renderer/Action tests proving one effective Property snapshot and separate Attribute context;
-- component/work package compatibility fixtures;
-- fresh-browser standalone proof that authored Attributes survive while runtime Properties drive visual state.
-
-The accepted M6.3P1 verification baseline includes:
-
-- deterministic SVG sanitization/target-identity fixtures;
-- malformed/unsafe SVG fail-closed fixtures;
-- import/replace + undo/redo + save/reload browser proof;
-- component/work package resource-closure proof with no persisted `blob:` or hidden remote dependency;
-- fresh-browser/standalone proof that authored SVG target state survives distribution;
-- deployed Pages smoke that performs a real local-file SVG import and verifies an internal target edit in preview.
-
-M10 gate acceptance follows `docs/acceptance/m10-3d-acceptance-matrix.md`. In particular:
-
-- R0 requires proof that imported/current portable definitions cannot execute Action source and that normal declarative component activation works end to end;
-- schema/package stages require versioned migrations and malformed-input/resource-closure fixtures;
-- runtime/presentation decoupling requires the accepted M9 parity suite and 2D browser regression evidence;
-- 3D stages require named Chromium/Firefox, fresh-browser, bundle, resource-disposal and measured reference-scene evidence;
-- quantitative 3D budgets are fixed by M10A measurements, not invented after implementation.
-
-Prefer explicit deterministic state/snapshots over timing-sensitive renderer inspection whenever possible.
-
----
+For UI or renderer changes add deterministic semantic tests and the
+specified Chromium and Firefox evidence. For affected distribution paths
+open the exported work in a fresh host. Distinguish simulation, actual
+platform behavior and deployed verification. Tests for other programs
+stay with their respective gates, including the [paused M10 matrix](docs/acceptance/m10-3d-acceptance-matrix.md).
+Compilation alone cannot establish product acceptance.
 
 ## 13. Current non-goals / reopening conditions
 
-Do not reopen accepted M6–M9 boundaries through unrelated expansion:
-
-- production publication-backend provisioning while M6.7B3 remains deferred;
-- speculative MQTT/WebSocket/HTTP/SSE/vendor adapter implementation;
-- protocol-specific Component, Scene or work-package fields;
-- outbound command replay/exactly-once claims without protocol idempotency support;
-- executable `implementationDraft`;
-- portable user Actions/Events without an accepted executable contract;
-- automatic remote dependency fetching;
-- hidden local installation of bundled runtime dependencies;
-- runtime authoring/persistence in standalone mode;
-- editor mock telemetry in standalone mode;
-- broad asset-manager/media-library UX beyond M6.3P1's local component asset import/replace flow;
-- component marketplace/catalog expansion;
-- large starter component catalogs without a concrete product requirement;
-- unrestricted JavaScript;
-- arbitrary DOM / React / Konva authored access;
-- full vector illustration/path-point tooling beyond M6.3P1's narrow safe SVG tag presentation editing;
-- collaborative editing.
-
-CAM-ARCH review grants no general author language, second semantic writer,
-portable Action/Event activation, hidden script execution, speculative
-protocol or M10 version assignment. Preserve the current interpreters and
-authored source until approved migration, recovery and exit evidence exists.
-
-M10 additionally does not authorize:
-
-- nullable 3D fields added to Scene v8 or a mixed 2D/3D canvas;
-- a second 3D Property/DSL/data-source/Action/standalone runtime;
-- WebGPU-only rendering;
-- arbitrary Three object or shader access from authored content;
-- external GLB/texture fetching;
-- general mesh modeling, BIM/IFC/CAD import, physics, WebXR or process simulation;
-- automatic collision-aware pipe/cable routing;
-- 3D production dependencies or persistence before their active gate.
-
-These are deferred or separate concerns, not rejected forever.
+- No product implementation, retirement, schema assignment, editor or
+  runtime activation in this review.
+- No device registry, polling or protocol stack, freshness service,
+  permission system, delivery guarantees, command replay, rule engine,
+  cross-device transaction or industrial controller in DSJ.
+- No general scripting, automatic behavior chaining, common DSL framework,
+  mandatory nested components, speculative caches or visual rule builder.
+  Revisit only against a task that demonstrates the need.
+- No publication backend provisioning, marketplace, collaborative editing,
+  broad media library, full vector editor or expanded catalog.
+- No mixed 2D/3D schema, second runtime, 3D dependencies, modeling, physics,
+  camera persistence or M10 gate change.
