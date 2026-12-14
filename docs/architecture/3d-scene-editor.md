@@ -176,6 +176,12 @@ components that do not support the active work kind.
 Existing 2D component size and normalized anchor geometry migrate into the 2D
 presentation. The migration must preserve current Scene v8 behavior.
 
+The [2D component review](adr-component-authoring-model.md#6-准入与迁移)
+does not allocate Component Package v3 or Work Package v2 to a different
+format. Coordinate any new 2D envelope with the M10 migration and existing
+readers before assigning a number. The isolated draft is not production
+admission.
+
 ### Visual3D v1
 
 The first 3D presentation supports:
@@ -230,6 +236,11 @@ PresentationRegistry
 Scene and package validation uses the contract registry and never creates a
 dummy renderer. A host can validate a portable artifact even when that host
 does not load either renderer.
+
+Removing the 2D validation placeholder is a possible narrow prerequisite
+under the [sequencing rule](../governance/m10-3d-delivery-governance.md#pr-graph).
+It requires explicit approval and does not begin M10C or satisfy its
+[registry, parity and browser evidence](../acceptance/m10-3d-acceptance-matrix.md#m10c-acceptance).
 
 ### RuntimeSceneProjection
 

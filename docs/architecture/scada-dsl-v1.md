@@ -49,7 +49,6 @@ Example:
 
 ```text
 $self.level = $device.level
-$self.reset()
 ```
 
 `$self` does **not** expose public Attributes as runtime binding targets. An authored Attribute such as `runningColor` cannot become writable merely because the component implementation reads it.
@@ -66,14 +65,14 @@ The compiler/type checker must reject it as a non-Property target.
 
 `$device` means the one device bound to the current component instance.
 
-SCADA DSL v1 deliberately adopts a **one component → one bound device** authoring model. Device identity belongs to Scene structure, not DSL source text.
+DSL v1 resolves one primary device **relative to the component instance**.
+[Scene v8](../../src/scene/schema.ts) carries no `boundDeviceId`. The host
+supplies the concrete binding. The [standalone core](../../src/features/runtime/standalone-work-runtime-core.ts)
+accepts `resolvePrimaryDevice(node)` and checks required host capabilities.
 
 ```text
-component instance
-    ↓ boundDeviceId
-one device
-    ↓
-$device
+$device.pressure → primary-device reference + pressure
+                 → host resolves the current binding for this node
 ```
 
 Changing/rebinding the component's device must not require textual replacement inside the DSL.
@@ -106,11 +105,12 @@ $self.pressure = $device.pressure
 $self.running = $device.running
 ```
 
-Action request (existing call syntax):
+A Component Action request belongs inside a Behavior.
 
 ```text
-$self.reset()
-$device.start()
+if $device.fault {
+    $self.flash()
+}
 ```
 
 Component Event interaction block retains the existing `on` concept, now using the reserved context roots:
@@ -121,7 +121,9 @@ on $self.startRequested {
 }
 ```
 
-The structured Scene model remains authoritative for the resolved component/device identity behind these readable references.
+The structured plan preserves the relative reference. Each v1 `on` block
+lowers to one device Action. The host supplies the concrete device identity
+and dispatcher. A standalone Action call has no trigger and fails lowering.
 
 ---
 
@@ -286,6 +288,11 @@ Component-private visual rules are a different execution/authoring context. They
 
 The exact private-rule surface is not frozen by this document.
 
+[CAM-ARCH](adr-component-authoring-model.md#5-场景接线) does not add a
+freshness function, visual target, event payload or child path to v1.
+A private visual expression and a Scene expression may share pure operations
+while retaining separate reference scopes.
+
 ---
 
 ## 7. Capability discovery
@@ -329,7 +336,10 @@ $device.pressure
 
 must resolve/lower to structured semantic references before persistence/runtime execution.
 
-For `$device`, the stable identity comes from the component instance's device binding plus the selected device capability, not from persisting a fragile text symbol.
+The persisted reference to `$device` retains the relative scope and capability.
+Storing a selection or role key on a Scene requires an accepted version change.
+Old `external` references remain explicitly addressed compatibility inputs.
+A new primary binding cannot silently remap them.
 
 Existing accepted rule remains:
 
@@ -379,6 +389,11 @@ Newline and `;` are statement separators where the grammar is not already delimi
 
 This is a surface grammar baseline, not a parser-generator specification. Operator precedence and the already accepted scalar/arithmetic/boolean expression model remain defined by implementation/tests unless changed by a later explicit architecture decision.
 
+The grammar describes parsing. [Semantic lowering](../../src/scene/scada-dsl-semantics.ts)
+also enforces the trigger and target restrictions in §2. Action-only
+branches trigger local operations on entry. Declarative branches must cover
+the same Property targets, including a fallback arm, without mixing Actions.
+
 ---
 
 ## 10. Migration from the exploratory M6.5 surface
@@ -390,6 +405,8 @@ The parser/compiler migration must be explicit.
 | `component.state` | `$self.state` |
 | `device.pressure` | `$device.pressure` |
 | `outlet.pressure` arbitrary external symbol | not supported in v1 |
+| `$pump1.pressure` or any other device root | rejected by the v1 parser and absent from completion |
+| `$event.hz` | rejected in v1, including within `on` |
 | `if x then a else b` expression | removed |
 | `if x { ... } else { ... }` | retained |
 | optional `;` / newline | retained |
@@ -403,9 +420,9 @@ Editor-only stored exploratory DSL source, if any, must either be migrated delib
 
 ## 11. M9 implementation boundary
 
-This contract is frozen before M9A2 editor UI work.
-
-Execution order:
+The following order records the M9 design sequence. Actual editor wiring
+is tracked separately in [DSL-AUTH §3](adr-scene-dsl-text-first-authoring.md#3-proposed-order-of-work).
+Its absence does not change the M9 parser contract.
 
 ```text
 M9A1.0
@@ -415,9 +432,16 @@ M9A1 schema / Scene migration work
         ↓
 parser / analyzer / lowering migration to $self / $device + case
         ↓
-M9A2 editor / completion UI consumes the frozen language
+M9A2 Attribute / Property editor split
         ↓
 M9B1 runtime proves Property-only mutation authority
 ```
 
 Do not build production completion/editor UI around the old `component` / arbitrary source-symbol syntax.
+
+Keep the [M9A1.4 fixtures](../progress/m9a1.4-dsl-symbol-contract.md) for
+reserved roots, one source, completion, invalid Attribute targets and
+one device call per `on`. [Semantics v1](../../src/scene/scada-semantics-persistence.ts)
+admits only `component-property` and `source-property` references. Even if
+V later adds payload-bearing arguments, old readers must reject new references.
+Any extension needs a versioned codec, malformed-input tests and rollback.

@@ -32,7 +32,7 @@ This split is intended to keep a small set of generic industrial components reus
 
 ## 1. Problem
 
-The current component model uses `Properties` for values with different authority and lifecycle characteristics.
+Before M9, the component model used `Properties` for values with different authority and lifetimes.
 
 For a pump, these two groups are not equivalent:
 
@@ -122,6 +122,11 @@ Component implementation / visual rules
 
 There is no runtime telemetry layer in this resolution chain.
 
+For a new tank, fixed display thresholds can be Attributes. A threshold
+supplied by a device remains a Property. In particular, the existing
+[example](../../src/persistence/sample-tank.ts) exposes `alarmThreshold` as a
+bindable Property. A migration cannot silently turn it into fixed styling.
+
 ---
 
 ## 3. Property semantics
@@ -174,12 +179,20 @@ effective Component Property snapshot
 component implementation
 ```
 
-The exact persistence field names and layering remain an implementation decision, but the Attribute/Property authority boundary is normative.
+Scene v8 persists `attributes` and `propertyFallbacks` separately. Live values,
+observation evidence and temporary preview overrides stay in the host session.
 
 Equal effective values can conceal first confirmation or input loss. The
 host/integration must supply the declared unknown/usable distinction; a
 Property-change callback cannot reconstruct it. This preserves accepted
 fallback semantics and does not add a generic telemetry-quality subsystem.
+
+The [CAM-ARCH observation contract](adr-component-authoring-model.md#2-组件与观测)
+proposes one host commit for values and their source evidence. Derived
+measurements and child inputs carry validity and the earliest applicable
+expiry through explicit mappings. A literal fallback can support decoration.
+It cannot certify a measurement. Q1 leaves the author-facing representation
+open. This proposal adds no field to the accepted M9 schema.
 
 ---
 
@@ -216,6 +229,11 @@ private visual layers
 ```
 
 The SCADA Workbench must not bind telemetry directly to `faultColor` merely because the renderer eventually consumes that value.
+
+In the proposed tank flow, a valid zero hides the liquid and still shows
+the zero reading and low alarm. Loss of the level input instead hides both
+liquid and alarm and identifies the missing reading. A missing monitored
+threshold invalidates its comparison independently of a usable level.
 
 This preserves the existing encapsulation rule:
 
@@ -304,6 +322,10 @@ Events
 
 The editor can generate ordinary configuration controls from `attributes` and point/value-binding controls from `properties` without component-type-specific branching.
 
+The proposed inspector distinguishes authored fallback, simulated values
+and observed values. A designer can test loss without saving an override
+or obtaining permission to send a command.
+
 ---
 
 ## 7. Component Workbench model
@@ -326,6 +348,10 @@ body.fill <- running ? runningColor : stoppedColor
 Expressions, visual rules, animations, and controlled implementation code may read both Attributes and Properties, but only Properties participate in ordinary scene runtime data binding.
 
 This distinction belongs in the component schema/SDK itself, not merely in Inspector presentation.
+
+New visual targets must resolve each source by namespace and stable identity.
+Rename or removal reconciles all affected references in one undoable edit.
+Private outputs never feed back into semantic inputs.
 
 ---
 
@@ -422,6 +448,11 @@ The migration slice must include at least:
    - prove runtime binding cannot target an Attribute;
    - prove legacy starter/user components migrate deterministically;
    - prove export/import and standalone runtime preserve the split contract.
+
+For future CAM conversions also compare loss, equal-value recovery and
+the old threshold binding across the [T flow](../acceptance/cam-2d.md).
+Preserve the original and stop on ambiguous ownership. The historical M9
+classification evidence alone cannot establish these new behaviors.
 
 ---
 

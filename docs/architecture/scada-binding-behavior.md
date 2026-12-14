@@ -96,7 +96,10 @@ This preserves the established rule:
 
 ## 3. Three scene-level binding families
 
-The current direction is to separate ordinary SCADA behavior into three binding families.
+Keep all three families. The examples below illustrate the relationships.
+For executable source use [DSL v1](scada-dsl-v1.md), with `$self` and
+`$device` only. [CAM-ARCH §§4–5](adr-component-authoring-model.md#4-提交与反馈)
+proposes a delivery order without merging the families.
 
 ### 3.1 Value Binding
 
@@ -138,6 +141,11 @@ inputs → value
 
 It has no device-side business side effect.
 
+For monitored inputs, track the validity of the condition and selected
+branch together with the result. A fallback released by invalidation remains
+a fallback. No visual target, gesture or child outcome can supply an
+observation. An invalid condition cannot manufacture a confirmed false value.
+
 ### 3.2 Behavior Binding
 
 Maps a local data transition/condition to a **Component Action**.
@@ -169,15 +177,9 @@ resetVisual()
 
 The runtime must distinguish a continuously true condition from a transition so that repeated telemetry values do not accidentally replay a one-shot Action on every update.
 
-The normal UI may expose simple trigger semantics such as:
-
-```text
-when condition becomes true
-when value changes
-when condition is true
-```
-
-without forcing users to learn edge/stream terminology.
+Preserve the initial selected branch and subsequent branch entries.
+Re-evaluating the same branch, including on a same-valued renewal, must
+not replay the Action. Settle Value Bindings before invoking it.
 
 ### 3.3 Interaction Binding
 
@@ -199,6 +201,12 @@ pump.startRequested
 ```
 
 A reusable component should not need to know which real device it controls. It emits a semantic Event; the scene binding decides which device/platform Action receives it.
+
+Current canonical routing consumes the Event name. [The attachment](../../src/runtime/preview-scada-semantics.ts)
+does not pass its payload to the session, and [dispatch](../../src/runtime/device-action-dispatcher.ts)
+returns no device outcome. S tests a request with no arguments. V requires
+a versioned mapping from this occurrence to a specific typed argument.
+Preserve intent on the host and update the indicator only on valid feedback.
 
 ---
 
@@ -226,6 +234,11 @@ current canonical persistence uses resolved structured semantics. Users should
 not be required to memorize or manually type identifiers.
 
 The editor should provide direct insertion via selection, search, click, or drag.
+
+[CAM-ARCH Q6](adr-component-authoring-model.md#1-需要拍板的事项) asks which
+entry to present first. Both must lower into one validated plan. An
+unrepresentable expression may be inspected or explicitly replaced, never
+silently simplified by switching views.
 
 ---
 
@@ -317,6 +330,13 @@ the response to that Event. The update may change private transient state and
 produce effect requests; it cannot directly overwrite semantic Properties or
 authored Attributes. The host owns validation, publication and effects.
 
+In the proposed S/V order one input batch yields one settled snapshot
+and bounded pending records. Finish notifying subscribers before processing
+nested Events, child calls or callbacks. Revalidate each queued request
+against current permission, target, observation and generation without
+recomputing the intent. Failure after handoff cannot roll back the device.
+Keep candidate values transient and separate from returned measurements.
+
 ---
 
 ## 7. State ownership
@@ -388,7 +408,16 @@ trigger semantics
 
 Only the primary device context normally changes.
 
-If the target device exposes a compatible model/TD contract, rebinding can be automatic. The editor should surface only missing/incompatible capabilities.
+A copy needs a fresh node ID and a confirmed compatible mapping. Resolve
+relative references together after successful preflight. On failure retain
+the prior mapping, respecting any intervening loss. On success invalidate
+old observations and pending gestures, fence old callbacks and require new
+samples, even for equal readings. Never infer compatible units or meaning
+from matching field names.
+
+The [Q7 decision](adr-component-authoring-model.md#1-需要拍板的事项) concerns
+deployment mapping versus a versioned persisted selection. Scene v8 has no
+device ID field. Until explicitly extended, the host resolves the binding.
 
 ### 8.1 External references remain possible
 
@@ -401,7 +430,9 @@ relative primary-device references
 external explicit references
 ```
 
-Changing the primary device automatically rebinds the former. External references remain explicit and may require separate confirmation/remapping.
+Changing the primary device rebinds only relative references. Existing
+`external` references remain compatibility data with explicit targets.
+DSL v1 cannot author them. Named slots need a separate decision.
 
 ---
 
@@ -455,6 +486,10 @@ Renderer
 
 Named visual effects and base visual targets remain component-private implementation capabilities unless deliberately exposed through a component Property or Action.
 
+Preserve old composition on old assets. In the proposed T/M model, private
+presentation consumes committed inputs and may own a transition or phase.
+Drawing cannot feed a value back into the semantic plan or advance its clock.
+
 ---
 
 ## 11. Relationship to M6.5 Controlled Script work
@@ -475,6 +510,10 @@ The editor-only Layer Operation engine is now a separate accepted controlled
 execution path; see [its amended scope](adr-proposal-controlled-layer-methods.md).
 It neither integrates the general script protocol nor supplies portable public
 Action/Event execution. Future runtime execution still requires its own ADR.
+
+Q2 governs retention or verified exit of the private editor trial. Q5
+governs demand for portable author logic. A decision on one cannot authorize
+the other. The generic writable experiment cannot become another input store.
 
 The earlier experimental shape (not an authorized portable API):
 
@@ -543,6 +582,12 @@ Action, and Event → Device/Platform Action. Compiled claims currently suppress
 legacy auto-dispatch for a source node. Later unification must decide an
 explicit canonical extension/migration and retain one execution path, type
 validation and package-scoped standalone parity.
+
+For each mixed node, inventory active and suppressed routes **before**
+attaching a read or migrating a consumer. Preserve each effective path once.
+Flag suppressed paths for explicit review, keeping the original intact.
+Require a versioned decision before addressing another component with
+payload-derived arguments. Never replay requests on rebind or restart.
 
 Do not expand this direction into a generic rule engine, arbitrary script,
 timers/retries, unrestricted target/effect variants or Property-assignment
