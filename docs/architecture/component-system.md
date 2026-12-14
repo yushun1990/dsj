@@ -6,17 +6,19 @@
 placements need transforms. No empty input list, device context, event
 channel or program is a product requirement for an arrow.
 
-For a Tank, expose only the quantities the Scene must supply. The drawing
-owns the formula for column height and the meaning of its scale. For a
-button, expose a gesture's meaning, such as `requestStart()`. Its shape and
-hit region are private. The Scene wires that intent to a particular external
-operation. Neither the drawing nor its click handler has device access.
+Tank declares a measured level and a high limit. A Scene can supply a
+literal limit. Its measured level needs a suitable external reading. See
+[the input examples](adr-component-authoring-model.md#输入需要什么依据).
 
-A reusable Station can be a single drawing with several independent inputs
-and intentions. One Scene may read five devices, another three. The
-definition owns neither count. Nested components and public child methods
-would need an additional requirement, such as applying a shared pump
-drawing update to every station. See [O4](adr-component-authoring-model.md#5-待拍板事项).
+A pump can toggle its own legend. Its Scene can open a detail view on
+inspection and route an explicit start request to a PLC. Viewing a detail
+does not require the ability to start a device. The runtime keeps current
+view state out of the authored drawing.
+
+Station may be placed at two sites with five and three device identities.
+The author can also reuse an independently drawn Pump twice inside Station.
+Map each speed separately and keep device references in the Scene. This
+optional authoring task needs no child runtime. See [composition](adr-component-input-output-composition.md).
 
 Keep geometry, local editing, explicit connections, safe resource handling,
 and independent Preview. Keep rendering behind the presentation adapter.

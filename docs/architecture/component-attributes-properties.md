@@ -15,11 +15,23 @@ experimental answer to a different question.
 | Displayed height and warning text | Runtime evaluates Component formulas | Derived values cannot write into the measurement or trigger control |
 | Simulated level | Preview user | Explicitly simulated and absent from exported field data |
 
-A single source per input removes the need to reconcile competing stored
-values. Type, unit, range and feedback requirements still matter. A
-constant is useful for a design limit. A constant cannot prove a measured
-level. Inspect the actual expression and its source in place. Avoid two
-separate authoring modes for the same quantity.
+A component declares what an input means, its type, units and any necessary
+limits. State whether it requires an actual reading of that quantity. A
+high limit is a chosen comparison value, so the author may specify it.
+A literal `false` cannot tell us that a pump is stopped. Feedback from the
+drive can.
+
+For the measured inputs here, accept a suitable external member, directly
+or with a specific meaning-preserving conversion such as fraction to
+percent. Preserve unknown through the conversion. Merely mentioning a
+member in a formula that returns a constant proves nothing. Keep computed
+display values separate from claims about observations.
+
+Check this requirement at the input binding. A literal bound as a measured
+level makes the work invalid. A valid source reference unavailable in this
+environment affects only dependent results. The provider supplies current
+validity. See [the examples](adr-component-authoring-model.md#输入需要什么依据).
+No second input collection or runtime record of provenance is needed.
 
 ---
 

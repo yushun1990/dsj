@@ -16,7 +16,9 @@ sources. Add a lexical argument at the first typed submission, where
 No general `$event` object is necessary.
 
 The editor helps discover capabilities and types, inspect unavailable
-inputs, test an expression and preview the target without calling it.
+inputs, test an expression and preview an external operation without
+calling it. Copied expressions keep their explicit references visible for
+review. View changes such as opening a detail panel can run in Preview.
 Prefer preserving the authored expression over reconstructing it from a
 parallel configuration. A new configuration view needs task evidence,
 such as fewer wrong targets when changing a station. The proposal fixes

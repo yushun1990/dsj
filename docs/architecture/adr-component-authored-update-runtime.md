@@ -5,7 +5,9 @@
 **Which state must survive a frame?** A tank computes its appearance from
 current inputs. A turning rotor needs phase and elapsed display time for
 continuous speed changes. A frequency control temporarily holds a draft
-number while an independent measurement stays visible. An activation
+number while an independent measurement stays visible. A new reading
+does not cancel an absolute edit. A detail panel belongs to the viewing
+session and needs no external operation or message protocol. An activation
 needs only enough gesture state to distinguish release from cancellation.
 
 Keep those short-lived values local to the specific instance and purpose.

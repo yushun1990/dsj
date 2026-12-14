@@ -13,10 +13,14 @@ on requestStart() -> @["A/PLC7"].startPump1()
 
 This sketch has two independently chosen identities. Loss of the drive's
 feedback makes the button unavailable. Replacement of the PLC changes
-only the operation reference. A copied drawing can accidentally address
-the original PLC. [O2](adr-component-authoring-model.md#5-待拍板事项)
-compares the author's choices for a copied target.
+only the operation reference. A copy preserves both references. Show the
+source, destination, member and arguments together for deliberate review.
+Changing the source leaves the destination visible and unchanged. No hidden
+retargeting, persistent verification flag or extra confirmation is needed.
 
+- **View** a pump by opening its detail panel or toggling local visibility.
+  A navigation target belongs to the Scene. A trend uses external history
+  if available. None of these gestures invoke device control.
 - **Read** a current external fact or an explicit unavailable result.
   Compute display inputs without writes. Latest values from separate
   devices carry no common sampling guarantee. A condition changing cannot
@@ -25,9 +29,17 @@ compares the author's choices for a copied target.
   Check the local value, destination and parameter. The external service
   decides permission, concurrency, confirmation and execution. Keep the
   result separate from feedback. Never retry on reconnect or infer success.
+- **Set an absolute value** once on the original confirmation. A measured
+  change from 20 to 21 Hz does not invalidate 32.5 Hz. An adjustment based
+  on an observed 20 depends on that baseline. Neither recompute it silently
+  nor send a stale result. Operational concurrency stays with the provider.
 - **Release** the presentation's own listeners, edits and motion on teardown.
   No global event ordering, delivery queue or transaction manager is needed.
   An earlier result cannot update a new binding.
+
+Reject intrinsically invalid content. If a well-formed reference has no
+matching capability in this environment, report it at the instance and
+keep unaffected views available. See [O1–O4](adr-component-authoring-model.md#5-收口结论).
 
 External capability discovery can show a display name next to each stable
 identity. Search results, names and physical proximity never establish a

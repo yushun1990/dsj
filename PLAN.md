@@ -14,8 +14,8 @@ When this file and an older progress note disagree about the current execution g
 
 DSJ lets an author draw a reusable component, place it in a 2D Scene, connect
 it to external information, preview it and open that work on another host.
-An operator can see what is known and deliberately request an operation. A
-drawing with no device is already useful.
+An operator can inspect a view or deliberately request an external
+operation. A drawing with no device is already useful.
 
 **Current work is independent architectural review of CAM-ARCH.** Read
 [the six authoring tasks](docs/architecture/adr-component-authoring-model.md#1-六个任务)
@@ -94,10 +94,10 @@ Detailed evidence: `docs/progress/`.
 
 | Owner | State or operation | Example |
 | --- | --- | --- |
-| Component | Reusable meaning, appearance, local gesture and typed request definitions | A tank draws an input as a height. A control names a request for a frequency in Hz |
-| Scene | Instance placement, literal or expression for each input, explicit destination and arguments for each request | A drive supplies feedback while a separate PLC exposes the operation |
+| Component | Input meaning and any requirement for field feedback, appearance, local gestures and typed requests | A tank draws an input as a height. A control names a request for a frequency in Hz |
+| Scene | Placement, a suitable source for each input, explicit view or operation destinations | A drive supplies feedback while a separate PLC exposes the operation |
 | Editor | Source edits, diagnostics, undo, isolated simulation | Inspect every read and operation affected by a device change |
-| Runtime | Evaluate the supplied facts, display the result, keep only local interaction and motion state, submit a deliberate request at most once | A pending 32.5 Hz edit leaves the measured 20 Hz on screen |
+| Runtime | Evaluate supplied facts, manage the active view and local presentation state, submit a deliberate operation at most once | A pending 32.5 Hz edit leaves the measured 20 Hz on screen |
 | External facilities | Identity, capability meaning, current usable values or invalidation, permissions, execution and outcomes | A request can be refused. Only new feedback updates a measured value |
 
 See [execution boundaries](docs/architecture/adr-component-authoring-model.md#3-责任边界).
@@ -453,6 +453,8 @@ and [disposition of prior designs](docs/architecture/adr-component-authoring-mod
 separated public intent from private edits. Retain the distinction between a
 fact, a user request and a result (JA-001/002). The cited tasks require no
 Layer Operation trial, public method protocol or recursive component model.
+Reusing a separately authored pump twice in a station can be handled at
+authoring time with explicit input mappings and ordinary display instances.
 CIO-T2–T4 are not prerequisites.
 
 ### 11.2 Component Authoring Runtime (`CAR` program)
@@ -498,27 +500,31 @@ establish support for the proposed authoring model.
 | Stage 1 | `2D-1C` Component Anchors authoring | `accepted` | PR #231 merged at `main@5848a2e`; exposed the `连接点` contract tab with four-side presets/validation and added interactive 2D canvas anchor visualization, pointer-drag positioning, and keyboard nudging ([handoff](docs/progress/product-polish-component-2d-anchors.md)). |
 | Stage 1 | `2D-1D` Declarative Visual Rules & Animations UI | `implemented` | Component Workbench dedicated `规则` and `动画` layer inspector tabs for M9 Attribute/Property-aware `visual.rules` (including managed SVG tag targets and Attribute reference reconciliation) and `visual.animations` (all 5 kinds) with single-command history ([handoff](docs/progress/product-polish-component-2d-rules-animations.md)). |
 
-### Proposed order for new product work
+### Capability audit and delivery sequence
 
-Start with the smallest complete drawing. Add only what the next task
-cannot express. Each row is a separately reviewable outcome. The order is
-a recommendation. Dependencies below describe actual needs. Nothing in
-the table starts without a separate implementation scope and authorization.
+**D · Decorative arrow** was an audit of the existing product at
+`52e8e79466be96f329b85332ea60112d17fc5675`. The [browser evidence](docs/acceptance/cam-2d.md#d-现有能力核对)
+covers drawing, two placements, independent rotation, one-step undo and redo,
+persistence, export and a clean standalone host with no device service.
+Reuse those paths. There is no D implementation batch. This finding does
+not close any unrelated 2D gate or establish dynamic binding support.
+
+[O1–O4](docs/architecture/adr-component-authoring-model.md#5-收口结论)
+are resolved for this review. Keep the following tasks separately scoped.
+The table describes dependencies and evidence, without authorizing work.
 
 | Task | Status | Requires | Author-visible outcome and evidence |
 | --- | --- | --- | --- |
-| D · Decorative arrow | `not-started` | Review of the proposed boundaries | Draw, place twice, edit, undo, reopen and export. Open the same work with no device catalog. Reuse existing drawing support where it suffices |
-| T · Tank | `not-started` | A placeable drawing, external read capabilities and O1 | Author a continuous expression and threshold. Use a literal then a second device for the limit. Change, lose and restore either input independently. Save the author’s expressions and diagnose a bad reference |
-| M · Variable-speed pump | `not-started` | A numeric input as in T and a display clock | Express a visible rate. Check speed changes, pause, unknown input and local phase against fixed times. No control capability needed |
-| I · Start request | `not-started` | A usable feedback input, a provider that authorizes an operation and O2 | Read from one device and target another. Inspect the destination in Preview. Check one deliberate activation, cancellation, refusal and separate readback. Independent of M |
-| V · Typed setpoint | `not-started` | I, a typed operation and O3 | Confirm 32.5 Hz while observing a separate measured value. Check type, unit, bounds, changed feedback and no replay |
-| P · Reusable station | `not-started` | T, I, V and O4 | Reuse one definition at two sites with different device groupings. Inspect and change selected references. Check independent failures, controls and delivery. No dependency on nested components or M |
+| T · Tank | `not-started` | Existing D path and suitable external read capabilities | Declare the level as measured and allow a literal or independent reading for the high limit. Reject invented feedback. Show unaffected values when an external member is unavailable (O1). Save, reopen and export the expressions |
+| M · Variable-speed pump | `not-started` | A measured numeric input as in T and a display clock | Express a visible rate. Check speed changes, pause, unknown input and local phase against fixed times. No control capability needed |
+| I · Inspect and request start | `not-started` | A view target for inspection. Only start needs feedback and an authorized operation | Open details without issuing a command. Exercise available navigation, visibility and trend targets independently of control. Read and start on separate devices. Missing operations leave views available (O1). Copy references unchanged and show destinations for review (O2). Check one explicit submission, cancellation and refusal |
+| V · Typed setpoint | `not-started` | I and a typed operation | Keep the absolute 32.5 Hz candidate through a 20 to 21 Hz readback change. Check a single confirmation, units, bounds and unavailable operations. Contrast a request based on the previous measurement (O3) |
+| P · Reusable station | `not-started` | T, I and V for the two-site example | Reuse a station at two sites. Verify isolated readings, partial presentation and visible copied targets (O1, O2). An optional authoring task can reuse M twice with independent speed inputs (O4). It does not block the station or require nested execution |
 
-[O1–O4](docs/architecture/adr-component-authoring-model.md#5-待拍板事项)
-cover partial operation, copied targets, concurrent feedback and the depth
-of reuse. Resolve each before its first affected delivery. Each task carries
-its own artifact, validation, authoring and negative tests. A separate
-compatibility or generic infrastructure project is unnecessary.
+Each task carries its own artifact, authoring and negative tests. A detail
+panel does not require a history service. Use history when provided and check the
+unavailable case separately. Navigation can use an existing destination.
+These examples add no infrastructure projects.
 
 **Other 2D work** stays independently scoped. Preserve the outstanding
 multi-select, batch editing and canvas polish, Scene name/background,
@@ -527,10 +533,11 @@ diagnostics (E), and Preview simulation tasks. F assembles evidence for
 the approved 2D scope. It neither requires old-format parity nor advances
 M10A. Revisit M10 only by separate decision.
 
-**Next eligible action** is independent review of the proposal, including
-any missing provider capabilities and the open choices. If approved, scope
-D by checking which drawing and delivery steps already work. Do not
-implicitly begin D or the other tasks.
+**Next eligible work** after architecture review is to scope T directly.
+The existing standalone path can reject a whole dynamic work when a host
+capability is missing. Verify local handling of missing reads in T and
+operations in I. Actual provider guarantees still need evidence. No product
+implementation begins in this review.
 
 ---
 

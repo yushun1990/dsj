@@ -3,8 +3,9 @@
 [CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
 
 **The public boundary grows with the task.** A drawing can expose nothing.
-A gauge needs a quantity. A reusable control needs an intention that a
-Scene can direct to a concrete operation. Placement and anchors serve
+A gauge can require a measured quantity. A pump can toggle its own legend.
+The Scene can open details for an inspection gesture or direct a separate
+start request to a specific external operation. Placement and anchors serve
 geometry. No mandatory five-part contract follows.
 
 - **JA-001** requires an unavailable measurement to be distinguishable
@@ -14,10 +15,26 @@ geometry. No mandatory five-part contract follows.
 - **JA-002** separates the user's intention, acceptance by the external
   service and the later measured state. Bind a typed parameter only at
   submission. The display follows feedback even when a request is refused.
-- **Composition** starts with two placements of one station drawing.
-  Retargeting a left pump must leave the right pump and the other station
-  alone. No child command protocol or automatic event forwarding is needed
-  to deliver that task. See [O4](adr-component-authoring-model.md#5-待拍板事项).
+- **Internal presentation** needs an explicit target and transient view
+  state. Opening details, navigation and viewing a trend issue no device
+  command. History comes from an external read capability. Its absence
+  leaves the other views usable.
+
+## Reuse one authored pump twice
+
+Place the independently authored Pump at two positions in Station. Connect
+its public `speed` to `leftRpm` and `rightRpm` respectively. Both must meet
+the measured input requirement. The Scene still names the actual sources.
+A station author can choose a revised drawing for both uses and check the
+two mappings before committing. If a required input disappears, keep the
+previous work intact.
+
+Ordinary presentation instances suffice after expanding these placements
+for Preview or export. Share the drawing, isolate the two rotor phases,
+carry the required content, and keep the station buttons explicit. No
+nested execution, implicit forwarding or general event system follows.
+This [O4 option](adr-component-authoring-model.md#5-收口结论) is independent
+of delivering two station instances.
 
 CIO-T1 remains evidence about the experimental editor. The proposed work
 does not depend on a private Layer Operation trial, migration of Trigger

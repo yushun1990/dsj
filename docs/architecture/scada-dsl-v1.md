@@ -3,7 +3,7 @@
 [CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
 
 **Review meaning before grammar.** The active proposal uses expressions for
-data mapping and a single explicit operation target per user intention.
+data mapping and distinguishes viewing a panel from requesting an operation.
 These examples are exploratory and do not describe the v1 parser.
 
 ```text
@@ -12,11 +12,16 @@ high  = @["B/LIMIT9"].highPct
 on requestFrequency(hz) -> @["A/VFD1"].setFrequencyHz(hz)
 ```
 
-The first two lines belong to a tank instance. The third belongs to a
-frequency control. Each reference identifies a member of an external
-capability. Input names and occurrences are local to an instance. `hz` is
+The tank requires a liquid-level reading. Scaling its fraction to percent
+preserves unknown. A literal can replace the high limit alone. The third
+line belongs to a frequency control. Each reference identifies a member
+of an external capability. Input names and occurrences are local to an instance. `hz` is
 a number in Hz available only for that submission. No implicit argument
 expansion, ambient event or mutable temporary Property is needed.
+
+A Scene can also say `on pump.inspect() -> open(pumpDetails)`. The target
+is a view in DSJ. It requires no operation dispatcher and sends no device
+command. A local legend toggle can stay entirely in the Component.
 
 The Component expression for a column can see `level` and `high`. It has no
 device access. The Scene cannot name the column layer. Shared arithmetic
