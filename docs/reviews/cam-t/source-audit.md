@@ -76,6 +76,120 @@
 | [发布契约](../../../src/packages/publication-contract.ts)、[远程安装](../../../src/packages/remote-component-installation.ts)及[浏览器调试恢复](../../../src/persistence/browser-persistence.ts#L149)共享序列化边界。旧存储初始化还调用历史规范化 | 只处理当前共享类型与准入影响。不能把调试恢复或历史导入当作绕过作品校验的通道。不扩展发布服务、转换已有数据或维护旧包运行 |
 | [暂停的投影草稿](../../../src/scene3d-draft/runtime-scene-projection.ts#L29)直接读取 2D 旧字段。[模型检查](../../../scripts/run-model-checks.mjs)覆盖旧场景、规则、预览及分发 | 删除共用类型会牵动编译和检查。实施前逐项确认引用。历史实验可用隔离样本保留，不能要求产品继续读旧字段。更新被替换的行为断言，保留独立检查。无 3D 设计或实现任务 |
 
+## 四项评审意见的复现
+
+[独立评审](https://github.com/yushun1990/dsj/pull/240#pullrequestreview-6347775806)以 [`e20940b`](https://github.com/yushun1990/dsj/commit/e20940b9f1e34cbe762dcbea9f24060099a9fdfa) 为准，`src` 与上面的基线相同。下文用 Node 22.23.2 和现有生产导出复核。输入为手工构造的作品和受控读源。[候选构建的验收](../../acceptance/cam-2d.md#t-补充验收提案待评审)仍需真实编辑器的产物。
+
+### R1 和 R2 读源启动
+
+[独立入口](../../../src/features/runtime/standalone-work-runtime-core.ts#L242-L250)把所有宿主源交给运行时。[取得会话](../../../src/features/runtime/standalone-work-runtime-core.ts#L148-L152)会先启动这些源，再挂接求值。[启动循环](../../../src/runtime/preview-runtime.ts#L298-L314)中一个源抛错就停止此前全部源并清空快照。文件页[先切换作品](../../../src/features/runtime/StandaloneRuntimePage.tsx#L25-L32)，视图[随后取得会话](../../../src/features/runtime/StandaloneSceneRuntime.tsx#L226)。单查解析成功无法证明启动成功或原会话保留。
+
+| [R1](https://github.com/yushun1990/dsj/pull/240#discussion_r4926856881) / [R2](https://github.com/yushun1990/dsj/pull/240#discussion_r4926856903) 输入 | 现有入口的结果 | T 要改变什么 |
+| --- | --- | --- |
+| 液位先报 0.50，高限启动抛出 `limit read unavailable` | `level start → high start → level stop`。取得会话抛错，运行停止，快照为空 | [R1](README.md#r1-初次观察失败) 由宿主在成员边界报告失败，运行时保留液位。只有内部初始化失败才撤销整个候选会话 |
+| 双箭头，无外部引用，提供两个读源 | 编译的语义程序数为 0，两个源仍启动。第二个源抛错时同样停止 | [R2](README.md#r2-按需读取) 由准备结果决定访问范围。空依赖跳过整个读入口 |
+
+[旧接口](../../../src/runtime/data-source.ts#L5-L8)仅在 `start` 成功返回时交付停止函数。抛错前已分配但未交付的资源只有提供方能清理。它也没有独立的成员解析和读取计数。T5/T7 须在新接入边界查清理归属，D 须查三个计数，不能只看最终画面。
+
+<details>
+<summary>复现启动和回滚，沿用下方基线实验的场景</summary>
+
+```sh
+{
+  awk '/^```js$/{p=1;next} /^const open = /{exit} p' docs/reviews/cam-t/source-audit.md
+  cat <<'JS'
+const host = new ComponentRegistry([])
+const arrow = structuredClone(tank)
+arrow.definition.type = 'portable.flow-arrow'
+arrow.definition.title = 'FlowArrow'
+arrow.definition.properties = {}
+arrow.definition.anchors = []
+arrow.visual.rules = []
+arrow.visual.animations = []
+arrow.visual.layers = [{
+  id:'line', name:'FlowArrow', kind:'vector', primitive:'line', parentId:null,
+  visible:true, opacity:1, style:{fill:'',stroke:'#0066ff',strokeWidth:8,endMarker:'arrow'},
+  transform:{x:50,y:100,width:100,height:10,scaleX:1,scaleY:1,rotation:0}
+}]
+const nodes = [0,90].map((rotation,i) => ({
+  ...scene.nodes[0], type:arrow.definition.type, id:'arrow'+i, scadaSemantics:null, propertyFallbacks:{},
+  transform:{x:i?780:200,y:300,width:320,height:240,rotation}
+}))
+const D = createScadaWorkPackage({...scene,width:1280,height:720,nodes},
+  [createDistributableComponentPackage(arrow)],host)
+const T = createScadaWorkPackage(scene,[dep],host)
+for (const [work,fail] of [[T,true],[D,false],[D,true]]) {
+  const calls = []
+  const run = createStandaloneWorkRuntimeWithHost(work,[],{dataSources:[
+    {id:'B/LT2',start(v){calls.push('level start'); v.set('B/LT2:levelFraction',0.5)
+      return () => calls.push('level stop')}},
+    {id:'B/LIMIT9',start(){calls.push('high start')
+      if(fail) throw Error('limit read unavailable')
+      return () => calls.push('high stop')}}
+  ]})
+  let release
+  try { release = run.acquire() } catch(e) { console.log(e.message) }
+  console.log(run.semanticProgramCount,run.runtime.isRunning,calls.join(' → '),run.runtime.values.getSnapshot())
+  release?.()
+}
+JS
+} | node --import tsx --input-type=module
+```
+
+</details>
+
+### R3 换算与分段
+
+[R3](https://github.com/yushun1990/dsj/pull/240#discussion_r4926856915) 的两个节点共用 29% 高限。[现有乘法和比较](../../../src/scene/scada-dsl-semantics.ts#L614-L633)使直接读数得到 `29 >= 29`，比例读数得到 `28.999999999999996 >= 29`。后者判正常。57% 和 58% 也能复现。
+
+在高限合法区间取 15.01% 至 100.00%，每隔 0.01 个百分点生成一对等值输入。百分数和比例分别从同一整数按十进制指数 −2 和 −4 构造。下表统计 8,500 对中本应相等却出现的差异。“低于”会令本应判高的一对读数分段不同。
+
+| 比较方法 | 数值不等 | 误判低于 |
+| --- | ---: | ---: |
+| 现有二进制乘法将比例乘 100 | 2,101 | 1,053 |
+| 反过来将百分数高限除以 100 | 2,376 | 1,189 |
+| 提议仅将比例的十进制指数加 2，再转回有限数 | 0 | 0 |
+
+选[第三种语义](../../architecture/scada-dsl-v1.md#t-percentage-comparisons)。保留现有单一数值和比较运算，只在已识别的比例换算处处理一次。十进制位数来自输入能往返的表示，0.01 只是采样间隔。固定小数位会丢失更细的差别，全局容差也可能把略低于高限的值判高。无需引入通用十进制运算或单位系统。提供方已截断的精度无法恢复，极近的值仍可能落到同一浮点数，溢出须诊断为不可用。这个有限样本仅用于选择方案，不能证明任意输入或产品实现已经通过。
+
+<details>
+<summary>复核三种方法。乘、除和比较调用生产求值器，指数移位只用于纸面方案的数值实验</summary>
+
+```sh
+node --import tsx --input-type=module <<'JS'
+import { evaluateScadaDslSemanticExpression as ev } from './src/scene/scada-dsl-semantics.ts'
+const lit = value => ({kind:'literal',value})
+const op = (operator,a,b) => ev({kind:'binary',operator,left:lit(a),right:lit(b)}, {})
+const unequal = [0,0,0], below = [0,0,0]
+for(let i=1501; i<=10000; i++){
+  const p = Number(i+'e-2'), f = Number(i+'e-4')
+  const [d,e=0] = String(f).split('e')
+  const shifted = Number(d+'e'+(Number(e)+2))
+  const pairs = [[op('*',f,100),p], [f,op('/',p,100)], [shifted,p]]
+  pairs.forEach(([a,b],k) => {
+    if (a !== b) unequal[k]++
+    if (!op('>=',a,b)) below[k]++
+  })
+}
+console.log(unequal, below)
+JS
+```
+
+</details>
+
+### R4 渐变遮蔽填充
+
+[R4](https://github.com/yushun1990/dsj/pull/240#discussion_r4926856931) 沿[矩形绘制](../../../src/component-system/CompositeComponentVisualRenderer.tsx#L481-L504)进入[填充选择](../../../src/component-system/CompositeComponentVisualRenderer.tsx#L39-L80)。有渐变时，函数直接返回渐变绘制参数。只替换纯色字段或写空串都无法停止它。
+
+`npm run build` 后在本地 Vite preview 的 `#/runtime` 复测。取[样例液柱](../../../src/persistence/sample-tank.ts#L152-L184)单独居中放在 320 × 280 白底上，缩放和不透明度设为 1，去掉阴影、描边、规则和动画。分别保留及移除渐变，逐次用 `createScadaWorkPackage`、`serializeScadaWorkPackage` 生成文件。Playwright 以 1200 × 840、像素比 1 打开，读取画布中心及上下各 14 像素处。Chromium 153.0.8010.12 和 Firefox 155.0 结果一致。
+
+| 液柱静态 `fill` 依次写入 | 黄 `#FFFF00` | 灰 `#808080` | 灰 `#707070` | 空串 |
+| --- | --- | --- | --- | --- |
+| 保留渐变，中心像素 | `#0281C3` | `#0281C3` | `#0281C3` | `#0281C3` |
+| 移除渐变，中心像素 | `#FFFF00` | `#808080` | `#707070` | `#FFFFFF` |
+
+保留渐变时四次上下采样也各自相同。这个实验只证明当前绘制入口的冲突。T 需要由[同一个填充规则](README.md#r4-谁决定实际填充)交付完整结果，再以带描边和圆角的真实作品验证动态切换、无填充、恢复和邻层保持。
+
 ## 未知条件的复现
 
 在 `9aca293` 手工构造条件，调用[生产求值器](../../../src/scene/scada-dsl-semantics.ts#L585)。高限缺失时只读 `level,high`，没有读取颜色分支，结果为 `undefined`。[静态样式](../../../src/component-system/visual.ts#L704)本身有默认填色 `#cbd5e1`，[矩形绘制](../../../src/component-system/CompositeComponentVisualRenderer.tsx#L482)按图层样式绘制。二者都不能表达作者指定的未知颜色。T 需在[目标呈现](README.md#未知结果怎样显示)中明确给出占位或停止该项绘制。此实验只验证现有表达式求值。

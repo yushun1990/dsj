@@ -35,6 +35,35 @@ editing with real tasks before fixing persistence or grammar. The experiment's
 `$self` / `$device` root restriction, one-primary-device assumption and
 structured-only persistence do not constrain CAM-ARCH.
 
+## T percentage comparisons
+
+**R3 · T proposal under review.** Use one finite binary64 value in percentage
+points for each T numeric input.
+`29%` denotes 29. Direct percentage readings and limits use that scale.
+Read decimal literals at the nearest representable value, with ties to even.
+Only the validated fraction-to-percent mapping `levelFraction * 100%`
+needs a unit conversion. It has these semantics before component evaluation.
+
+1. Take the fraction's shortest round-trip decimal significand and exponent.
+   For multiple shortest forms choose the closest, then the even significand
+   on a tie, as in [ECMAScript Number::toString, Note 2](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-tostring).
+   This is a numeric convention for the supplied value, independent of locale.
+2. Increase the decimal exponent by two, including for scientific notation.
+   Round the scaled decimal once to nearest binary64, ties to even. Thus
+   `29 × 10⁻²` becomes `29 × 10⁰`. Zero stays zero. An unavailable input
+   stays unavailable. Diagnose non-finite input or overflow as unavailable.
+3. Check ranges and compare numeric values directly. Both the fill and band
+   use the same `level >= high`. Only geometry clamps and only text formats.
+   At `high = 29%`, `0.2899`, `0.29`, `0.2901` give normal, high, high,
+   exactly as `28.99%`, `29%`, `29.01%` do. All three labels show `29.0 %`.
+
+This keeps ordinary arithmetic unchanged. It avoids a tolerance or a fixed
+number of decimal places. Equivalence means the same value after this
+conversion. Rounding by the provider is irreversible and distinct decimals
+can still map to one binary64 value. This rule does not infer sensor precision
+or add a general unit system. See the [numerical comparison](../reviews/cam-t/source-audit.md#r3-换算与分段)
+and [paired T1–T3 cases](../reviews/cam-t/README.md#r3-两种单位的临界值).
+
 ---
 
 The record below describes the experiment at `ddca9fb`. Its original
