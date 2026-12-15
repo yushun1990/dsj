@@ -1,6 +1,6 @@
 # Component authoring and reuse
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
 **Start with a drawing.** FlowArrow has geometry and color. Its two
 placements need transforms. No empty input list, device context, event
@@ -31,6 +31,16 @@ definition and referenced resource. A work
 also carries the author's instance expressions. A clean host supplies
 current external facts. An exported drawing cannot include site credentials
 or working state.
+
+A type identifies a kind of component. Its current library entry can
+change while the selected content stays fixed. Each placement has its
+own identity and input assignments. See [selection and export](adr-component-input-output-composition.md#selecting-and-exporting-definitions).
+
+**T proposal under review.** [Keep one selected definition per portable type in each work](../reviews/cam-t/README.md#作品如何记住选择).
+Capture the content on first placement. Further placements can reuse
+that selection after a library change. Reject an attempt to mix different
+content under that type. Reopen, copy, export, import and activate from
+the selection. This limit is specific to T.
 
 ---
 

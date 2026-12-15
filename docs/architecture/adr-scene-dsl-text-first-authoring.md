@@ -1,6 +1,6 @@
 # DSL-first Scene authoring
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
 **Begin with what an author must say.** At one site a tank's high limit is
 a number. At another it comes from a different device from the level.
@@ -21,8 +21,16 @@ calling it. Copied expressions keep their explicit references visible for
 review. View changes such as opening a detail panel can run in Preview.
 Prefer preserving the authored expression over reconstructing it from a
 parallel configuration. A new configuration view needs task evidence,
-such as fewer wrong targets when changing a station. The proposal fixes
+such as fewer wrong targets when changing a station. CAM-ARCH fixes
 neither a shared grammar nor a new persistence format.
+
+**T proposal under review.** A [color picker, number field, switch or member completion](../reviews/cam-t/README.md#直接编辑和输入原文)
+can edit the same instance assignment as typing. Change only the intended
+source span and use one validation and undo path. Distinguish an omitted
+assignment from an explicit literal. Replacing a reference requires a
+deliberate edit. A live value never rewrites the expression. Keep
+conditions and visual formulas in DSL and compare editing costs on the
+same tasks.
 
 ---
 

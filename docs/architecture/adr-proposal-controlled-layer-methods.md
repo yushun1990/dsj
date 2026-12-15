@@ -1,14 +1,14 @@
 # 图层编辑与运行时的责任边界
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · 文档评审 `active` · 产品实施 `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · 架构 `accepted` · 产品实施 `not-started`
 
 **先验证作者到底要做什么。** 画箭头靠画布，调液柱高度靠表达式，转子靠显示速率，提交设定值靠明确手势。四者都不需要作者取得图层对象或执行脚本。普通图层修改由编辑命令完成，一次提交可以一次撤销。预览中的候选数值和相位不进历史。
 
-建议从目标路径移除图层试运行、异步源码写回和通用 setter，不设置 CIO-T2 或保全旧源码的兼容任务。现有 QuickJS 实验与普通图层编辑是两件事。本次没有改变代码，也没有批准其进入作品运行。后续若发现具体的批量创作任务，先比较普通编辑命令与新增编程能力各自的成本。
+从目标路径移除图层试运行、异步源码写回和通用 setter，不设置 CIO-T2 或保全旧源码的兼容任务。现有 QuickJS 实验与普通图层编辑是两件事。本次没有改变代码，也没有批准其进入作品运行。后续若发现具体的批量创作任务，先比较普通编辑命令与新增编程能力各自的成本。
 
 ---
 
-以下仅存档 `ddca9fb` 的实验决策。当时的状态、强制表述和计划不约束本轮设计。
+以下仅存档 `ddca9fb` 的实验决策。当时的状态、强制表述和计划不约束 CAM-ARCH。
 
 <details>
 <summary>实验记录 · ADR：受控 private Layer Operation 编辑器执行</summary>

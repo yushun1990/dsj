@@ -1,8 +1,8 @@
 # Scene expressions and the DSL v1 experiment
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
-**Review meaning before grammar.** The active proposal uses expressions for
+**Meaning precedes grammar.** CAM-ARCH uses expressions for
 data mapping and distinguishes viewing a panel from requesting an operation.
 These examples are exploratory and do not describe the v1 parser.
 
@@ -13,8 +13,10 @@ on requestFrequency(hz) -> @["A/VFD1"].setFrequencyHz(hz)
 ```
 
 The tank requires a liquid-level reading. Scaling its fraction to percent
-preserves unknown. A literal can replace the high limit alone. The third
-line belongs to a frequency control. Each reference identifies a member
+preserves unknown. Of the two readings above, only the high limit can
+be supplied as a literal. This measurement rule leaves room for
+[configurable presentation inputs](component-attributes-properties.md).
+The third line belongs to a frequency control. Each reference identifies a member
 of an external capability. Input names and occurrences are local to an instance. `hz` is
 a number in Hz available only for that submission. No implicit argument
 expansion, ambient event or mutable temporary Property is needed.
@@ -27,11 +29,40 @@ The Component expression for a column can see `level` and `high`. It has no
 device access. The Scene cannot name the column layer. Shared arithmetic
 notation alone does not warrant one language engine.
 
-The proposed source of authored logic is editable text with diagnostics.
+Prefer editable text with diagnostics for authored logic.
 Derived plans may be rebuilt. Evaluate spelling, formatting and reference
 editing with real tasks before fixing persistence or grammar. The experiment's
 `$self` / `$device` root restriction, one-primary-device assumption and
-structured-only persistence do not constrain this proposal.
+structured-only persistence do not constrain CAM-ARCH.
+
+## T percentage comparisons
+
+**R3 · T proposal under review.** Use one finite binary64 value in percentage
+points for each T numeric input.
+`29%` denotes 29. Direct percentage readings and limits use that scale.
+Read decimal literals at the nearest representable value, with ties to even.
+Only the validated fraction-to-percent mapping `levelFraction * 100%`
+needs a unit conversion. It has these semantics before component evaluation.
+
+1. Take the fraction's shortest round-trip decimal significand and exponent.
+   For multiple shortest forms choose the closest, then the even significand
+   on a tie, as in [ECMAScript Number::toString, Note 2](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-tostring).
+   This is a numeric convention for the supplied value, independent of locale.
+2. Increase the decimal exponent by two, including for scientific notation.
+   Round the scaled decimal once to nearest binary64, ties to even. Thus
+   `29 × 10⁻²` becomes `29 × 10⁰`. Zero stays zero. An unavailable input
+   stays unavailable. Diagnose non-finite input or overflow as unavailable.
+3. Check ranges and compare numeric values directly. Both the fill and band
+   use the same `level >= high`. Only geometry clamps and only text formats.
+   At `high = 29%`, `0.2899`, `0.29`, `0.2901` give normal, high, high,
+   exactly as `28.99%`, `29%`, `29.01%` do. All three labels show `29.0 %`.
+
+This keeps ordinary arithmetic unchanged. It avoids a tolerance or a fixed
+number of decimal places. Equivalence means the same value after this
+conversion. Rounding by the provider is irreversible and distinct decimals
+can still map to one binary64 value. This rule does not infer sensor precision
+or add a general unit system. See the [numerical comparison](../reviews/cam-t/source-audit.md#r3-换算与分段)
+and [paired T1–T3 cases](../reviews/cam-t/README.md#r3-两种单位的临界值).
 
 ---
 

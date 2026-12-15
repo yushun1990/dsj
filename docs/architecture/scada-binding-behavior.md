@@ -1,6 +1,6 @@
 # Scene bindings and explicit requests
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
 **The Scene knows the installation.** A Component can be reused at sites
 with different devices. State the read expressions and requested operation
@@ -25,6 +25,11 @@ retargeting, persistent verification flag or extra confirmation is needed.
   Compute display inputs without writes. Latest values from separate
   devices carry no common sampling guarantee. A condition changing cannot
   issue a command.
+- **Unbound operation.** A placement may intentionally leave a public
+  operation intention unbound. The work remains valid. Disable the
+  affected control and make zero external calls.
+  Do not infer a target from a read or another instance. Reject ambiguous,
+  duplicate, internally broken or incompatible mappings at validation.
 - **Request** one named external operation on explicit user submission.
   Explicit forwarding can resolve to one destination while preserving the
   originating control and typed argument. Recheck current conditions,

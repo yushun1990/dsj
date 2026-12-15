@@ -1,6 +1,6 @@
 # Local interaction and presentation state
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
 ## Three separate decisions
 
@@ -16,11 +16,14 @@ on start.activate -> requestStart()
 ```
 
 The full tank example also clamps the geometry and handles unknown inputs.
-The button still needs feedback and an explicit destination. None requires
+An enabled button requires feedback and a compatible destination. An
+intentionally unbound operation leaves its control unavailable and makes
+zero calls. The [mapping checks](adr-component-input-output-composition.md#a-constructive-preparation-option)
+still apply to every declared route. None of these tasks requires
 an authored Model, Message, Update, Effect or lifecycle program. Imported
 content gains no script execution privileges.
 
-**Execution guarantees.** The [ownership and risk tables](adr-component-authoring-model.md#状态的所有者和生命周期)
+**Elm-inspired execution guarantees.** The [ownership and risk tables](adr-component-authoring-model.md#状态的所有者和生命周期)
 apply regardless of implementation. Values flow from current inputs and
 committed local state to presentation. Only the owner can advance a piece
 of state. Only a validated submission can reach an external operation.
@@ -29,7 +32,7 @@ An outcome and a measurement have different sources.
 **Implementation.** Elm offers a useful reference for
 [deriving a view and updating state](https://guide.elm-lang.org/architecture/)
 and [describing work for a runtime to perform](https://guide.elm-lang.org/effects/).
-How much of that structure DSJ should use internally is open. In particular,
+Internal structure is an implementation choice. In particular,
 introducing a reducer alone gives no guarantee about duplicate input,
 commit order or the lifetime of a callback.
 

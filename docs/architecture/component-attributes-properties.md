@@ -1,6 +1,6 @@
 # Component inputs and the origin of values
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
 **Does this drawing require a value from its user?** If it does, describe
 its meaning and constraints once. Decide where it comes from on each Scene
@@ -10,7 +10,7 @@ experimental answer to a different question.
 | In the tank example | Owner | Consequence |
 | --- | --- | --- |
 | Column height 132 and low limit 15% | Component author | Keep local until someone needs to vary them |
-| High limit | Scene author supplies `85%` or a reference to a limit instrument | Same public input in both cases. Loss of the instrument leaves the threshold indication unknown |
+| High limit | Scene author can supply `85%` or a reference to a limit instrument | Same public input in both cases. Loss of the instrument leaves the threshold indication unknown |
 | Liquid level | External provider supplies a valid measurement or reports it unavailable | The Scene may scale a fraction to percent. No fallback reading or default running state |
 | Displayed height and warning text | Runtime evaluates Component formulas | Derived values cannot write into the measurement or trigger control |
 | Simulated level | Preview user | Explicitly simulated and absent from exported field data |
@@ -35,6 +35,32 @@ level makes the work invalid. A valid reference unavailable in this
 environment affects only dependent results. The provider supplies current
 validity. See [the examples](adr-component-authoring-model.md#输入需要什么依据).
 No second input collection or runtime record of provenance is needed.
+
+**T proposal under review.** The [Tank example](../reviews/cam-t/README.md#在组件工作台画一次)
+uses this same contract for two colors, label visibility, a high limit and
+measured level. An ordinary input may declare a typed literal default.
+Resolve an omitted assignment to that default when preparing the instance.
+An explicit literal, even an equal one or `false`, remains explicit.
+A selected external reference remains selected through loss and recovery.
+An ordinary input with neither assignment nor default is incomplete.
+Reject defaults and literal assignments for measurements. See the
+[source cases](../reviews/cam-t/README.md#先确定来源再看当前值).
+
+For [T reads](../reviews/cam-t/README.md#外部成员至少要提供什么), check scoped
+member identity, readable numeric type, unit, current availability and
+invalidation. Check declared meaning when available. A percentage alone
+cannot distinguish liquid level from battery charge. With no declared
+meaning, the author checks the site point list and explicitly assigns
+the exact member to the measured input. Preserve the absence of provider
+metadata. Reject a known conflict. If a host lacks a declaration the
+binding relied on, mark that read unavailable. Only the provider can
+report current validity. DSJ cannot verify the physical measurement.
+
+An unknown condition selects neither branch. T proposes an optional
+[display literal](../reviews/cam-t/README.md#未知结果怎样显示) on a fill or text
+target. It changes only what is drawn. The result stays unavailable with
+its diagnostic. The adapter receives drawing instructions and has no
+built-in choice of color or text for missing data.
 
 ---
 
