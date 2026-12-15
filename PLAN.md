@@ -17,12 +17,21 @@ it to external information, preview it and open that work on another host.
 An operator can inspect a view or deliberately request an external
 operation. A drawing with no device is already useful.
 
-**Current work is independent architectural review of CAM-ARCH.** Read
-[the six authoring tasks](docs/architecture/adr-component-authoring-model.md#1-六个任务)
-and [the proposed acceptance tests](docs/acceptance/cam-2d.md) with §11.5.
-Product implementation is `not-started`. No gate advances on merge.
+**CAM-ARCH is `accepted`.** The project owner accepted the [2D authoring
+architecture](docs/architecture/adr-component-authoring-model.md) merged in
+[#239](https://github.com/yushun1990/dsj/pull/239) at
+[`1cdf0a1`](https://github.com/yushun1990/dsj/commit/1cdf0a1713d460b8afc6f59289ac11396a27a6bf).
+The architectural proposals in [#233](https://github.com/yushun1990/dsj/pull/233)
+and [#237](https://github.com/yushun1990/dsj/pull/237) are `superseded` by #239.
+[Experimental findings](docs/architecture/adr-component-authoring-model.md#4-逐项审视已有设计)
+remain evidence only.
 
-## 3. Design constraints for this review
+**Current work** is review of the [T · Tank implementation scope](docs/reviews/cam-t/README.md)
+against [§11.5](#115-2d-component-authoring-and-scene-editing-stabilization-sequence)
+and the [2D evidence matrix](docs/acceptance/cam-2d.md). Product implementation
+is `not-started` pending explicit scope approval.
+
+## 3. Accepted design constraints
 
 The project owner has set a greenfield direction.
 
@@ -45,8 +54,7 @@ The project owner has set a greenfield direction.
 - Use the minimum authoring and execution model each task needs. Neither a
   common language nor a private program per component is a prerequisite.
 
-The proposal keeps the following correctness constraints because the tasks
-depend on them.
+The following constraints apply across the tasks.
 
 - One committed edit produces one undoable command. Local drafts, selection,
   Preview input and display state stay separate from the deliverable.
@@ -54,8 +62,8 @@ depend on them.
   Validate contracts without a renderer. Validate exact resource closure
   before opening portable content. No hidden installation or remote fetch.
 - Keep 2D and 3D geometry separate. Scene v8 is the current 2D experiment.
-  This review changes no document shape. Both dimensions use one semantic
-  runtime. Keep Konva and any future lazy Three/R3F inside presentation.
+  This decision leaves document shapes unchanged. Both dimensions use one
+  semantic runtime. Keep Konva and any future lazy Three/R3F inside presentation.
 - Preview has no external operation access. Standalone execution uses only
   the supplied work and explicitly provided external capabilities.
 
@@ -90,7 +98,7 @@ Detailed evidence: `docs/progress/`.
 
 ---
 
-## 5. Proposed 2D responsibility boundaries
+## 5. Accepted 2D responsibility boundaries
 
 | Owner | State or operation | Example |
 | --- | --- | --- |
@@ -100,10 +108,14 @@ Detailed evidence: `docs/progress/`.
 | Runtime | Evaluate current inputs, isolate state per live instance, commit a gesture before its single possible external call | A 32.5 Hz draft survives a 20 to 21 Hz readback change. An outcome belongs only to its originating attempt |
 | External facilities | Identity, capability meaning, current usable values or invalidation, permissions, execution and outcomes | A request can be refused. Only new feedback updates a measured value |
 
+A public operation intention may be intentionally unbound. The affected
+control is unavailable and issues zero external calls. A declared mapping
+must resolve unambiguously at each authored step. Reject duplicate,
+ambiguous, dangling or incompatible mappings. A valid reference to a
+capability missing in this environment affects only its dependents (O1).
 See [execution boundaries](docs/architecture/adr-component-authoring-model.md#3-责任边界).
-These are review proposals. Existing experimental paths can still behave
-differently. No runtime, grammar, schema, external API or package change is
-approved here.
+The existing experiments can behave differently. Grammar, schemas, host
+APIs and implementation remain outside this decision.
 
 <details>
 <summary>Historical evidence for M7, M8, M9 and M6.3P1</summary>
@@ -439,31 +451,33 @@ Each later gate becomes active only through an accepted closeout of its prerequi
 
 ## 11. Immediate execution sequence
 
-**CAM-ARCH is `active` for review of 2D component and Scene authoring only.**
-Implementation is `not-started`. M10A remains `active` and paused after
-PR #229. M10B and later 3D gates remain `not-started`.
+**CAM-ARCH `accepted` · T scope review `active` · T implementation `not-started`.**
+M10A remains `active` and paused after PR #229. M10B and later 3D gates
+remain `not-started`.
 
-The following experiments inform the review. Their unfinished stages are
-removed from the proposed execution sequence. See the [prior handoff](docs/progress/component-input-output-t1-closeout.md)
+The following experiments provide evidence. Their unfinished stages are
+outside the execution sequence. See the [prior handoff](docs/progress/component-input-output-t1-closeout.md)
 and [disposition of prior designs](docs/architecture/adr-component-authoring-model.md#4-逐项审视已有设计).
 
 ### 11.1 Component I/O, Layer Operations, and Composition (`CIO` program)
 
 [PRs #221–222](docs/architecture/adr-component-input-output-composition.md)
 separated public intent from private edits. Retain the distinction between a
-fact, a user request and a result (JA-001/002). Review [four complete pumps](docs/architecture/adr-component-authoring-model.md#o4-两座站里的四台完整泵)
-against [one component model](docs/architecture/adr-component-input-output-composition.md#one-component-model).
-Preserve measurement requirements, explicit typed routes, isolated live
-instances and exact transitive dependencies. Resolving those relationships
-during preparation is one option. Neither nested execution nor CIO-T2–T4
-is a prerequisite.
+fact, a user request and a result (JA-001/002). The [four complete pumps](docs/architecture/adr-component-authoring-model.md#o4-两座站里的四台完整泵)
+establish feasibility of [full behavioral reuse](docs/architecture/adr-component-input-output-composition.md#one-component-model)
+in one runtime. Preserve measured inputs, typed routes and origin, private
+state per placement, and exact transitive dependencies. Child placement
+stays outside T and initial P. No CIO-T2–T4 or composition phase follows.
 
 ### 11.2 Component Authoring Runtime (`CAR` program)
 
 [PR #223](docs/architecture/adr-component-authored-update-runtime.md)
 explored private Model/Update programs. Authors can use direct expressions
-and intentions. Require [state ownership and local execution guarantees](docs/architecture/adr-component-authoring-model.md#状态的所有者和生命周期)
-on the tasks that need them. [Elm-inspired implementation choices](docs/architecture/adr-component-authored-update-runtime.md#implementation-choices)
+and intentions. The [Elm-inspired guarantees](docs/architecture/adr-component-authoring-model.md#五个风险如何约束)
+apply where relevant. Derive presentation from one snapshot, keep one owner
+per state and output, separate facts from results, commit before effects and
+cross instance boundaries only through explicit contracts. [Local implementation
+choices](docs/architecture/adr-component-authored-update-runtime.md#implementation-choices)
 remain open. No CAR-1–4, framework phase or scripting milestone follows.
 
 ### 11.3 Scene DSL Text-First Authoring (`DSL-AUTH` program)
@@ -494,7 +508,7 @@ The 2026-09-10 UI review includes a [source audit](docs/design/ui-audit-2026-09-
 
 Prior 2D evidence is recorded below. PR #232 merged at `54db6f8`.
 2D-1D still lacks separate acceptance evidence. These results do not
-establish support for the proposed authoring model.
+establish implementation of CAM-ARCH.
 
 | Stage | Batch | Status | Scope and acceptance boundary |
 | --- | --- | --- | --- |
@@ -511,14 +525,13 @@ persistence, export and a clean standalone host with no device service.
 Reuse those paths. There is no D implementation batch. This finding does
 not close any unrelated 2D gate or establish dynamic binding support.
 
-Keep [O1–O3](docs/architecture/adr-component-authoring-model.md#5-收口结论)
-unchanged. O4 examines whether a station can reuse a pump's complete
-behavior. Implementing that capability is independent of P. The table
-describes dependencies and evidence, without authorizing work.
+[O1–O4](docs/architecture/adr-component-authoring-model.md#5-收口结论)
+are accepted design conclusions. The table describes product dependencies
+and evidence. Each implementation needs separate authorization.
 
 | Task | Status | Requires | Author-visible outcome and evidence |
 | --- | --- | --- | --- |
-| T · Tank | `not-started` | Existing D path and suitable external read capabilities | Declare the level as measured and allow a literal or independent reading for the high limit. Reject invented feedback. Show unaffected values when an external member is unavailable (O1). Save, reopen and export the expressions |
+| [T · Tank](docs/reviews/cam-t/README.md) | `not-started` | Existing D path and suitable external read capabilities | Declare the level as measured and allow a literal or independent reading for the high limit. Reject invented feedback. Show unaffected values when an external member is unavailable (O1). Save, reopen and export the authored work. Execute the same expressions in a fresh standalone host |
 | M · Variable-speed pump | `not-started` | A measured numeric input as in T and a display clock | Express a visible rate. Check speed changes, pause, unknown input and local phase against fixed times. No control capability needed |
 | I · Inspect and request start | `not-started` | A view target for inspection. Only start needs feedback and an authorized operation | Open details without issuing a command. Exercise available navigation, visibility and trend targets independently of control. Read and start on separate devices. Missing operations leave views available (O1). Copy references unchanged and show destinations for review (O2). Check one explicit submission, cancellation and refusal |
 | V · Typed setpoint | `not-started` | I and a typed operation | Keep the absolute 32.5 Hz candidate through a 20 to 21 Hz readback change. Check a single confirmation, units, bounds and unavailable operations. Contrast a request based on the previous measurement (O3) |
@@ -536,22 +549,21 @@ diagnostics (E), and Preview simulation tasks. F assembles evidence for
 the approved 2D scope. It neither requires old-format parity nor advances
 M10A. Revisit M10 only by separate decision.
 
-**Next eligible work** after architecture review is to scope T directly.
-The existing standalone path can reject a whole dynamic work when a host
-capability is missing. Verify local handling of missing reads in T and
-operations in I. Actual provider guarantees still need evidence. No product
-implementation begins in this review.
+**Next decision** is whether to approve the T scope using the [source audit](docs/reviews/cam-t/source-audit.md)
+and [proposal](docs/reviews/cam-t/README.md). The next eligible implementation
+after approval is T only. Missing reads affect only their dependents. External
+provider guarantees require their own evidence. Workspace redesign
+([#238](https://github.com/yushun1990/dsj/pull/238)) proceeds independently.
 
 ---
 
 ## 12. Verification policy
 
-For this documentation review, trace each task from the author's input
-through its owner to the visible result or external call. Trace all four
-O4 instances and challenge the [five runtime guarantees](docs/architecture/adr-component-authoring-model.md#五个风险如何约束)
-with cancellation, re-entry and late results. Check failure cases,
-references, status consistency and the Markdown-only diff. Build and
-lint results describe the current experiment.
+For the closeout and T scope, check status and supersession, the unbound
+operation case, the retained [architecture evidence](docs/acceptance/cam-2d.md#1-架构评审记录)
+and the Markdown-only diff. Trace T from authoring to standalone against
+production exports. Verify source links, failure cases and the distinction
+between current observations and proposed product checks.
 
 For later authorized work use the [2D evidence matrix](docs/acceptance/cam-2d.md).
 Use production exports and actual editor output. Record revision, command,

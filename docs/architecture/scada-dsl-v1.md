@@ -1,8 +1,8 @@
 # Scene expressions and the DSL v1 experiment
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
-**Review meaning before grammar.** The active proposal uses expressions for
+**Meaning precedes grammar.** CAM-ARCH uses expressions for
 data mapping and distinguishes viewing a panel from requesting an operation.
 These examples are exploratory and do not describe the v1 parser.
 
@@ -27,11 +27,11 @@ The Component expression for a column can see `level` and `high`. It has no
 device access. The Scene cannot name the column layer. Shared arithmetic
 notation alone does not warrant one language engine.
 
-The proposed source of authored logic is editable text with diagnostics.
+Prefer editable text with diagnostics for authored logic.
 Derived plans may be rebuilt. Evaluate spelling, formatting and reference
 editing with real tasks before fixing persistence or grammar. The experiment's
 `$self` / `$device` root restriction, one-primary-device assumption and
-structured-only persistence do not constrain this proposal.
+structured-only persistence do not constrain CAM-ARCH.
 
 ---
 

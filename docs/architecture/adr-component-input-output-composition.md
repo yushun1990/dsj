@@ -1,6 +1,6 @@
 # Component inputs, requests and reuse
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
 
 **The public boundary grows with the task.** A drawing can expose nothing.
 A gauge can require a measured quantity. A pump can toggle its own legend.
@@ -35,7 +35,7 @@ test for full reuse. Sharing a drawing passes only the visual part.
 | Definition | Every definition is a list of primitive layers or needs a program | Share a selected definition with private presentation and interactions. Its public surface can be empty. A placement can be part of that private content |
 | Instance | One state per definition, layer name, device or top-level node | Each use has a distinct identity within a live view, its own mappings and private state. A child use is scoped to its parent **instance** |
 | Input | Binding always names a device, or any correctly typed scalar suffices | A placement supplies one read-only expression per required input. Preserve meaning, type, units, constraints, measurement requirement and unavailability |
-| Intention | A name alone identifies an operation, or a parent can call a child | A public occurrence carries its purpose and typed arguments. Select its disposition explicitly. Retain its originating control for availability and result display |
+| Intention | A name alone identifies an operation, or a parent can call a child | A public occurrence carries its purpose and typed arguments. An operation may stay unbound. Each chosen route preserves its originating control for availability and result display |
 | Preparation | A Scene node directly names every dependency and route | Follow selected definitions, validate the entire mapping and resource closure, resolve destinations in the enclosing scope |
 | Execution | Rendering ancestry determines who handles input or owns state | Bind a hit to one live control. Apply the same [local transition and submission rules](adr-component-authored-update-runtime.md#one-activation) at every placement |
 
@@ -65,18 +65,19 @@ needs no allocation for unused behavior.
    correctly. Reject a fallback zero, a literal `false` for running, or
    a different quantity. An ordinary limit can use a local expression.
    No runtime provenance tracking is needed.
-3. **Resolve intentions outward.** For each public interaction in O4,
-   consume it once at an explicit compatible destination or forward it
-   once under a public name. Inspection ends at the station panel. The
-   private legend has no route. A frequency request stays a frequency
-   request with the same numeric domain, unit and argument through
-   `setRight(hz)`. Reject missing, ambiguous, cyclic or incompatible
-   mappings, including a dropped argument, two targets or a path into
-   another child's private state. Matching arity alone cannot turn
-   `inspect()` into a start request. Check the declared purpose and
-   parameter contract, show the target for author review, and disable
-   only the dependent control if the environment lacks a matching
-   operation. Current provider conditions still apply.
+3. **Resolve intentions outward.** A public operation intention may
+   remain intentionally unbound at a placement or after forwarding.
+   Disable the originating control and make no external call. For
+   example, leaving `east.setRight` unbound preserves the readback and
+   the other three pumps. No implicit routing or replay is allowed.
+   For a chosen mapping, consume once at a compatible destination or
+   forward once under a public name. Inspection ends at the station panel.
+   The private legend stays local. A frequency request retains its domain,
+   unit and argument through `setRight(hz)`. Reject ambiguous, duplicate
+   (even identical), cyclic, dangling or incompatible mappings. Examples
+   include missing arguments, private targets and treating `inspect()`
+   as a start request. A well-formed external reference may be unavailable
+   here. Show that distinction and disable only its dependents (O1).
 4. **Exercise the result in one runtime.** Preparation can bind the
    expression and the final reference but cannot freeze a reading,
    permission, gesture or future argument. At use time the runtime checks
@@ -134,7 +135,7 @@ identities remain references. An unavailable facility disables only
 dependent results under O1. Credentials, observations, edits in progress
 and request state never travel in the artifact.
 
-O4 is a feasibility case for independent review. The initial two-site P
+O4 establishes architectural feasibility. The initial two-site P
 task can ship without child placement. CIO-T1 remains experimental evidence.
 No CIO-T2–T4 work or separate composition milestone follows.
 
