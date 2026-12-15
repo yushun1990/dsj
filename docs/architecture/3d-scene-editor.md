@@ -4,6 +4,14 @@
 - Date: 2026-09-25
 - Related review: `docs/reviews/2026-09-25-3d-editor-readiness-review.md`
 
+The [greenfield 2D review](adr-component-authoring-model.md) keeps the
+separation of geometry from shared semantics. The vocabulary, types and
+version numbers below describe the M10 design experiment. They impose
+no conversion or implementation prerequisite on the 2D tasks. Reconcile
+the shared surface with the reviewed authoring model before resuming M10.
+The [pause and decision gate](../../PLAN.md#11-immediate-execution-sequence)
+are unchanged.
+
 ## Purpose
 
 This document defines how 3D scene authoring extends the existing product
@@ -28,15 +36,11 @@ The first M10 release does not mix 2D and 3D nodes in one canvas. A future 2D
 HUD over a 3D viewport, if required, must be modeled as an explicit overlay
 surface rather than by weakening either Scene schema.
 
-Both work kinds use the same public component vocabulary:
-
-```text
-Attributes + Properties + Actions + Events + Anchors
-```
-
-They also use the same Value/Behavior/Interaction semantics, data-source
-boundary, device/platform effect boundary, Preview runtime and standalone
-runtime rules.
+Both work kinds must use the same public component semantics and the
+same external fact and operation boundaries. The earlier M10 draft used
+Attributes, Properties, Actions, Events and Anchors with Value, Behavior
+and Interaction bindings. The 2D review reconsiders those choices for
+both dimensions. It introduces no independent 3D interpreter.
 
 ## Layered architecture
 
@@ -81,8 +85,7 @@ type WorkContent =
     }
 ```
 
-Existing Scene v8 inputs migrate deterministically to `kind: 'scene-2d'`.
-Scene v8 remains the canonical 2D document and does not gain optional camera,
+Scene v8 is the 2D document in this draft. It does not gain optional camera,
 `z`, depth, quaternion, material or lighting fields.
 
 ### Scene3D v1
@@ -173,8 +176,8 @@ interface ComponentPackageV3 {
 A component can provide either or both presentations. Palettes filter out
 components that do not support the active work kind.
 
-Existing 2D component size and normalized anchor geometry migrate into the 2D
-presentation. The migration must preserve current Scene v8 behavior.
+Component size and normalized anchor geometry belong to 2D presentation.
+Their placement in the draft creates no historical conversion obligation.
 
 ### Visual3D v1
 
@@ -286,7 +289,7 @@ manifest
 ├─ work kind and versioned Scene document
 ├─ exact portable component dependency closure
 ├─ resource manifest: digest / media type / byte length
-└─ compatibility/capability requirements
+└─ required host capabilities
 
 resources
 └─ bytes addressed by digest
@@ -340,7 +343,7 @@ retain a clear unsupported/context-failure surface.
 - context loss and restoration reporting.
 
 It does not own save, history, runtime compilation, component contract
-validation, work-package parsing or repository migration.
+validation or work-package parsing.
 
 ### Rendering and performance
 
@@ -395,26 +398,11 @@ than introducing an uncontracted raw Three node into the business Scene.
 
 ## Versioning and migration
 
-Required migration direction:
-
-```text
-raw Scene v8 / Work Package v1
-        ↓
-WorkContent(kind='scene-2d') / Work Package v2+
-
-Component Package v2
-        ↓
-Component Package v3 with presentations['2d']
-```
-
-Rules:
-
-- legacy readers remain explicit fixtures, not live dual authorities;
-- ambiguous migration fails with actionable diagnostics;
-- repository upgrades are atomic and recoverable;
-- standalone parsing is package-scoped and does not install dependencies into
-  Studio;
-- current-schema serialization emits only the current canonical shape.
+The format numbers describe experiments. There is no historical migration
+deliverable. A proposed artifact still needs unambiguous interpretation,
+bounded parsing, exact dependency and resource validation and safe failure
+on unsupported content. Standalone loading stays scoped to the work and
+does not install anything into Studio. No new format is assigned here.
 
 ## Explicit M10 non-goals
 

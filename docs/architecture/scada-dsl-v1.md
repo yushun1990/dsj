@@ -1,4 +1,47 @@
-# SCADA DSL v1 Surface Contract
+# Scene expressions and the DSL v1 experiment
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Review meaning before grammar.** The active proposal uses expressions for
+data mapping and distinguishes viewing a panel from requesting an operation.
+These examples are exploratory and do not describe the v1 parser.
+
+```text
+level = @["B/LT2"].levelFraction * 100%
+high  = @["B/LIMIT9"].highPct
+on requestFrequency(hz) -> @["A/VFD1"].setFrequencyHz(hz)
+```
+
+The tank requires a liquid-level reading. Scaling its fraction to percent
+preserves unknown. A literal can replace the high limit alone. The third
+line belongs to a frequency control. Each reference identifies a member
+of an external capability. Input names and occurrences are local to an instance. `hz` is
+a number in Hz available only for that submission. No implicit argument
+expansion, ambient event or mutable temporary Property is needed.
+
+A Scene can also say `on pump.inspect() -> open(pumpDetails)`. The target
+is a view in DSJ. It requires no operation dispatcher and sends no device
+command. A local legend toggle can stay entirely in the Component.
+
+The Component expression for a column can see `level` and `high`. It has no
+device access. The Scene cannot name the column layer. Shared arithmetic
+notation alone does not warrant one language engine.
+
+The proposed source of authored logic is editable text with diagnostics.
+Derived plans may be rebuilt. Evaluate spelling, formatting and reference
+editing with real tasks before fixing persistence or grammar. The experiment's
+`$self` / `$device` root restriction, one-primary-device assumption and
+structured-only persistence do not constrain this proposal.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · SCADA DSL v1 Surface Contract</summary>
 
 Status: **accepted M9A1 contract baseline; parser/compiler migration follows this contract**.
 
@@ -421,3 +464,5 @@ M9B1 runtime proves Property-only mutation authority
 ```
 
 Do not build production completion/editor UI around the old `component` / arbitrary source-symbol syntax.
+
+</details>

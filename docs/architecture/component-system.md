@@ -1,4 +1,46 @@
-# Component System and Component Workbench Architecture
+# Component authoring and reuse
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Start with a drawing.** FlowArrow has geometry and color. Its two
+placements need transforms. No empty input list, device context, event
+channel or program is a product requirement for an arrow.
+
+Tank declares a measured level and a high limit. A Scene can supply a
+literal limit. Its measured level needs a suitable external reading. See
+[the input examples](adr-component-authoring-model.md#输入需要什么依据).
+
+A pump can toggle its own legend. Its Scene can open a detail view on
+inspection and route an explicit start request to a PLC. Viewing a detail
+does not require the ability to start a device. The runtime keeps current
+view state out of the authored drawing.
+
+P reuses the whole Station at two sites with five and three device
+identities. A separate [O4 example](adr-component-authoring-model.md#o4-两座站里的四台完整泵)
+places the same complete Pump twice in each of two Station instances.
+The four uses share the chosen definition, including behavior. Each has
+independent phase, gestures, edits and request hints. Station sees only
+public inputs and intentions. Its author can change placement or map a
+typed intention without knowing how Pump maintains state. See the
+[minimum contracts](adr-component-input-output-composition.md#one-component-model).
+
+Keep geometry, local editing, explicit connections, safe resource handling,
+and independent Preview. Keep rendering behind the presentation adapter.
+A portable drawing carries its exact dependencies through every selected
+definition and referenced resource. A work
+also carries the author's instance expressions. A clean host supplies
+current external facts. An exported drawing cannot include site credentials
+or working state.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · Component System and Component Workbench Architecture</summary>
 
 Public input/output and future composition semantics are amended by
 [Component inputs, outputs and composition](adr-component-input-output-composition.md)
@@ -921,3 +963,5 @@ The following rules are normative for future work:
 14. **Future child Component instances preserve type-owned contracts; parents consume them read-only and explicitly declare any public Event re-export.**
 
 These invariants take precedence over short-term convenience when designing Component Lab, runtime bindings, scripting, actions/events, packaging, or renderer extensions.
+
+</details>

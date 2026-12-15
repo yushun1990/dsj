@@ -1,4 +1,152 @@
-# ADR: Component inputs, outputs and composition
+# Component inputs, requests and reuse
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**The public boundary grows with the task.** A drawing can expose nothing.
+A gauge can require a measured quantity. A pump can toggle its own legend.
+The Scene can open details for an inspection gesture or direct a separate
+start request to a specific external operation. Placement and anchors serve
+geometry. No mandatory five-part contract follows.
+
+- **JA-001** requires an unavailable measurement to be distinguishable
+  from a legitimate zero, false, or simulated value. Require that fact from
+  the external provider. A local scalar, default or timeout cannot establish
+  equipment truth.
+- **JA-002** separates the user's intention, acceptance by the external
+  service and the later measured state. Bind a typed parameter only at
+  submission. The display follows feedback even when a request is refused.
+- **Internal presentation** needs an explicit target and transient view
+  state. Opening details, navigation and viewing a trend issue no device
+  command. History comes from an external read capability. Its absence
+  leaves the other views usable.
+
+## One component model
+
+In [O4](adr-component-authoring-model.md#o4-两座站里的四台完整泵), replace a
+standalone Pump's Scene bindings with the bindings obtained through Station.
+Given the same observations, display time, gestures, available operations
+and outcomes, both uses must produce the same local presentation, requests
+and response attribution.
+Only placement and explicitly chosen destinations can differ. This is the
+test for full reuse. Sharing a drawing passes only the visual part.
+
+| Contract | Assumption that breaks this test | Minimum to preserve |
+| --- | --- | --- |
+| Definition | Every definition is a list of primitive layers or needs a program | Share a selected definition with private presentation and interactions. Its public surface can be empty. A placement can be part of that private content |
+| Instance | One state per definition, layer name, device or top-level node | Each use has a distinct identity within a live view, its own mappings and private state. A child use is scoped to its parent **instance** |
+| Input | Binding always names a device, or any correctly typed scalar suffices | A placement supplies one read-only expression per required input. Preserve meaning, type, units, constraints, measurement requirement and unavailability |
+| Intention | A name alone identifies an operation, or a parent can call a child | A public occurrence carries its purpose and typed arguments. Select its disposition explicitly. Retain its originating control for availability and result display |
+| Preparation | A Scene node directly names every dependency and route | Follow selected definitions, validate the entire mapping and resource closure, resolve destinations in the enclosing scope |
+| Execution | Rendering ancestry determines who handles input or owns state | Bind a hit to one live control. Apply the same [local transition and submission rules](adr-component-authored-update-runtime.md#one-activation) at every placement |
+
+Pump and Station use these same concepts. The parent sees a child's public
+inputs and intentions, plus placement geometry. It cannot name a child's
+layers, state, reducer, event handlers or other children. The Scene sees
+Station's interface only. Changing Pump from a small state machine to a
+local Update function has no effect on either mapping. A plain drawing
+needs no allocation for unused behavior.
+
+## A constructive preparation option
+
+1. **Identify each use.** Start with the two Scene placements. Give each
+   occurrence of the selected child a fresh scope. For example, within a
+   viewing session the pair of placement identities for `east/right`
+   qualifies every private name, including the rotor and edit control.
+   Use an unambiguous identity even across renames, reorderings and
+   recreation. The example paths are diagnostic labels, never public
+   addresses. Keep source locations for errors.
+2. **Resolve inputs inward.** Substitute parent expressions by scope,
+   preserving units and unknowns. For a measured input each link must
+   require the corresponding measurement and pass it through directly or
+   by an allowed meaning-preserving conversion. The outermost source must
+   identify the appropriate external reading. Thus `rightRps` can supply
+   `speed` via `toRpm`. A parent that permits an arbitrary number for
+   `rightRps` loses the guarantee even if one Scene happens to wire it
+   correctly. Reject a fallback zero, a literal `false` for running, or
+   a different quantity. An ordinary limit can use a local expression.
+   No runtime provenance tracking is needed.
+3. **Resolve intentions outward.** For each public interaction in O4,
+   consume it once at an explicit compatible destination or forward it
+   once under a public name. Inspection ends at the station panel. The
+   private legend has no route. A frequency request stays a frequency
+   request with the same numeric domain, unit and argument through
+   `setRight(hz)`. Reject missing, ambiguous, cyclic or incompatible
+   mappings, including a dropped argument, two targets or a path into
+   another child's private state. Matching arity alone cannot turn
+   `inspect()` into a start request. Check the declared purpose and
+   parameter contract, show the target for author review, and disable
+   only the dependent control if the environment lacks a matching
+   operation. Current provider conditions still apply.
+4. **Exercise the result in one runtime.** Preparation can bind the
+   expression and the final reference but cannot freeze a reading,
+   permission, gesture or future argument. At use time the runtime checks
+   the conditions of the `east/right` control and the bound capability,
+   captures 32.5 once and makes one submission to `E/PLC2`. Its response belongs
+   only to that live attempt. A panel opening, a repaint or a second
+   station with the name `right` cannot trigger it. Preview records the
+   same destination and argument with no operation access.
+
+Each step inwards replaces a public input by a valid expression in the
+enclosing scope. Each step outwards either ends locally or shortens the
+remaining route to the Scene. For a finite acyclic definition graph this
+terminates. A Pump transition can read its mapped inputs and change only
+its private state. If Station consumes an inspection, Station owns the
+panel change. The runtime can resolve both without a child message protocol.
+A renderer may retain groups for transforms, clipping, paint order and
+hit testing even with flat resolved routes. A hit on a child control
+cannot also activate the pump body or an ancestor. Neither visual
+grouping nor a visible connection creates a semantic dependency.
+
+Expansion can duplicate work at high fan-out. Sharing immutable prepared
+expressions with distinct bindings and state per use is another option.
+Both require bounded preparation and the same observable behavior. The
+example establishes feasibility without choosing a representation, a
+depth limit or a general nesting feature.
+
+## Selecting and exporting definitions
+
+The station author selects `Pump@p1` for both placements. Publishing
+`p2` to the library changes neither. Explicitly selecting `p2` for
+both creates a candidate Station revision. Show the affected places,
+validate both contracts and preview them before one undoable commit.
+The Scene author likewise selects the new Station for the intended
+placements. Keep the old selection on failure. Removing `speed` or
+changing `requestFrequency` to accept text must identify the broken
+placement and mapping. A private drawing change alone needs no rewiring.
+Replacing live instances invalidates their old callbacks.
+
+For the original example, follow Scene → `Station@s1` → `Pump@p1` →
+`rotor.svg`, including all other referenced resources and behavior.
+Two Station and four Pump uses can share one copy of each selected
+definition and resource. Check for cycles on the **current dependency
+path** so revisiting a shared Pump in another branch is legal. Reject
+direct and indirect cycles, conflicting identities, missing or extra
+content and excessive expanded instance or resource costs before
+activation. Count uses even when bytes are shared. Also reject any
+cyclic value dependency within a definition. A local phase retained
+between ticks is a transition, outside that value graph.
+
+The work is self-contained for the selected content. Opening it with an
+empty library must reproduce those definitions and mappings without
+installation, fetching or rebinding to a newer library entry. Check
+without a renderer and preserve the current work on failure. External
+identities remain references. An unavailable facility disables only
+dependent results under O1. Credentials, observations, edits in progress
+and request state never travel in the artifact.
+
+O4 is a feasibility case for independent review. The initial two-site P
+task can ship without child placement. CIO-T1 remains experimental evidence.
+No CIO-T2–T4 work or separate composition milestone follows.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · ADR: Component inputs, outputs and composition</summary>
 
 - Status: `accepted` — architecture amendment merged in PR #221 (`main@5791cdc`,
   2026-10-09); `CIO-T1` accepted in PR #222 (`main@370981c`, 2026-10-10);
@@ -435,3 +583,5 @@ compatibility Behavior tags, private `methods` storage, controlled sandbox,
 pure visual rules/theme transforms and package-scoped standalone ownership.
 Change them only where an independently justified semantic or compatibility
 requirement demands it.
+
+</details>

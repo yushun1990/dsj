@@ -1,4 +1,38 @@
-# Proposal: text-first Scene DSL authoring, device slots, and Event argument mapping
+# DSL-first Scene authoring
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Begin with what an author must say.** At one site a tank's high limit is
+a number. At another it comes from a different device from the level.
+Author both directly. Show the external identity and member at the point
+of use. Repeating a long identity costs keystrokes. Completion, finding all
+uses and reviewing a single undoable edit address that cost without a
+second mapping table.
+
+Drop the DSL v1 integration-first order, primary device, special `$device`
+root and proposed device slots. The first binding task already has two
+sources. Add a lexical argument at the first typed submission, where
+`requestFrequency(hz)` must carry the actual number to the chosen operation.
+No general `$event` object is necessary.
+
+The editor helps discover capabilities and types, inspect unavailable
+inputs, test an expression and preview an external operation without
+calling it. Copied expressions keep their explicit references visible for
+review. View changes such as opening a detail panel can run in Preview.
+Prefer preserving the authored expression over reconstructing it from a
+parallel configuration. A new configuration view needs task evidence,
+such as fewer wrong targets when changing a station. The proposal fixes
+neither a shared grammar nor a new persistence format.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · Proposal: text-first Scene DSL authoring, device slots, and Event argument mapping</summary>
 
 - **Status:** `accepted` — architecture review and staged-ordering baseline (`DSL-AUTH-ARCH`, PR #224 merged at `main` `1c7e4f6`; see [closeout](../progress/component-input-output-t1-closeout.md)). Not an accepted DSL v1 amendment, Scene schema migration, or runtime implementation contract: §3 step 1 integration and §4/§5 extensions remain `not-started`.
 - **Work item:** **DSL-AUTH-ARCH** (Scene DSL authoring architecture). Handoffs and follow-ups cite this ID.
@@ -152,3 +186,5 @@ PR #222 (CIO-T1 read-only public schema display plus editor and browser fixes) w
 ## 11. Gate
 
 This is a documentation-only architecture review item. **No code, parser, schema, persistence format, UI, effect target or milestone changes.** If the proposal is justified, the next step is a separately authorized plan for the §3 step 1 integration. This document does not amend DSL v1, and it does not accept T3, CAR-1, M10B+, AI integration or portable authored execution.
+
+</details>

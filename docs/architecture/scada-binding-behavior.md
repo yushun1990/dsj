@@ -1,4 +1,64 @@
-# SCADA Binding and Component Behavior Direction
+# Scene bindings and explicit requests
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**The Scene knows the installation.** A Component can be reused at sites
+with different devices. State the read expressions and requested operation
+targets directly on each instance. A decorative arrow needs none.
+
+```text
+running = @["A/VFD1"].running
+on requestStart() -> @["A/PLC7"].startPump1()
+```
+
+This sketch has two independently chosen identities. Loss of the drive's
+feedback makes the button unavailable. Replacement of the PLC changes
+only the operation reference. A copy preserves both references. Show the
+source, destination, member and arguments together for deliberate review.
+Changing the source leaves the destination visible and unchanged. No hidden
+retargeting, persistent verification flag or extra confirmation is needed.
+
+- **View** a pump by opening its detail panel or toggling local visibility.
+  A navigation target belongs to the Scene. A trend uses external history
+  if available. None of these gestures invoke device control.
+- **Read** a current external fact or an explicit unavailable result.
+  Compute display inputs without writes. Latest values from separate
+  devices carry no common sampling guarantee. A condition changing cannot
+  issue a command.
+- **Request** one named external operation on explicit user submission.
+  Explicit forwarding can resolve to one destination while preserving the
+  originating control and typed argument. Recheck current conditions,
+  consume the gesture and commit the attempt before calling out. Only a
+  matching result can update that attempt's hint. The external service
+  decides permission, concurrency, confirmation and execution. Keep the
+  result separate from feedback. Never retry on reconnect or infer success.
+- **Set an absolute value** once on the original confirmation. A measured
+  change from 20 to 21 Hz does not invalidate 32.5 Hz. An adjustment based
+  on an observed 20 depends on that baseline. Neither recompute it silently
+  nor send a stale result. Operational concurrency stays with the provider.
+- **Release** the presentation's own listeners, edits and motion on teardown.
+  No global event ordering, delivery queue or transaction manager is needed.
+  An earlier result cannot update a new binding. See the
+  [ordering and lifetime examples](adr-component-authored-update-runtime.md#one-activation).
+
+Reject intrinsically invalid content. If a well-formed reference has no
+matching capability in this environment, report it at the instance and
+keep unaffected views available. See [O1–O4](adr-component-authoring-model.md#5-收口结论).
+
+External capability discovery can show a display name next to each stable
+identity. Search results, names and physical proximity never establish a
+binding. A proposed edit should show every affected read and write before
+it changes the Scene. A committed edit is one undoable command.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · SCADA Binding and Component Behavior Direction</summary>
 
 This note originated as M6.5 design exploration. Current accepted
 Value/Behavior/Interaction and DSL contracts belong to [PLAN](../../PLAN.md) and
@@ -549,3 +609,5 @@ timers/retries, unrestricted target/effect variants or Property-assignment
 effects. Nested child Event consumption remains parent-private unless the
 parent explicitly declares a public re-export. Ordinary visual layers never
 become Components because they offer private visual operations.
+
+</details>

@@ -1,4 +1,50 @@
-# Component Attributes and Properties Architecture
+# Component inputs and the origin of values
+
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
+
+**Does this drawing require a value from its user?** If it does, describe
+its meaning and constraints once. Decide where it comes from on each Scene
+instance. The M9 division into Attribute and Property collections is an
+experimental answer to a different question.
+
+| In the tank example | Owner | Consequence |
+| --- | --- | --- |
+| Column height 132 and low limit 15% | Component author | Keep local until someone needs to vary them |
+| High limit | Scene author supplies `85%` or a reference to a limit instrument | Same public input in both cases. Loss of the instrument leaves the threshold indication unknown |
+| Liquid level | External provider supplies a valid measurement or reports it unavailable | The Scene may scale a fraction to percent. No fallback reading or default running state |
+| Displayed height and warning text | Runtime evaluates Component formulas | Derived values cannot write into the measurement or trigger control |
+| Simulated level | Preview user | Explicitly simulated and absent from exported field data |
+
+A component declares what an input means, its type, units and any necessary
+limits. State whether it requires an actual reading of that quantity. A
+high limit is a chosen comparison value, so the author may specify it.
+A literal `false` cannot tell us that a pump is stopped. Feedback from the
+drive can.
+
+For the measured inputs here, accept a suitable external member, directly
+or with a specific meaning-preserving conversion such as fraction to
+percent. Preserve unknown through the conversion. Merely mentioning a
+member in a formula that returns a constant proves nothing. Keep computed
+display values separate from claims about observations.
+
+Check this requirement at every mapping. In [O4](adr-component-authoring-model.md#o4-两座站里的四台完整泵),
+Pump can accept Station's measured `rightRps` converted to rpm. A parent
+input open to arbitrary numbers cannot satisfy that contract. Follow the
+chain to the Scene's external reference. A literal bound as a measured
+level makes the work invalid. A valid reference unavailable in this
+environment affects only dependent results. The provider supplies current
+validity. See [the examples](adr-component-authoring-model.md#输入需要什么依据).
+No second input collection or runtime record of provenance is needed.
+
+---
+
+The record below describes the experiment at `ddca9fb`. Its original
+decisions, mandatory wording, formats and sequencing apply only to that
+experiment. They impose no compatibility or implementation requirements
+on CAM-ARCH.
+
+<details>
+<summary>Previous experiment · Component Attributes and Properties Architecture</summary>
 
 Status: **accepted**. M9 migration and package/standalone acceptance closed on 2026-09-03; see [M9 closeout](../progress/m9-closeout.md). The design below remains authoritative; current scheduling belongs to [PLAN](../../PLAN.md).
 
@@ -440,3 +486,5 @@ Therefore:
 - do not grow a large component library on top of the current conflated configuration/runtime Property model.
 
 The migration may be pulled earlier only if M8B1 reveals that the existing conflated model prevents correct standalone runtime behavior. Otherwise portability is completed first, then the schema is corrected once through a deliberate migration.
+
+</details>
