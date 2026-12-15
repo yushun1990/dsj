@@ -2,7 +2,7 @@
 
 [实施提案](README.md) · [CAM-ARCH](../../architecture/adr-component-authoring-model.md) · [验收矩阵](../../acceptance/cam-2d.md)
 
-核对基线为 [`origin/main@1cdf0a1`](https://github.com/yushun1990/dsj/commit/1cdf0a1713d460b8afc6f59289ac11396a27a6bf)（#239）。本次复核 [#240 初稿 `05cba3bd`](https://github.com/yushun1990/dsj/commit/05cba3bd0bb9888e494e5f90fcd61ebd582a8801)。`git rev-parse 52e8e79:src 1cdf0a1:src 05cba3bd:src` 三行均为 `e7a9969ea0247dbd70842ceb2657cc91b9dc1012`。沿用 [D 在两个浏览器的原有核对](../../acceptance/cam-2d.md#d-现有能力核对)，包括绘制、两次放置、撤销、重开、导出与空库运行。D 没有动态读数。
+核对基线为 [`origin/main@1cdf0a1`](https://github.com/yushun1990/dsj/commit/1cdf0a1713d460b8afc6f59289ac11396a27a6bf)（#239）。#240 初稿 [`05cba3bd`](https://github.com/yushun1990/dsj/commit/05cba3bd0bb9888e494e5f90fcd61ebd582a8801) 和本轮复核的 [`9aca293`](https://github.com/yushun1990/dsj/commit/9aca2930400da313be5003cbd4497bbed5a0b2d5) 均只改文档。`git rev-parse 52e8e79:src 1cdf0a1:src 05cba3bd:src 9aca293:src` 四行均为 `e7a9969ea0247dbd70842ceb2657cc91b9dc1012`。沿用 [D 在两个浏览器的原有核对](../../acceptance/cam-2d.md#d-现有能力核对)，包括绘制、两次放置、撤销、重开、导出与空库运行。D 没有动态读数。
 
 **最短路径。** 图形、编辑事务和作品交付入口可以沿用。手工构造的结构化表达式已能同时读取两个设备。缺口在作者如何声明和接线、实测失效如何传到画面、公式如何改变几何与文字，以及三个执行入口如何得到相同结果。另有一个与求值无关的缺口。库中仅改标签，也能让同一已存场景的下一次导出带出不同图形。下表中间列为现状，右列及移除范围均为建议。
 
@@ -16,6 +16,7 @@
 | 从同一份图形预览 | [组件画布](../../../src/features/component-library/canvas/ComponentVisualCanvas.tsx#L201)与[注册组件](../../../src/component-system/composite-registration.tsx)分别执行规则及动画。[图形校验](../../../src/component-system/visual.ts#L448)要求正尺寸、非零缩放。[绘制器](../../../src/component-system/CompositeComponentVisualRenderer.tsx#L904)已有原点、缩放和文字能力 | 复用[底部原点](../../../src/component-system/visual-primitives.ts)和绘制。先求当前显示结果。有效零的填充面积为零，无需把无效尺寸写回图层 |
 | 调整样式 | [renderScalarInput](../../../src/features/scada-editor/ComponentPropertiesInspector.tsx#L44) 已按类型画出布尔、数字和颜色控件。[写入方](../../../src/features/scada-editor/ScadaEditorPage.tsx#L472)分开改 `attributes` 和 `propertyFallbacks`。[加载时](../../../src/scene/validation-core.ts#L97)也会填默认，省略和等值覆盖无法区分 | 复用交互，改同一段赋值原文。[配色器](../../../src/editor/ColorPickerInput.tsx#L48)可选透明色且连续触发更新，T 需限制为合法颜色、合并一次提交，不能用控件显示的替代色修正文档 |
 | 选两台设备 | [场景检查器](../../../src/features/scada-editor/ScadaInspectorPanel.tsx#L299)传入[唯一的模拟状态序列](../../../src/runtime/mock-data-source.ts)，[绑定选项](../../../src/features/scada-editor/ComponentPropertiesInspector.tsx#L145)按样本值过滤。[updatePrimaryComponentBinding](../../../src/features/scada-editor/ScadaEditorPage.tsx#L534)为选中节点写 `bindings[].source.key` | 用逐输入表达式和带身份、含义、单位的成员补全替换键选择。不能从样本类型推断实测资格 |
+| 核实读源 | [宿主读源](../../../src/features/runtime/standalone-work-runtime-core.ts#L33)中的 [RuntimeDataSource](../../../src/runtime/data-source.ts#L5)只有标识和启动、停止观察的接口。[外部引用](../../../src/scene/scada-semantics-persistence.ts#L324)保存来源和成员。[快照比较](../../../src/runtime/preview-scada-semantics.ts#L105)能发现键消失，但不能保证何时失效 | [T 读契约](README.md#外部成员至少要提供什么)还要按稳定身份核对类型、单位、权限、当前有效性和已声明的成员含义。作者核实实际用途。不能凭键名或一个数值断言来源 |
 | 解析与求值 | [文本根](../../../src/scene/scada-dsl.ts#L14)只有 `$self`、`$device`。[结构化读引用](../../../src/scene/scada-semantics-persistence.ts#L315)却已有 `external`，可按来源与成员逐项求值。[纯求值](../../../src/scene/scada-dsl-semantics.ts#L557)处理有限运算、条件未知和选中分支。[编译检查](../../../src/scene/scada-dsl-runtime.ts#L56)能拒绝同一 Property 的多个写入者 | 可提取上述纯逻辑、源码区间与诊断。移除主设备语义和旧持久化计划入口。检查范围需覆盖实测依据、单位和图层输出 |
 | 读数撤销或恢复 | [标量仓库](../../../src/runtime/runtime-value-store.ts)合并相同数值，删除再写可发布。[语义接线](../../../src/runtime/preview-scada-semantics.ts#L92)能检测键的出现和消失。[派生值撤销](../../../src/runtime/component-property-store.ts)会暴露[底层默认和回退值](../../../src/runtime/effective-component-props.ts) | 同值丢失的关键在最终快照。保留只读快照和注销能力，将可用性变化传到最终订阅者，移除数值覆盖栈 |
 | 场景预览与独立运行 | [编辑器绘制](../../../src/renderer/SceneNodeRenderer.tsx#L81)取得[带模拟源的运行时](../../../src/runtime/default-preview-runtime.ts)，未挂接 `scadaSemantics`。[独立宿主](../../../src/features/runtime/standalone-work-runtime-core.ts#L103)挂接该计划并为包建独立注册表，对需要主设备却无解析器的作品整体抛错。[文件入口](../../../src/features/runtime/StandaloneRuntimePage.tsx#L26)调用[加载函数](../../../src/features/runtime/standalone-work-runtime.ts)时未传外部能力 | 两者共用只读求值与释放路径。让正式宿主显式提供读能力。有效引用在当前环境不可用时按 O1 处理，移除运行时尚未启动时[直接取回退值](../../../src/features/runtime/StandaloneSceneRuntime.tsx#L134)的显示分支 |
@@ -74,6 +75,46 @@
 | [多图生成](../../../src/features/component-library/canvas/component-multi-image-create.ts#L141)写 Property 与规则，[图层复制](../../../src/features/component-library/layers/ComponentAuthoringPalette.tsx#L358)也复制规则。[SVG 编辑](../../../src/features/component-library/svg-editor/ComponentSvgSourceEditor.tsx)复用主题色工具。[方法检查器](../../../src/features/component-library/methods/ComponentLayerMethodInspector.tsx)引用 QuickJS 引擎 | 当前作者入口不能生成不支持的动态内容，相关动作停用或拒绝并说明原因。无须改造多图、SVG 内部目标、轨道、图层语言或清理所有引擎依赖。静态画布、颜色工具和资源检查保留 |
 | [发布契约](../../../src/packages/publication-contract.ts)、[远程安装](../../../src/packages/remote-component-installation.ts)及[浏览器调试恢复](../../../src/persistence/browser-persistence.ts#L149)共享序列化边界。旧存储初始化还调用历史规范化 | 只处理当前共享类型与准入影响。不能把调试恢复或历史导入当作绕过作品校验的通道。不扩展发布服务、转换已有数据或维护旧包运行 |
 | [暂停的投影草稿](../../../src/scene3d-draft/runtime-scene-projection.ts#L29)直接读取 2D 旧字段。[模型检查](../../../scripts/run-model-checks.mjs)覆盖旧场景、规则、预览及分发 | 删除共用类型会牵动编译和检查。实施前逐项确认引用。历史实验可用隔离样本保留，不能要求产品继续读旧字段。更新被替换的行为断言，保留独立检查。无 3D 设计或实现任务 |
+
+## 未知条件的复现
+
+在 `9aca293` 手工构造条件，调用[生产求值器](../../../src/scene/scada-dsl-semantics.ts#L585)。高限缺失时只读 `level,high`，没有读取颜色分支，结果为 `undefined`。[静态样式](../../../src/component-system/visual.ts#L704)本身有默认填色 `#cbd5e1`，[矩形绘制](../../../src/component-system/CompositeComponentVisualRenderer.tsx#L482)按图层样式绘制。二者都不能表达作者指定的未知颜色。T 需在[目标呈现](README.md#未知结果怎样显示)中明确给出占位或停止该项绘制。此实验只验证现有表达式求值。
+
+<details>
+<summary>复核高限、读取顺序和结果（Node 22.23.2）</summary>
+
+```sh
+awk '/^```javascript$/{p=1;next} /^```$/{p=0} p' docs/reviews/cam-t/source-audit.md | node --import tsx --input-type=module
+```
+
+```javascript
+import { evaluateScadaDslSemanticExpression as evaluate } from './src/scene/scada-dsl-semantics.ts'
+
+const ref = property => ({ kind: 'reference', reference: { kind: 'component-property', property } })
+const fill = {
+  kind: 'conditional',
+  condition: { kind: 'binary', operator: '>=', left: ref('level'), right: ref('high') },
+  consequent: ref('warningColor'), alternate: ref('normalColor')
+}
+for (const high of [85, 40, undefined, 40]) {
+  const inputs = { level: 50, high, normalColor: '#3498DB', warningColor: '#FFFF00' }
+  const reads = []
+  const value = evaluate(fill, {
+    primaryDevice: null, readSourceValue: () => undefined,
+    readComponentProperty(key) { reads.push(key); return inputs[key] }
+  })
+  console.log(high, reads.join(','), value)
+}
+```
+
+```log
+85 level,high,normalColor #3498DB
+40 level,high,warningColor #FFFF00
+undefined level,high undefined
+40 level,high,warningColor #FFFF00
+```
+
+</details>
 
 ## 同一场景两次打包
 

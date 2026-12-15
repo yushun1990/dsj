@@ -46,6 +46,22 @@ An ordinary input with neither assignment nor default is incomplete.
 Reject defaults and literal assignments for measurements. See the
 [source cases](../reviews/cam-t/README.md#先确定来源再看当前值).
 
+For [T reads](../reviews/cam-t/README.md#外部成员至少要提供什么), check scoped
+member identity, readable numeric type, unit, current availability and
+invalidation. Check declared meaning when available. A percentage alone
+cannot distinguish liquid level from battery charge. With no declared
+meaning, the author checks the site point list and explicitly assigns
+the exact member to the measured input. Preserve the absence of provider
+metadata. Reject a known conflict. If a host lacks a declaration the
+binding relied on, mark that read unavailable. Only the provider can
+report current validity. DSJ cannot verify the physical measurement.
+
+An unknown condition selects neither branch. T proposes an optional
+[display literal](../reviews/cam-t/README.md#未知结果怎样显示) on a fill or text
+target. It changes only what is drawn. The result stays unavailable with
+its diagnostic. The adapter receives drawing instructions and has no
+built-in choice of color or text for missing data.
+
 ---
 
 The record below describes the experiment at `ddca9fb`. Its original
