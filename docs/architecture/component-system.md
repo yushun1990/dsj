@@ -32,6 +32,16 @@ also carries the author's instance expressions. A clean host supplies
 current external facts. An exported drawing cannot include site credentials
 or working state.
 
+A type identifies a kind of component. Its current library entry can
+change while the selected content stays fixed. Each placement has its
+own identity and input assignments. See [selection and export](adr-component-input-output-composition.md#selecting-and-exporting-definitions).
+
+**T proposal under review.** [Keep one selected definition per portable type in each work](../reviews/cam-t/README.md#作品如何记住选择).
+Capture the content on first placement. Further placements can reuse
+that selection after a library change. Reject an attempt to mix different
+content under that type. Reopen, copy, export, import and activate from
+the selection. This limit is specific to T.
+
 ---
 
 The record below describes the experiment at `ddca9fb`. Its original

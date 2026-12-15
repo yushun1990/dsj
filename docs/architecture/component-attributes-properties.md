@@ -10,7 +10,7 @@ experimental answer to a different question.
 | In the tank example | Owner | Consequence |
 | --- | --- | --- |
 | Column height 132 and low limit 15% | Component author | Keep local until someone needs to vary them |
-| High limit | Scene author supplies `85%` or a reference to a limit instrument | Same public input in both cases. Loss of the instrument leaves the threshold indication unknown |
+| High limit | Scene author can supply `85%` or a reference to a limit instrument | Same public input in both cases. Loss of the instrument leaves the threshold indication unknown |
 | Liquid level | External provider supplies a valid measurement or reports it unavailable | The Scene may scale a fraction to percent. No fallback reading or default running state |
 | Displayed height and warning text | Runtime evaluates Component formulas | Derived values cannot write into the measurement or trigger control |
 | Simulated level | Preview user | Explicitly simulated and absent from exported field data |
@@ -35,6 +35,16 @@ level makes the work invalid. A valid reference unavailable in this
 environment affects only dependent results. The provider supplies current
 validity. See [the examples](adr-component-authoring-model.md#输入需要什么依据).
 No second input collection or runtime record of provenance is needed.
+
+**T proposal under review.** The [Tank example](../reviews/cam-t/README.md#在组件工作台画一次)
+uses this same contract for two colors, label visibility, a high limit and
+measured level. An ordinary input may declare a typed literal default.
+Resolve an omitted assignment to that default when preparing the instance.
+An explicit literal, even an equal one or `false`, remains explicit.
+A selected external reference remains selected through loss and recovery.
+An ordinary input with neither assignment nor default is incomplete.
+Reject defaults and literal assignments for measurements. See the
+[source cases](../reviews/cam-t/README.md#先确定来源再看当前值).
 
 ---
 

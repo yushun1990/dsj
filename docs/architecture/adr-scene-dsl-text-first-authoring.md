@@ -24,6 +24,14 @@ parallel configuration. A new configuration view needs task evidence,
 such as fewer wrong targets when changing a station. CAM-ARCH fixes
 neither a shared grammar nor a new persistence format.
 
+**T proposal under review.** A [color picker, number field, switch or member completion](../reviews/cam-t/README.md#直接编辑和输入原文)
+can edit the same instance assignment as typing. Change only the intended
+source span and use one validation and undo path. Distinguish an omitted
+assignment from an explicit literal. Replacing a reference requires a
+deliberate edit. A live value never rewrites the expression. Keep
+conditions and visual formulas in DSL and compare editing costs on the
+same tasks.
+
 ---
 
 The record below describes the experiment at `ddca9fb`. Its original

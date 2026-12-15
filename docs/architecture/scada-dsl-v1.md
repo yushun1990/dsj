@@ -13,8 +13,10 @@ on requestFrequency(hz) -> @["A/VFD1"].setFrequencyHz(hz)
 ```
 
 The tank requires a liquid-level reading. Scaling its fraction to percent
-preserves unknown. A literal can replace the high limit alone. The third
-line belongs to a frequency control. Each reference identifies a member
+preserves unknown. Of the two readings above, only the high limit can
+be supplied as a literal. This measurement rule leaves room for
+[configurable presentation inputs](component-attributes-properties.md).
+The third line belongs to a frequency control. Each reference identifies a member
 of an external capability. Input names and occurrences are local to an instance. `hz` is
 a number in Hz available only for that submission. No implicit argument
 expansion, ambient event or mutable temporary Property is needed.
