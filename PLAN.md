@@ -94,10 +94,10 @@ Detailed evidence: `docs/progress/`.
 
 | Owner | State or operation | Example |
 | --- | --- | --- |
-| Component | Input meaning and any requirement for field feedback, appearance, local gestures and typed requests | A tank draws an input as a height. A control names a request for a frequency in Hz |
+| Component | Input constraints, appearance, local gestures and typed intentions. A parent can map public inputs and handle or forward intentions | Station supplies Pump with measured speed and forwards a frequency request in Hz |
 | Scene | Placement, a suitable source for each input, explicit view or operation destinations | A drive supplies feedback while a separate PLC exposes the operation |
 | Editor | Source edits, diagnostics, undo, isolated simulation | Inspect every read and operation affected by a device change |
-| Runtime | Evaluate supplied facts, manage the active view and local presentation state, submit a deliberate operation at most once | A pending 32.5 Hz edit leaves the measured 20 Hz on screen |
+| Runtime | Evaluate current inputs, isolate state per live instance, commit a gesture before its single possible external call | A 32.5 Hz draft survives a 20 to 21 Hz readback change. An outcome belongs only to its originating attempt |
 | External facilities | Identity, capability meaning, current usable values or invalidation, permissions, execution and outcomes | A request can be refused. Only new feedback updates a measured value |
 
 See [execution boundaries](docs/architecture/adr-component-authoring-model.md#3-责任边界).
@@ -451,18 +451,20 @@ and [disposition of prior designs](docs/architecture/adr-component-authoring-mod
 
 [PRs #221–222](docs/architecture/adr-component-input-output-composition.md)
 separated public intent from private edits. Retain the distinction between a
-fact, a user request and a result (JA-001/002). The cited tasks require no
-Layer Operation trial, public method protocol or recursive component model.
-Reusing a separately authored pump twice in a station can be handled at
-authoring time with explicit input mappings and ordinary display instances.
-CIO-T2–T4 are not prerequisites.
+fact, a user request and a result (JA-001/002). Review [four complete pumps](docs/architecture/adr-component-authoring-model.md#o4-两座站里的四台完整泵)
+against [one component model](docs/architecture/adr-component-input-output-composition.md#one-component-model).
+Preserve measurement requirements, explicit typed routes, isolated live
+instances and exact transitive dependencies. Resolving those relationships
+during preparation is one option. Neither nested execution nor CIO-T2–T4
+is a prerequisite.
 
 ### 11.2 Component Authoring Runtime (`CAR` program)
 
 [PR #223](docs/architecture/adr-component-authored-update-runtime.md)
-explored private Model/Update programs. M needs presentation phase and V
-needs a temporary input. Neither justifies CAR-1–4, a scripting milestone,
-an ABI or a general message scheduler.
+explored private Model/Update programs. Authors can use direct expressions
+and intentions. Require [state ownership and local execution guarantees](docs/architecture/adr-component-authoring-model.md#状态的所有者和生命周期)
+on the tasks that need them. [Elm-inspired implementation choices](docs/architecture/adr-component-authored-update-runtime.md#implementation-choices)
+remain open. No CAR-1–4, framework phase or scripting milestone follows.
 
 ### 11.3 Scene DSL Text-First Authoring (`DSL-AUTH` program)
 
@@ -509,9 +511,10 @@ persistence, export and a clean standalone host with no device service.
 Reuse those paths. There is no D implementation batch. This finding does
 not close any unrelated 2D gate or establish dynamic binding support.
 
-[O1–O4](docs/architecture/adr-component-authoring-model.md#5-收口结论)
-are resolved for this review. Keep the following tasks separately scoped.
-The table describes dependencies and evidence, without authorizing work.
+Keep [O1–O3](docs/architecture/adr-component-authoring-model.md#5-收口结论)
+unchanged. O4 examines whether a station can reuse a pump's complete
+behavior. Implementing that capability is independent of P. The table
+describes dependencies and evidence, without authorizing work.
 
 | Task | Status | Requires | Author-visible outcome and evidence |
 | --- | --- | --- | --- |
@@ -519,7 +522,7 @@ The table describes dependencies and evidence, without authorizing work.
 | M · Variable-speed pump | `not-started` | A measured numeric input as in T and a display clock | Express a visible rate. Check speed changes, pause, unknown input and local phase against fixed times. No control capability needed |
 | I · Inspect and request start | `not-started` | A view target for inspection. Only start needs feedback and an authorized operation | Open details without issuing a command. Exercise available navigation, visibility and trend targets independently of control. Read and start on separate devices. Missing operations leave views available (O1). Copy references unchanged and show destinations for review (O2). Check one explicit submission, cancellation and refusal |
 | V · Typed setpoint | `not-started` | I and a typed operation | Keep the absolute 32.5 Hz candidate through a 20 to 21 Hz readback change. Check a single confirmation, units, bounds and unavailable operations. Contrast a request based on the previous measurement (O3) |
-| P · Reusable station | `not-started` | T, I and V for the two-site example | Reuse a station at two sites. Verify isolated readings, partial presentation and visible copied targets (O1, O2). An optional authoring task can reuse M twice with independent speed inputs (O4). It does not block the station or require nested execution |
+| P · Reusable station | `not-started` | T, I and V for the two-site example | Reuse a station at two sites. Verify isolated readings, edits and request hints, partial presentation and visible copied targets (O1, O2) |
 
 Each task carries its own artifact, authoring and negative tests. A detail
 panel does not require a history service. Use history when provided and check the
@@ -544,9 +547,11 @@ implementation begins in this review.
 ## 12. Verification policy
 
 For this documentation review, trace each task from the author's input
-through its owner to the visible result or external call. Check failure
-cases, references, status consistency and the Markdown-only diff. Build
-and lint results describe the current experiment.
+through its owner to the visible result or external call. Trace all four
+O4 instances and challenge the [five runtime guarantees](docs/architecture/adr-component-authoring-model.md#五个风险如何约束)
+with cancellation, re-entry and late results. Check failure cases,
+references, status consistency and the Markdown-only diff. Build and
+lint results describe the current experiment.
 
 For later authorized work use the [2D evidence matrix](docs/acceptance/cam-2d.md).
 Use production exports and actual editor output. Record revision, command,

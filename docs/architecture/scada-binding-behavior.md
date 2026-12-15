@@ -26,7 +26,10 @@ retargeting, persistent verification flag or extra confirmation is needed.
   devices carry no common sampling guarantee. A condition changing cannot
   issue a command.
 - **Request** one named external operation on explicit user submission.
-  Check the local value, destination and parameter. The external service
+  Explicit forwarding can resolve to one destination while preserving the
+  originating control and typed argument. Recheck current conditions,
+  consume the gesture and commit the attempt before calling out. Only a
+  matching result can update that attempt's hint. The external service
   decides permission, concurrency, confirmation and execution. Keep the
   result separate from feedback. Never retry on reconnect or infer success.
 - **Set an absolute value** once on the original confirmation. A measured
@@ -35,7 +38,8 @@ retargeting, persistent verification flag or extra confirmation is needed.
   nor send a stale result. Operational concurrency stays with the provider.
 - **Release** the presentation's own listeners, edits and motion on teardown.
   No global event ordering, delivery queue or transaction manager is needed.
-  An earlier result cannot update a new binding.
+  An earlier result cannot update a new binding. See the
+  [ordering and lifetime examples](adr-component-authored-update-runtime.md#one-activation).
 
 Reject intrinsically invalid content. If a well-formed reference has no
 matching capability in this environment, report it at the instance and

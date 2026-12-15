@@ -2,24 +2,136 @@
 
 [CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · review `active` · implementation `not-started`
 
-**Which state must survive a frame?** A tank computes its appearance from
-current inputs. A turning rotor needs phase and elapsed display time for
-continuous speed changes. A frequency control temporarily holds a draft
-number while an independent measurement stays visible. A new reading
-does not cancel an absolute edit. A detail panel belongs to the viewing
-session and needs no external operation or message protocol. An activation
-needs only enough gesture state to distinguish release from cancellation.
+## Three separate decisions
 
-Keep those short-lived values local to the specific instance and purpose.
-Cancel on replacement or teardown. Discard stale callbacks. No author
-needs to program a lifecycle or a reducer to express these tasks. The
-Scene chooses where a request goes. External facilities own validity,
-authorization, execution, results and device feedback.
+**Authoring.** For the in-range portion of T, use percentage points
+(50 means 50%). The button in I adds a user request. These fragments
+are enough to express those relationships.
 
-The proposed path drops a mandatory private Model/Update program, portable
-script asset, scheduler, effect queue and CAR-1–4 sequence. Imported
-definitions cannot run arbitrary source. Any future request for procedural
-behavior needs a concrete author task that the smaller model cannot meet.
+```text
+column.height = level * 1.32
+alarm.visible = level >= high
+
+on start.activate -> requestStart()
+```
+
+The full tank example also clamps the geometry and handles unknown inputs.
+The button still needs feedback and an explicit destination. None requires
+an authored Model, Message, Update, Effect or lifecycle program. Imported
+content gains no script execution privileges.
+
+**Execution guarantees.** The [ownership and risk tables](adr-component-authoring-model.md#状态的所有者和生命周期)
+apply regardless of implementation. Values flow from current inputs and
+committed local state to presentation. Only the owner can advance a piece
+of state. Only a validated submission can reach an external operation.
+An outcome and a measurement have different sources.
+
+**Implementation.** Elm offers a useful reference for
+[deriving a view and updating state](https://guide.elm-lang.org/architecture/)
+and [describing work for a runtime to perform](https://guide.elm-lang.org/effects/).
+How much of that structure DSJ should use internally is open. In particular,
+introducing a reducer alone gives no guarantee about duplicate input,
+commit order or the lifetime of a callback.
+
+## Three paths through one runtime
+
+| Question | Inputs and result | Observable constraint |
+| --- | --- | --- |
+| What should be visible now? | Current input snapshot and configuration → pure expression result | At 50% the height is 66. Changing only the high limit from 85 to 40 changes the indication. Repeating evaluation cannot accumulate height or issue a request |
+| What must survive until the next interaction or frame? | Previous local state and a current observation, display time or interaction → next local state | Close the old speed interval before changing rate. Press can become cancelled. A readback of 21 Hz leaves the absolute draft of 32.5 Hz intact |
+| What did the user submit? | Valid activation and committed context → a specific intention, then a single selected destination | The local change consumes the gesture. Only a distinct step at the host boundary can attempt the external call. Viewing a panel ends locally |
+
+A stateless expression may read changing inputs. It has no dependency
+on its own previous result. A transition can itself be implemented by a
+pure function, but needs prior state as an argument. In M two rotors can
+both run at 3000 rpm now and have different angles. In V two editors can
+read 21 Hz now and have different candidates. Recomputing either from
+the current reading alone loses information. These paths can share
+evaluation and state access inside a single runtime.
+
+## One activation
+
+The following order is required **locally** for one control, including a
+control reached through [O4](adr-component-input-output-composition.md#one-component-model).
+
+1. **Recognize one gesture.** Attribute pointer or keyboard input to one
+   live owner. A press begins a possible activation. Loss of focus,
+   cancellation, replacement or loss of a required condition ends it.
+   A release after recovery cannot revive it. Repeats, a synthesized click
+   and duplicate confirmation from the same gesture get no second attempt.
+   A new deliberate gesture is evaluated afresh.
+2. **Decide from current state.** On completion, recheck the live binding,
+   destination, required facts, known availability and typed argument.
+   A stale button image is insufficient. Freeze the origin, selected
+   reference and value for this submission. A cancelled edit or failed
+   check yields no call. A concurrent reading change invalidates only
+   requests depending on that reading, as in O3.
+3. **Commit before calling out.** Make consumption of the gesture and
+   attribution of this attempt visible together before notifying any
+   observer or entering the host. No observer may see a half-applied
+   decision or reuse the gesture. A failed commit permits no call.
+   If separated from handoff, check again at handoff and suppress a
+   cancelled, superseded or invalid attempt. Clear any unsubmitted hint.
+   Never substitute a new target. Preview ends with a record. In a live view claim the
+   sole call before entering external code. No paint or asynchronous
+   queue is required between commit and call.
+4. **Handle the result independently.** The host may report refusal
+   synchronously or later. The matching attempt is already visible.
+   Never overwrite a synchronous outcome with a subsequent “pending”
+   write. Acceptance reports only what the service accepted. Refusal
+   never changes the reading. An exception without a definitive result,
+   a timeout or an uncorrelated response proves no success or failure.
+   Show only the attempt or unknown outcome. Never retry on redraw,
+   timeout, remount or reconnect. A later measured change updates the
+   display independently, even if it arrives before a response.
+
+For example, a local implementation could turn `held(g) + release(g)`
+into `consumed(g), currentAttempt(a)` and a description of one call.
+A synchronous listener delivering the same release now sees `consumed(g)`.
+The service rejects `a` during the call. On return the display still
+shows rejection. A later `running = true` lights the indicator without
+rewriting the refusal or proving which action caused the change.
+
+### Which callbacks still belong here?
+
+Ownership must survive asynchronous boundaries. A captured live instance,
+the relevant binding lifetime and the particular attempt are sufficient
+to test a result. References, generation numbers or cancellation handles
+are possible implementations. Reusing a name, device ID or numeric value
+is insufficient. If the provider cannot associate an outcome with an
+attempt, DSJ cannot attribute it by arrival order.
+
+- A newer attempt on the same control owns its current hint. A delayed
+  or duplicate result for the older one cannot overwrite it. Closing
+  an attempt as unknown cannot cause a new call. A result never edits
+  an active draft. There is no requirement to serialize operations across
+  controls or to infer provider ordering.
+- Replacing a source invalidates its old snapshot and affected gestures
+  before the replacement can be used. A new speed binding starts a fresh
+  phase. Replacing a setpoint target discards its draft and request hint.
+  Neither resets an unrelated child. A → B → A still starts new lifetimes.
+  A current value becoming unavailable is distinct from a binding change.
+- On removal invalidate ownership before releasing listeners, pointer
+  capture and clock work. Ignore old reads, input, frames and responses
+  even after a same-name remount. Closing a view also releases its panels
+  and ignores outstanding view reads. Cancellation after handoff cannot
+  withdraw work already entrusted to the provider.
+
+## Implementation choices
+
+| Candidate | What it buys on these tasks | Cost and when to reconsider |
+| --- | --- | --- |
+| Direct evaluation with narrow state owners | T needs only a snapshot. An M clock can retain phase and the last rate. I/V can use ordinary gesture and edit handlers with a separate submission step | Few moving parts. Repeated cancellation and stale-result checks can drift between handlers. Test the same interleavings for each owner |
+| Local Elm-inspired transitions | A pure update for a button or editor can return next state and an optional description of an intention. The runtime commits and interprets it. Feed press, cancel, release and refusal into tests without a device | Explicit transitions make competing paths easier to audit. They add event and result cases and still need host lifetime checks. Use where branching or re-entry warrants it. T stays a formula |
+| Unified Model/Update for a view | A single decision could coordinate multiple owners if a task actually required consistent multi-control transitions or whole-view replay | Requires routing local events, clock changes and outcomes through shared state, defining ownership across lifetimes and controlling recomputation. Neither four independent pumps nor external concurrency requires that coordination |
+
+Start with the smallest mechanism that meets each task's evidence.
+Direct expressions and local reducers can coexist behind the same public
+contract. Reconsider wider coordination if a concrete interaction cannot
+be expressed or verified with local decisions. No global scheduler,
+transaction engine, bus, effect queue, CAR sequence or framework phase is
+implied. Protocol delivery, deduplication, freshness, authorization and
+industrial control stay with external facilities.
 
 ---
 

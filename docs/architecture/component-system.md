@@ -15,14 +15,19 @@ inspection and route an explicit start request to a PLC. Viewing a detail
 does not require the ability to start a device. The runtime keeps current
 view state out of the authored drawing.
 
-Station may be placed at two sites with five and three device identities.
-The author can also reuse an independently drawn Pump twice inside Station.
-Map each speed separately and keep device references in the Scene. This
-optional authoring task needs no child runtime. See [composition](adr-component-input-output-composition.md).
+P reuses the whole Station at two sites with five and three device
+identities. A separate [O4 example](adr-component-authoring-model.md#o4-两座站里的四台完整泵)
+places the same complete Pump twice in each of two Station instances.
+The four uses share the chosen definition, including behavior. Each has
+independent phase, gestures, edits and request hints. Station sees only
+public inputs and intentions. Its author can change placement or map a
+typed intention without knowing how Pump maintains state. See the
+[minimum contracts](adr-component-input-output-composition.md#one-component-model).
 
 Keep geometry, local editing, explicit connections, safe resource handling,
 and independent Preview. Keep rendering behind the presentation adapter.
-A portable drawing carries exactly its content and dependencies. A work
+A portable drawing carries its exact dependencies through every selected
+definition and referenced resource. A work
 also carries the author's instance expressions. A clean host supplies
 current external facts. An exported drawing cannot include site credentials
 or working state.

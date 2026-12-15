@@ -27,8 +27,11 @@ percent. Preserve unknown through the conversion. Merely mentioning a
 member in a formula that returns a constant proves nothing. Keep computed
 display values separate from claims about observations.
 
-Check this requirement at the input binding. A literal bound as a measured
-level makes the work invalid. A valid source reference unavailable in this
+Check this requirement at every mapping. In [O4](adr-component-authoring-model.md#o4-两座站里的四台完整泵),
+Pump can accept Station's measured `rightRps` converted to rpm. A parent
+input open to arbitrary numbers cannot satisfy that contract. Follow the
+chain to the Scene's external reference. A literal bound as a measured
+level makes the work invalid. A valid reference unavailable in this
 environment affects only dependent results. The provider supplies current
 validity. See [the examples](adr-component-authoring-model.md#输入需要什么依据).
 No second input collection or runtime record of provenance is needed.
