@@ -1,6 +1,6 @@
 # Component inputs, requests and reuse
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · [T implementation](../../PLAN.md#t-implementation-order) `active`
 
 **The public boundary grows with the task.** A drawing can expose nothing.
 A gauge can require a measured quantity. A pump can toggle its own legend.

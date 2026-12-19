@@ -1,12 +1,12 @@
 # CAM-ARCH · 从六个创作任务推导 2D 组件与场景架构
 
-2026-12-15 · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · CAM-ARCH `accepted` · 产品实施 `not-started`
+2026-12-15 · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · CAM-ARCH `accepted` · [T 实施](../../PLAN.md#t-implementation-order) `active`
 
 **项目负责人已确定**　从零设计，实验产物没有历史交付义务。原生支持零、一、多个设备。优先用 DSL 表达逻辑，按具体任务证明额外配置的价值。DSJ 只承担创作、展示和用户交互，消费外部设施提供的能力。按最小需求选择抽象。取消兼容阶段 R。
 
 **决议。** 项目负责人已接受 [#239](https://github.com/yushun1990/dsj/pull/239) 合入 [`main@1cdf0a1`](https://github.com/yushun1990/dsj/commit/1cdf0a1713d460b8afc6f59289ac11396a27a6bf) 的 CAM-ARCH。[#233](https://github.com/yushun1990/dsj/pull/233) 与 [#237](https://github.com/yushun1990/dsj/pull/237) 的架构提案由 #239 取代（`superseded`）。[实验记录与反例](#4-逐项审视已有设计)可复核，不再约束交付顺序、兼容或迁移。
 
-**接受范围。** 双站四泵推演说明完整行为可以组合。运行时遵守下文的状态归属与提交次序。二者都不单列实施阶段。语法、包格式、具体实现和平台能力仍须在相应任务中验证。当前只评审 [T 的实施范围](../reviews/cam-t/README.md)。
+**接受范围。** 双站四泵推演说明完整行为可以组合。运行时遵守下文的状态归属与提交次序。二者都不单列实施阶段。语法、包格式、具体实现和平台能力仍须在相应任务中验证。项目负责人已批准 [T 的实施范围](../reviews/cam-t/README.md)。
 
 [六个任务](#1-六个任务) · [O4 完整组合](#o4-两座站里的四台完整泵) · [输入约束](#输入需要什么依据) · [状态与风险](#状态的所有者和生命周期) · [执行与 Elm 取舍](adr-component-authored-update-runtime.md#implementation-choices) · [已有设计取舍](#4-逐项审视已有设计) · [O1–O4 结论](#5-收口结论) · [D 实测与验收表](../acceptance/cam-2d.md)
 
@@ -332,7 +332,7 @@
 | `level` 百分数，要求液位实测 | 接液位成员，或把其比例读数 `levelFraction * 100%` 换成百分数 | 数值 `50%` 合法但不能证明罐内有水。用另一个百分数如电量也不满足液位含义 |
 | `running` 布尔，要求运行反馈 | 接对应的设备运行反馈 `@["A/VFD1"].running` | 现场报告的 `false` 可以表示停机。写死 `false`、按下启动键或收到受理回执都不能证明停机或运行 |
 
-**T 范围提案，待评审。** [两个储罐](../reviews/cam-t/README.md#在场景中放置两次)用同一公式、不同警示色。提议普通输入未赋值时可采用组件声明的字面量默认值。已选外部来源但暂时不可用，仍按未知处理。实测输入不得以默认值满足。[来源表](../reviews/cam-t/README.md#先确定来源再看当前值)列出省略、覆盖和失效的区别。
+**已批准的 T 范围。** [两个储罐](../reviews/cam-t/README.md#在场景中放置两次)用同一公式、不同警示色。普通输入未赋值时可采用组件声明的字面量默认值。已选外部来源但暂时不可用，仍按未知处理。实测输入不得以默认值满足。[来源表](../reviews/cam-t/README.md#先确定来源再看当前值)列出省略、覆盖和失效的区别。
 
 **检查到何处。** 对要求实测的输入，逐层检查直到场景里的对应可读成员。中间只允许同样要求该实测量的公开输入和保留含义、缺值的明确单位换算。O4 若把 `rightRps` 放宽成普通数字，即使某站碰巧接对也不能保证泵的契约。`level = 0 * reading + 50%`、遇缺数改填零和任意条件伪造的数都不合格。无需从任意表达式反推数据来源。比较、分段、限幅和格式化仍可自由用于派生显示。标明模拟的预览可试填数值，不能据此通过现场接线检查。
 
@@ -452,4 +452,4 @@
 
 **现有差异。** [独立运行入口](../../src/features/runtime/standalone-work-runtime-core.ts)对部分缺少宿主能力的动态作品会整体拒绝，与 O1 的目标有差距。D 的静态作品不经过这些分支。T 与 I 需分别验证读数和操作的局部降级。目标平台能否提供稳定目录、有效读数、经授权的操作和可关联的结果仍需核实。
 
-沿用已核对的 D。[T 源码核对](../reviews/cam-t/source-audit.md)与实施提案用于范围审批，批准前不启动产品实施。
+沿用已核对的 D。[T 源码核对](../reviews/cam-t/source-audit.md)作为实施基线。产品验收见 [2D 验收矩阵](../acceptance/cam-2d.md#t-补充验收)。

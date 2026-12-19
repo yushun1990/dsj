@@ -26,10 +26,12 @@ and [#237](https://github.com/yushun1990/dsj/pull/237) are `superseded` by #239.
 [Experimental findings](docs/architecture/adr-component-authoring-model.md#4-逐项审视已有设计)
 remain evidence only.
 
-**Current work** is review of the [T · Tank implementation scope](docs/reviews/cam-t/README.md)
-against [§11.5](#115-2d-component-authoring-and-scene-editing-stabilization-sequence)
-and the [2D evidence matrix](docs/acceptance/cam-2d.md). Product implementation
-is `not-started` pending explicit scope approval.
+**Current work** is T · Tank. On 2026-12-19 the project owner approved the
+[implementation scope](docs/reviews/cam-t/README.md) after
+[#240](https://github.com/yushun1990/dsj/pull/240) merged at `62ec8d9`.
+[Implementation](#115-2d-component-authoring-and-scene-editing-stabilization-sequence)
+is `active`. Product acceptance requires the [2D evidence matrix](docs/acceptance/cam-2d.md)
+on a candidate that authors, saves and runs the work.
 
 ## 3. Accepted design constraints
 
@@ -451,7 +453,7 @@ Each later gate becomes active only through an accepted closeout of its prerequi
 
 ## 11. Immediate execution sequence
 
-**CAM-ARCH `accepted` · T scope review `active` · T implementation `not-started`.**
+**CAM-ARCH `accepted` · T implementation scope `accepted` · T product implementation `active`.**
 M10A remains `active` and paused after PR #229. M10B and later 3D gates
 remain `not-started`.
 
@@ -531,7 +533,7 @@ and evidence. Each implementation needs separate authorization.
 
 | Task | Status | Requires | Author-visible outcome and evidence |
 | --- | --- | --- | --- |
-| [T · Tank](docs/reviews/cam-t/README.md) | `not-started` | Existing D path and suitable external read capabilities | Declare the level as measured and allow a literal or independent reading for the high limit. Reject invented feedback. Show unaffected values when an external member is unavailable (O1). Save, reopen and export the authored work. Execute the same expressions in a fresh standalone host |
+| [T · Tank](docs/reviews/cam-t/README.md) | `active` | Existing D path and suitable external read capabilities | Declare the level as measured and allow a literal or independent reading for the high limit. Reject invented feedback. Show unaffected values when an external member is unavailable (O1). Save, reopen and export the authored work. Execute the same expressions in a fresh standalone host |
 | M · Variable-speed pump | `not-started` | A measured numeric input as in T and a display clock | Express a visible rate. Check speed changes, pause, unknown input and local phase against fixed times. No control capability needed |
 | I · Inspect and request start | `not-started` | A view target for inspection. Only start needs feedback and an authorized operation | Open details without issuing a command. Exercise available navigation, visibility and trend targets independently of control. Read and start on separate devices. Missing operations leave views available (O1). Copy references unchanged and show destinations for review (O2). Check one explicit submission, cancellation and refusal |
 | V · Typed setpoint | `not-started` | I and a typed operation | Keep the absolute 32.5 Hz candidate through a 20 to 21 Hz readback change. Check a single confirmation, units, bounds and unavailable operations. Contrast a request based on the previous measurement (O3) |
@@ -549,23 +551,34 @@ diagnostics (E), and Preview simulation tasks. F assembles evidence for
 the approved 2D scope. It neither requires old-format parity nor advances
 M10A. Revisit M10 only by separate decision.
 
-**Next decision** is whether to approve the T scope using the [source audit](docs/reviews/cam-t/source-audit.md)
-and [proposal](docs/reviews/cam-t/README.md). The next eligible implementation
-after approval is T only. Missing reads affect only their dependents. External
-provider guarantees require their own evidence. Workspace redesign
-([#238](https://github.com/yushun1990/dsj/pull/238)) proceeds independently.
+### T implementation order
+
+The [production baseline and first increment](docs/progress/cam-t-preparation.md)
+start at `main@62ec8d9`. Each row is independently reviewable. T1–T9 are
+[acceptance scenarios](docs/reviews/cam-t/README.md#4-产品验收) spanning rows.
+
+| Order | Capability | Depends on |
+| --- | --- | --- |
+| 1 | **Prepare authored content** · `implemented` in the domain. Check a selected drawing, Input declarations, local formulas and each placement's assignments. List exact read dependencies before host access | Existing drawing and anchor validation |
+| 2 | **Derive one display snapshot** from prepared sources. Preserve unknown, zero, diagnostics, branch choice and same-value recovery. Apply R3 at conversion and determine complete fill ownership for R4 | 1 |
+| 3 | **Save a component and work with their selected content**. Use explicit formats, validate source again, preserve resource closure and reject mixed or damaged artifacts without partial replacement or library installation | 1 |
+| 4 | **Run a read-only session**. Acquire only prepared members (R2), isolate unavailability (O1), stage initial values and release owned resources on exit and rollback (R1) | 2 |
+| 5 | **Draw prepared results**. Share the 2D presentation path, including bottom alignment, zero height, unknown and gradient replacement (R4) | 2 |
+| 6 | **Author and simulate a component**. Edit declarations and formulas, locate errors, try unknown and save a ready drawing. Retire competing dynamic writers on this path | 3, 5 |
+| 7 | **Place and wire the selected drawing**. Keep selection with history and persistence. Edit the same assignment text by hand, controls or completion. Preview isolated placements | 3, 4, 6 |
+| 8 | **Move the work to another host**. Export the saved selection, import independently of the library and open in standalone with explicit read capabilities. Retire bypasses and verify failure retention | 3, 4, 5, 7 |
+
+**Next eligible increment** is 2. T remains `active` through integration.
+Acceptance needs T1–T9, R1–R4 and the D regression in Chromium and Firefox
+on the same candidate. External provider guarantees require separate evidence.
+Workspace redesign ([#238](https://github.com/yushun1990/dsj/pull/238)) proceeds independently.
 
 ---
 
 ## 12. Verification policy
 
-For the closeout and T scope, check status and supersession, the unbound
-operation case, the retained [architecture evidence](docs/acceptance/cam-2d.md#1-架构评审记录)
-and the Markdown-only diff. Trace T from authoring to standalone against
-production exports. Verify source links, failure cases and the distinction
-between current observations and proposed product checks.
-
-For later authorized work use the [2D evidence matrix](docs/acceptance/cam-2d.md).
+Use the [2D evidence matrix](docs/acceptance/cam-2d.md). Report precisely
+which capability each increment exposes and which entry points still lack it.
 Use production exports and actual editor output. Record revision, command,
 result, risks and remaining work. Exercise malformed and unsupported
 content, bounded resources, isolated loading and failure without partial
@@ -580,8 +593,9 @@ Compilation alone cannot establish product acceptance.
 
 ## 13. Current non-goals / reopening conditions
 
-- No product implementation, retirement, schema assignment, editor or
-  runtime activation in this review.
+- Implement T only. Keep M, I, V, P, nesting and unrelated Workspace UI
+  outside this sequence. Replace the experimental paths as their callers
+  switch. No legacy conversion, parallel execution or compatibility phase.
 - No device registry, polling or protocol stack, freshness service,
   permission system, delivery guarantees, command replay, rule engine,
   cross-device transaction or industrial controller in DSJ.

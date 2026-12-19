@@ -1,6 +1,6 @@
 # 图层编辑与运行时的责任边界
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · 架构 `accepted` · 产品实施 `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · 架构 `accepted` · [T 实施](../../PLAN.md#t-implementation-order) `active`
 
 **先验证作者到底要做什么。** 画箭头靠画布，调液柱高度靠表达式，转子靠显示速率，提交设定值靠明确手势。四者都不需要作者取得图层对象或执行脚本。普通图层修改由编辑命令完成，一次提交可以一次撤销。预览中的候选数值和相位不进历史。
 
