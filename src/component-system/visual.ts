@@ -346,11 +346,14 @@ export type ComponentVisualLayer =
   | VectorVisualLayer
   | TextVisualLayer
 
-export type ComponentVisualDefinition = {
-  version: typeof COMPONENT_VISUAL_VERSION
-  mode: 'native' | 'composite'
+export type ComponentDrawing = {
   designSize: ComponentVisualDesignSize
   layers: readonly ComponentVisualLayer[]
+}
+
+export type ComponentVisualDefinition = ComponentDrawing & {
+  version: typeof COMPONENT_VISUAL_VERSION
+  mode: 'native' | 'composite'
   rules?: readonly VisualRule[]
   animations: readonly VisualAnimation[]
 }
@@ -822,12 +825,15 @@ export function assertComponentVisualDefinition(
     throw new Error('Component visual definition 无效')
   }
 
-  assertDesignSize(value.designSize)
-
   if (value.mode === 'native' && value.layers.length > 0) {
     throw new Error('Native component visual 不能同时保存 composite layers')
   }
+  assertComponentDrawing(value)
+}
 
+export function assertComponentDrawing(value: unknown): asserts value is ComponentDrawing {
+  if (!isRecord(value) || !Array.isArray(value.layers)) throw new Error('Invalid drawing')
+  assertDesignSize(value.designSize)
   const ids = new Set<string>()
 
   value.layers.forEach((layer, index) => {

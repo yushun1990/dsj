@@ -1,6 +1,6 @@
 # Scene bindings and explicit requests
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · [T implementation](../../PLAN.md#t-implementation-order) `active`
 
 **The Scene knows the installation.** A Component can be reused at sites
 with different devices. State the read expressions and requested operation

@@ -1,6 +1,6 @@
 # Component inputs and the origin of values
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · [T implementation](../../PLAN.md#t-implementation-order) `active`
 
 **Does this drawing require a value from its user?** If it does, describe
 its meaning and constraints once. Decide where it comes from on each Scene
@@ -36,7 +36,7 @@ environment affects only dependent results. The provider supplies current
 validity. See [the examples](adr-component-authoring-model.md#输入需要什么依据).
 No second input collection or runtime record of provenance is needed.
 
-**T proposal under review.** The [Tank example](../reviews/cam-t/README.md#在组件工作台画一次)
+**Approved T scope.** The [Tank example](../reviews/cam-t/README.md#在组件工作台画一次)
 uses this same contract for two colors, label visibility, a high limit and
 measured level. An ordinary input may declare a typed literal default.
 Resolve an omitted assignment to that default when preparing the instance.
@@ -56,7 +56,7 @@ metadata. Reject a known conflict. If a host lacks a declaration the
 binding relied on, mark that read unavailable. Only the provider can
 report current validity. DSJ cannot verify the physical measurement.
 
-An unknown condition selects neither branch. T proposes an optional
+An unknown condition selects neither branch. T allows an optional
 [display literal](../reviews/cam-t/README.md#未知结果怎样显示) on a fill or text
 target. It changes only what is drawn. The result stays unavailable with
 its diagnostic. The adapter receives drawing instructions and has no

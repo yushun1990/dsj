@@ -274,6 +274,7 @@ function migrateVersionOneComponent(
 function parseLegacyComponent(value: unknown): LegacyComponentLibraryEntry | null {
   if (
     !isRecord(value) ||
+    Object.hasOwn(value, 'definition') ||
     typeof value.id !== 'string' ||
     typeof value.name !== 'string' ||
     typeof value.type !== 'string' ||

@@ -2,6 +2,8 @@
 
 [实施提案](README.md) · [CAM-ARCH](../../architecture/adr-component-authoring-model.md) · [验收矩阵](../../acceptance/cam-2d.md)
 
+**历史基线。** #240 合并后复核的生产差距和后续实现见[实施记录](../../progress/cam-t-preparation.md)。以下行号对应原修订。
+
 核对基线为 [`origin/main@1cdf0a1`](https://github.com/yushun1990/dsj/commit/1cdf0a1713d460b8afc6f59289ac11396a27a6bf)（#239）。#240 初稿 [`05cba3bd`](https://github.com/yushun1990/dsj/commit/05cba3bd0bb9888e494e5f90fcd61ebd582a8801) 和本轮复核的 [`9aca293`](https://github.com/yushun1990/dsj/commit/9aca2930400da313be5003cbd4497bbed5a0b2d5) 均只改文档。`git rev-parse 52e8e79:src 1cdf0a1:src 05cba3bd:src 9aca293:src` 四行均为 `e7a9969ea0247dbd70842ceb2657cc91b9dc1012`。沿用 [D 在两个浏览器的原有核对](../../acceptance/cam-2d.md#d-现有能力核对)，包括绘制、两次放置、撤销、重开、导出与空库运行。D 没有动态读数。
 
 **最短路径。** 图形、编辑事务和作品交付入口可以沿用。手工构造的结构化表达式已能同时读取两个设备。缺口在作者如何声明和接线、实测失效如何传到画面、公式如何改变几何与文字，以及三个执行入口如何得到相同结果。另有一个与求值无关的缺口。库中仅改标签，也能让同一已存场景的下一次导出带出不同图形。下表中间列为现状，右列及移除范围均为建议。
@@ -78,7 +80,7 @@
 
 ## 四项评审意见的复现
 
-[独立评审](https://github.com/yushun1990/dsj/pull/240#pullrequestreview-6347775806)以 [`e20940b`](https://github.com/yushun1990/dsj/commit/e20940b9f1e34cbe762dcbea9f24060099a9fdfa) 为准，`src` 与上面的基线相同。下文用 Node 22.23.2 和现有生产导出复核。输入为手工构造的作品和受控读源。[候选构建的验收](../../acceptance/cam-2d.md#t-补充验收提案待评审)仍需真实编辑器的产物。
+[独立评审](https://github.com/yushun1990/dsj/pull/240#pullrequestreview-6347775806)以 [`e20940b`](https://github.com/yushun1990/dsj/commit/e20940b9f1e34cbe762dcbea9f24060099a9fdfa) 为准，`src` 与上面的基线相同。下文用 Node 22.23.2 和现有生产导出复核。输入为手工构造的作品和受控读源。[候选构建的验收](../../acceptance/cam-2d.md#t-补充验收)仍需真实编辑器的产物。
 
 ### R1 和 R2 读源启动
 

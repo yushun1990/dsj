@@ -1,6 +1,6 @@
 # Scene expressions and the DSL v1 experiment
 
-[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · implementation `not-started`
+[CAM-ARCH](adr-component-authoring-model.md) · [PLAN §11.5](../../PLAN.md#115-2d-component-authoring-and-scene-editing-stabilization-sequence) · architecture `accepted` · [T implementation](../../PLAN.md#t-implementation-order) `active`
 
 **Meaning precedes grammar.** CAM-ARCH uses expressions for
 data mapping and distinguishes viewing a panel from requesting an operation.
@@ -37,7 +37,7 @@ structured-only persistence do not constrain CAM-ARCH.
 
 ## T percentage comparisons
 
-**R3 · T proposal under review.** Use one finite binary64 value in percentage
+**R3 · Approved T scope.** Use one finite binary64 value in percentage
 points for each T numeric input.
 `29%` denotes 29. Direct percentage readings and limits use that scale.
 Read decimal literals at the nearest representable value, with ties to even.

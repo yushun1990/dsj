@@ -15,6 +15,7 @@ const TSX_BIN = path.join(
 
 export const MODEL_CHECKS = [
   'scripts/check-component-create-mode.ts',
+  'scripts/check-component-preparation.ts',
   'scripts/check-component-layer-navigation.ts',
   'scripts/check-component-layer-order.ts',
   'scripts/check-line-layer-interaction.ts',
