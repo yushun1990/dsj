@@ -1,12 +1,12 @@
-import type { ComponentRegistration } from './registration'
+import type { ComponentDefinition } from './definition'
+import type { ComponentPersistedAuthoredStateMigrator } from './registration'
 
-/**
- * Read-only component lookup contract used by validation/runtime boundaries
- * that must not mutate the product-wide live registry.
- *
- * ComponentRegistry satisfies this structurally; isolated candidate registries
- * can therefore be supplied without introducing a second registry system.
- */
+/** Existing Scene codecs can validate a portable definition without creating a renderer. */
+export type ComponentContract = Readonly<{
+  definition: ComponentDefinition
+  migratePersistedAuthoredState?: ComponentPersistedAuthoredStateMigrator
+}>
+
 export type ComponentRegistryView = Readonly<{
-  get(type: string): ComponentRegistration | null
+  get(type: string): ComponentContract | null | undefined
 }>

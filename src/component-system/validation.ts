@@ -3,6 +3,7 @@ import {
   isComponentPropertyValue,
   type ComponentAttributeDefinition,
   type ComponentDefinition,
+  type ComponentProfile,
   type ComponentPropertyDefinition,
   type ComponentValueKind,
   type ComponentValueOption,
@@ -24,7 +25,7 @@ const ANCHOR_ROLES = new Set<VisualAnchorRole>([
   'both',
 ])
 
-function assertText(value: unknown, label: string) {
+function assertText(value: unknown, label: string): asserts value is string {
   if (typeof value !== 'string' || !value.trim()) {
     throw new Error(`${label}不能为空`)
   }
@@ -332,9 +333,7 @@ function assertAnchors(componentType: string, value: unknown) {
   })
 }
 
-export function assertComponentDefinition(
-  value: unknown,
-): asserts value is ComponentDefinition {
+export function assertComponentProfile(value: unknown): asserts value is ComponentProfile & Record<string, unknown> {
   if (!isRecord(value)) {
     throw new Error('ComponentDefinition 必须是对象')
   }
@@ -372,13 +371,22 @@ export function assertComponentDefinition(
     throw new Error(`组件 ${value.type} 的最小尺寸不能大于默认尺寸`)
   }
 
+  assertAnchors(value.type, value.anchors)
+}
+
+export function assertComponentDefinition(
+  value: unknown,
+): asserts value is ComponentDefinition {
+  assertComponentProfile(value)
+  // The Attribute/Property reader cannot preserve or execute an authored program.
+  if (Object.hasOwn(value, 'source')) throw new Error('组件定义不能混用输入原文与旧字段')
   const attributes = value.attributes
   if (!isRecord(attributes)) {
     throw new Error(`组件 ${value.type} 的 attributes 必须是对象`)
   }
 
   for (const [key, attribute] of Object.entries(attributes)) {
-    assertAttribute(value.type as string, key, attribute)
+    assertAttribute(value.type, key, attribute)
   }
 
   const properties = value.properties
@@ -387,7 +395,7 @@ export function assertComponentDefinition(
   }
 
   for (const [key, property] of Object.entries(properties)) {
-    assertProperty(value.type as string, key, property)
+    assertProperty(value.type, key, property)
   }
 
   const overlappingKeys = Object.keys(attributes).filter((key) =>
@@ -399,7 +407,6 @@ export function assertComponentDefinition(
     )
   }
 
-  assertInteractionMap(value.type as string, 'Action', value.actions)
-  assertInteractionMap(value.type as string, 'Event', value.events)
-  assertAnchors(value.type as string, value.anchors)
+  assertInteractionMap(value.type, 'Action', value.actions)
+  assertInteractionMap(value.type, 'Event', value.events)
 }

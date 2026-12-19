@@ -104,20 +104,22 @@ export type ComponentSizeDefinition = {
   minHeight: number
 }
 
-type ComponentDefinitionBase = {
+export type ComponentProfile = {
   type: string
   title: string
   category: string
   description: string
   size: ComponentSizeDefinition
-  actions: Readonly<Record<string, ComponentActionDefinition>>
-  events: Readonly<Record<string, ComponentEventDefinition>>
   anchors: readonly VisualAnchorDefinition[]
 }
 
+type ComponentDefinitionBase = ComponentProfile & {
+  actions: Readonly<Record<string, ComponentActionDefinition>>
+  events: Readonly<Record<string, ComponentEventDefinition>>
+}
+
 /**
- * Current public component contract. Authored configuration and runtime-capable
- * state are structurally separate authorities.
+ * Attribute/Property contract for existing registrations and documents.
  */
 export type ComponentDefinition = ComponentDefinitionBase & {
   attributes: Readonly<Record<string, ComponentAttributeDefinition>>

@@ -1,7 +1,5 @@
-import type { ComponentDefinition } from '../component-system/definition'
-import type { ComponentRegistration } from '../component-system/registration'
 import type { ComponentRegistryView } from '../component-system/registry-view'
-import type { ComponentRenderer } from '../component-system/renderer'
+import { indexSelectedComponents } from '../scene/component-selection'
 import {
   parseDistributableComponentPackage,
   type DistributableComponentPackage,
@@ -27,23 +25,6 @@ export type ScadaWorkPackage = {
   dependencies: DistributableComponentPackage[]
 }
 
-const validationOnlyRenderer = (() => null) as unknown as ComponentRenderer
-
-function createValidationRegistration(
-  definition: ComponentDefinition,
-): ComponentRegistration {
-  return {
-    definition,
-    renderer: validationOnlyRenderer,
-    createDefaultProps: () => Object.fromEntries(
-      Object.entries(definition.properties).map(([key, property]) => [
-        key,
-        property.defaultValue,
-      ]),
-    ),
-  }
-}
-
 function dependencyIsRunnable(componentPackage: DistributableComponentPackage) {
   return (
     componentPackage.visual.mode === 'composite'
@@ -52,44 +33,13 @@ function dependencyIsRunnable(componentPackage: DistributableComponentPackage) {
   )
 }
 
-function createScopedPackageRegistry(
-  hostCapabilities: ComponentRegistryView,
-  dependencies: readonly DistributableComponentPackage[],
-): ComponentRegistryView {
-  const registrations = new Map(
-    dependencies.map((dependency) => [
-      dependency.definition.type,
-      createValidationRegistration(dependency.definition),
-    ]),
-  )
-
-  return {
-    get(type: string) {
-      return registrations.get(type) ?? hostCapabilities.get(type)
-    },
-  }
-}
-
-function normalizeDependencies(
-  value: unknown[],
-  hostCapabilities: ComponentRegistryView,
-) {
+function normalizeDependencies(value: unknown[]) {
   const dependencies: DistributableComponentPackage[] = []
-  const dependencyTypes = new Set<string>()
 
   for (const candidate of value) {
     const dependency = parseDistributableComponentPackage(candidate)
     if (!dependency || !dependencyIsRunnable(dependency)) return null
 
-    const componentType = dependency.definition.type
-    if (
-      dependencyTypes.has(componentType)
-      || hostCapabilities.get(componentType)
-    ) {
-      return null
-    }
-
-    dependencyTypes.add(componentType)
     dependencies.push(dependency)
   }
 
@@ -119,43 +69,24 @@ export function parseScadaWorkPackage(
     return null
   }
 
-  const dependencies = normalizeDependencies(value.dependencies, hostCapabilities)
+  const dependencies = normalizeDependencies(value.dependencies)
   if (!dependencies) return null
-
-  const dependencyTypes = new Set(
-    dependencies.map((dependency) => dependency.definition.type),
-  )
-  const scopedRegistry = createScopedPackageRegistry(
-    hostCapabilities,
-    dependencies,
-  )
 
   let scene: SceneDocument
   try {
-    scene = parseSceneDocumentWithRegistry(
-      JSON.stringify(value.scene),
-      scopedRegistry,
+    const selected = indexSelectedComponents(
+      dependencies.map(item => [item.definition.type, item] as const),
+      type => !!hostCapabilities.get(type),
     )
+    scene = parseSceneDocumentWithRegistry(JSON.stringify(value.scene), {
+      get: type => selected.get(type) ?? hostCapabilities.get(type),
+    })
+    const used = new Set(scene.nodes.filter(isComponentNode).map(node => node.type))
+    for (const type of selected.keys()) {
+      if (!used.has(type)) return null
+    }
   } catch {
     return null
-  }
-
-  const referencedTypes = new Set(
-    scene.nodes
-      .filter(isComponentNode)
-      .map((node) => node.type),
-  )
-
-  for (const componentType of referencedTypes) {
-    if (!hostCapabilities.get(componentType) && !dependencyTypes.has(componentType)) {
-      return null
-    }
-  }
-
-  for (const dependencyType of dependencyTypes) {
-    if (!referencedTypes.has(dependencyType)) {
-      return null
-    }
   }
 
   return {

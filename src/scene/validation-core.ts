@@ -5,8 +5,7 @@ import {
   type ComponentDefinition,
   type ComponentPropertyFallbackValues,
 } from '../component-system/definition'
-import type { ComponentRegistration } from '../component-system/registration'
-import type { ComponentRegistryView } from '../component-system/registry-view'
+import type { ComponentContract, ComponentRegistryView } from '../component-system/registry-view'
 import {
   GROUP_NODE_TYPE,
   LEGACY_SCENE_VERSION,
@@ -142,7 +141,7 @@ function pickDeclaredValues(
 }
 
 function normalizeComponentAuthoredState(
-  registration: ComponentRegistration,
+  registration: ComponentContract,
   sceneVersion: number,
   attributesValue: Record<string, unknown>,
   propertyFallbacksValue: Record<string, unknown>,
@@ -195,7 +194,7 @@ function normalizeComponentAuthoredState(
 }
 
 function parseComponentAuthoredState(
-  registration: ComponentRegistration,
+  registration: ComponentContract,
   value: Record<string, unknown>,
   version: number,
 ): {
@@ -468,6 +467,8 @@ function parseSceneNode(
 ): SceneNode | null {
   if (!isRecord(value)) return null
 
+  // Never normalize an authored assignment or its expected members away.
+  if (Object.hasOwn(value, 'source') || Object.hasOwn(value, 'members')) return null
   const base = parseBaseNode(value, version)
   if (
     !base ||
@@ -506,7 +507,7 @@ function parseSceneNode(
   if (typeof value.type !== 'string') return null
 
   const registration = registry.get(value.type)
-  if (!registration) return null
+  if (!registration || registration.definition.type !== value.type) return null
 
   const authoredState = parseComponentAuthoredState(
     registration,

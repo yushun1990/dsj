@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { ComponentDefinition } from '../src/component-system/definition'
-import type { ComponentRegistration } from '../src/component-system/registration'
-import { ComponentRegistry } from '../src/component-system/registry'
-import type { ComponentRenderer } from '../src/component-system/renderer'
 import { isComponentNode } from '../src/scene/schema'
 import {
   parseSceneDocumentWithRegistry,
   serializeSceneDocumentWithRegistry,
 } from '../src/scene/validation-core'
 
-const dummyRenderer = (() => null) as unknown as ComponentRenderer
+function definitions(...components: ComponentDefinition[]) {
+  return new Map(components.map(definition => [definition.type, { definition }]))
+}
 
 function definition(
   type: string,
@@ -98,19 +97,6 @@ function definition(
   }
 }
 
-function registration(component: ComponentDefinition): ComponentRegistration {
-  return {
-    definition: component,
-    renderer: dummyRenderer,
-    createDefaultProps: () => Object.fromEntries(
-      Object.entries(component.properties).map(([key, property]) => [
-        key,
-        property.defaultValue,
-      ]),
-    ),
-  }
-}
-
 function node(
   id: string,
   type: string,
@@ -165,12 +151,8 @@ assert.doesNotMatch(coreSource, /components\/anchors/)
 assert.doesNotMatch(coreSource, /from ['"]\.\/model['"]/)
 
 const propertyType = 'm8.fixture.property'
-const propertyNumberRegistry = new ComponentRegistry([
-  registration(definition(propertyType, { property: 'number' })),
-])
-const propertyStringRegistry = new ComponentRegistry([
-  registration(definition(propertyType, { property: 'string' })),
-])
+const propertyNumberRegistry = definitions(definition(propertyType, { property: 'number' }))
+const propertyStringRegistry = definitions(definition(propertyType, { property: 'string' }))
 const propertyScene = scene([
   node('a', propertyType, { value: 42 }),
 ])
@@ -188,12 +170,8 @@ assert.equal(propertyNumberRegistry.get(propertyType)?.definition.properties.val
 assert.equal(propertyStringRegistry.get(propertyType)?.definition.properties.value?.kind, 'string')
 
 const anchorType = 'm8.fixture.anchor'
-const leftRightRegistry = new ComponentRegistry([
-  registration(definition(anchorType, { anchors: 'left-right' })),
-])
-const topBottomRegistry = new ComponentRegistry([
-  registration(definition(anchorType, { anchors: 'top-bottom' })),
-])
+const leftRightRegistry = definitions(definition(anchorType, { anchors: 'left-right' }))
+const topBottomRegistry = definitions(definition(anchorType, { anchors: 'top-bottom' }))
 const anchorScene = scene(
   [
     node('a', anchorType, { value: 1 }),
@@ -234,12 +212,8 @@ assert.deepEqual(
 )
 
 const behaviorType = 'm8.fixture.behavior'
-const behaviorRegistry = new ComponentRegistry([
-  registration(definition(behaviorType, { action: true, event: true })),
-])
-const behaviorWithoutActionRegistry = new ComponentRegistry([
-  registration(definition(behaviorType, { action: false, event: true })),
-])
+const behaviorRegistry = definitions(definition(behaviorType, { action: true, event: true }))
+const behaviorWithoutActionRegistry = definitions(definition(behaviorType, { action: false, event: true }))
 const behaviorScene = scene(
   [
     node('a', behaviorType, { value: 0 }, {
@@ -271,12 +245,8 @@ assert.equal(Boolean(behaviorRegistry.get(behaviorType)?.definition.actions.run)
 assert.equal(Boolean(behaviorWithoutActionRegistry.get(behaviorType)?.definition.actions.run), false)
 
 const semanticType = 'm8.fixture.semantic'
-const semanticRegistry = new ComponentRegistry([
-  registration(definition(semanticType, { property: 'number' })),
-])
-const semanticMissingPropertyRegistry = new ComponentRegistry([
-  registration(definition(semanticType, { property: 'other' })),
-])
+const semanticRegistry = definitions(definition(semanticType, { property: 'number' }))
+const semanticMissingPropertyRegistry = definitions(definition(semanticType, { property: 'other' }))
 const semanticScene = scene([
   node('a', semanticType, {}, {
     scadaSemantics: {
@@ -351,9 +321,7 @@ const authorityDefinition: ComponentDefinition = {
   events: {},
   anchors: [],
 }
-const authorityRegistry = new ComponentRegistry([
-  registration(authorityDefinition),
-])
+const authorityRegistry = definitions(authorityDefinition)
 const authorityV7 = scene([
   node('authority-node', authorityType, {
     runningColor: '#ff0000',
@@ -412,13 +380,13 @@ assert.throws(
   'Scene v8 must reject a second legacy component props authority',
 )
 
-const emptyRegistry = new ComponentRegistry()
+const emptyRegistry = definitions()
 assert.throws(
   () => parseSceneDocumentWithRegistry(propertyScene, emptyRegistry),
   /无效节点/,
   'unknown component types fail closed inside an isolated registry',
 )
-assert.equal(emptyRegistry.list().length, 0, 'validation must not register candidate types as a side effect')
+assert.equal(emptyRegistry.size, 0, 'validation must not register candidate types as a side effect')
 assert.equal(propertyNumberRegistry.has(anchorType), false)
 assert.equal(leftRightRegistry.has(propertyType), false)
 

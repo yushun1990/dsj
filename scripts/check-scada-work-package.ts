@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { ComponentDefinition } from '../src/component-system/definition'
-import type { ComponentRegistration } from '../src/component-system/registration'
-import { ComponentRegistry } from '../src/component-system/registry'
-import type { ComponentRenderer } from '../src/component-system/renderer'
 import { createEmptyCompositeVisual } from '../src/component-system/visual'
 import {
   DISTRIBUTABLE_COMPONENT_PACKAGE_VERSION,
@@ -18,7 +15,9 @@ import {
 } from '../src/packages/scada-work-package'
 import type { SceneDocument } from '../src/scene/schema'
 
-const dummyRenderer = (() => null) as unknown as ComponentRenderer
+function definitions(...components: ComponentDefinition[]) {
+  return new Map(components.map(definition => [definition.type, { definition }]))
+}
 
 function definition(
   type: string,
@@ -64,16 +63,6 @@ function definition(
       ? { requested: { title: 'Requested' } }
       : {},
     anchors: [],
-  }
-}
-
-function registration(component: ComponentDefinition): ComponentRegistration {
-  return {
-    definition: component,
-    renderer: dummyRenderer,
-    createDefaultProps: () => ({
-      value: component.properties.value?.defaultValue ?? 0,
-    }),
   }
 }
 
@@ -146,9 +135,7 @@ assert.doesNotMatch(codecSource, /studioComponentRegistry/)
 assert.doesNotMatch(codecSource, /storage/)
 
 const hostDefinition = definition('host.gauge')
-const hostCapabilities = new ComponentRegistry([
-  registration(hostDefinition),
-])
+const hostCapabilities = definitions(hostDefinition)
 const dependencyA = portableDependency(definition('portable.a'))
 const dependencyB = portableDependency(definition('portable.b'))
 
@@ -176,7 +163,7 @@ assert.deepEqual(
   'dependency order is normalized for deterministic serialization',
 )
 assert.deepEqual(
-  hostCapabilities.list().map((item) => item.definition.type),
+  [...hostCapabilities.keys()],
   ['host.gauge'],
   'package preflight must not register bundled dependencies into host capabilities',
 )
@@ -190,6 +177,16 @@ assert.equal(
   serialized,
   'normalized work-package serialization is deterministic',
 )
+
+// Existing readers must not silently ignore newer authoring semantics.
+for (const fields of [{ source: 'level = 50%' }, { members: [] }]) {
+  const mixed = structuredClone(workPackage)
+  Object.assign(mixed.scene.nodes[1], fields)
+  assert.equal(parseScadaWorkPackage(mixed, hostCapabilities), null)
+}
+const mixed = structuredClone(workPackage)
+Object.assign(mixed.dependencies[0].definition, { source: 'input level : number % measured(level)' })
+assert.equal(parseScadaWorkPackage(mixed, hostCapabilities), null)
 
 const withTransportNoise = parseScadaWorkPackage(
   {
@@ -288,9 +285,7 @@ assert.equal(
   'portable Actions remain non-runnable until an executable contract is accepted',
 )
 
-const incompatibleHostCapabilities = new ComponentRegistry([
-  registration(definition('host.gauge', { property: 'string' })),
-])
+const incompatibleHostCapabilities = definitions(definition('host.gauge', { property: 'string' }))
 assert.equal(
   parseScadaWorkPackage(workPackage, incompatibleHostCapabilities),
   null,
